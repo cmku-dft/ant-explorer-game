@@ -1,0 +1,29 @@
+# มดน้อยนักสำรวจ · Little Ant Explorer
+
+เกมมดสำหรับ iPad และคอมพิวเตอร์ เล่นในเบราว์เซอร์ได้เลย ไม่ต้องติดตั้ง
+An ant colony game for iPad and desktop. Runs in the browser, nothing to install.
+
+**เล่น / Play:** https://cmku-dft.github.io/ant-explorer-game/
+
+## วิธีเล่น / How to play
+
+- ลากนิ้วบนจอเพื่อเดิน (หรือ WASD / ลูกศร) · Drag on the screen to walk (or WASD / arrow keys)
+- ออกไปหาอาหาร แล้วแบกลงรูกลับเข้ารัง · Find food and carry it down the hole into the nest
+- ห้องตัวอ่อน 🥚 ป้อนตัวอ่อนให้โตเป็นมดงาน · Nursery: feed larvae so they become workers
+- ห้องคลัง 📦 เก็บอาหารไว้กินตอนกลางคืน · Pantry: store food for the night
+- ในรัง ดันดินค้างไว้เพื่อขุดขยายห้อง · Inside, push against soil to dig bigger rooms
+- รอยกลิ่นสีม่วงพามดงานไปขนอาหารต่อ · Your purple scent trail leads workers to the food
+- ระวังแมงมุม ซ่อนตัวในกองใบไม้ได้ · Watch out for spiders; hide in leaf piles
+
+ปุ่มภาษา เสียง และดนตรีอยู่ที่หน้าแรกและในเมนูรัง
+Language, sound and music switches are on the title screen and in the nest menu.
+
+## เซฟ / Saving
+
+เกมบันทึกอัตโนมัติในเบราว์เซอร์ของเครื่องที่เล่น (localStorage) บน iPad แนะนำให้กด Share → Add to Home Screen เพื่อให้เซฟอยู่ถาวร
+The game saves automatically in the browser of the device you play on. On iPad, use Share → Add to Home Screen so the save is kept.
+
+## เทคนิค / Tech
+
+ไฟล์เดียว `index.html` ใช้ HTML5 Canvas 2D และ Web Audio ไม่มีไลบรารีหรือขั้นตอน build กราฟิก เสียง และดนตรีสร้างด้วยโค้ดทั้งหมด
+One file, `index.html`: HTML5 Canvas 2D and Web Audio, no libraries and no build step. Graphics, sound and music are all generated in code.
