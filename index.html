@@ -508,6 +508,8 @@ function updateSoldiers(dt){
 function drawSoldier(x,y,a,ph){
   const col='#5a2410';drawAnt(x,y,a,.9,col,ph,null);
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(.9,.9);
+  ctx.translate(6,0);ctx.scale(1.42,1.5);ctx.translate(-6,0);   // หัวโตกว่ามดงานราวหนึ่งเท่าครึ่ง กรามยาวและหนา
+  ctx.strokeStyle=sh(col,-.62);ctx.lineCap='round';[-1,1].forEach(sd=>{const w=Math.sin(ph*.7+sd)*.8;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(11.5,sd*4.6);ctx.lineTo(13.6,sd*8.4+w*.3);ctx.stroke();ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(13.6,sd*8.4+w*.3);ctx.quadraticCurveTo(16,sd*8.8,18.4,sd*7.6+w);ctx.stroke()});
   const hg=ctx.createRadialGradient(9,-2.5,.5,10.5,0,7);hg.addColorStop(0,sh(col,.4));hg.addColorStop(.55,col);hg.addColorStop(1,sh(col,-.6));
   ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(5.6,-1);ctx.bezierCurveTo(4.6,-7.4,10,-8,13,-5.6);ctx.bezierCurveTo(15.6,-3.4,16,-1.2,16,0);ctx.bezierCurveTo(16,1.2,15.6,3.4,13,5.6);ctx.bezierCurveTo(10,8,4.6,7.4,5.6,1);ctx.closePath();ctx.fill();ctx.strokeStyle=sh(col,-.7);ctx.lineWidth=.5;ctx.stroke();
   const bite=Math.abs(Math.sin(ph*.35))*.9;
