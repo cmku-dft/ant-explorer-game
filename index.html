@@ -51,6 +51,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c100a;font-family:sy
     <h1 id="tTitle">🐜 มดน้อยนักสำรวจ</h1>
     <p id="tIntro"></p>
     <p id="tTip"></p>
+    <p id="tKeys" style="font-size:14px;color:#6b5636"></p>
     <button class="big" id="btnContinue">เล่นต่อ</button>
     <button class="big alt" id="btnNew">เริ่มเกมใหม่</button>
     <div class="opts"><button id="oLang"></button><button id="oSnd"></button><button id="oMus"></button></div>
@@ -258,6 +259,7 @@ const L={th:{
   w_spider:'แมงมุม',w_antlion:'ตัวอ่อนแมลงช้าง',w_centipede:'ตะขาบ',journal:'📖 สมุดสัตว์ {0}/{1}',
   ate_al:'🕳️ มดงานตกหลุมตัวอ่อนแมลงช้าง! ระวังวางรอยกลิ่นผ่านหลุมทราย',ate_cp:'⚠️ ตะขาบจับมดงานไป 1 ตัว! กลางคืนอันตราย',
   climb:'🧗 มดไต่ก้อนหินและขอนไม้ได้! เดินช้าลงหน่อย แต่อยู่บนที่สูงแล้วมองเห็นได้ไกลขึ้น ขอนไม้ที่พาดน้ำใช้เป็นสะพานได้',
+  keys:'⌨️ คีย์บอร์ด: WASD หรือลูกศร = เดิน · Space = กัด / วาง / ป้อน / หยิบ · C = เรียกพวก · E = ถมดินหรือเปลี่ยนห้อง',
   f_meat:'ชิ้นเนื้อ',bite:'กัด',call:'เรียกพวก',clang:'แก๊ง!',
   win_fight:'⚔️ ชนะ{0}แล้ว! ได้ชิ้นเนื้อ {1} ชิ้น ขนกลับรังกัน',rally:'📣 ปล่อยกลิ่นเตือนภัย! มดงาน {0} ตัวกำลังมาช่วย',rally0:'📣 ปล่อยกลิ่นเตือนภัยแล้ว แต่ไม่มีมดงานอยู่ใกล้พอ',
   fight_hint:'⚔️ เข้าใกล้สัตว์แล้วกดปุ่ม "กัด" เพื่อสู้ ตัวใหญ่ต้องกด "เรียกพวก" ให้มดงานมาช่วย ชนะแล้วได้ชิ้นเนื้อเป็นอาหาร',
@@ -307,6 +309,7 @@ const L={th:{
   w_spider:'spider',w_antlion:'antlion',w_centipede:'centipede',journal:'📖 Creature book {0}/{1}',
   ate_al:'🕳️ A worker fell into an antlion pit! Keep your trails away from sand pits.',ate_cp:'⚠️ A centipede caught a worker! Nights are dangerous.',
   climb:'🧗 Ants can climb rocks and logs! You walk a bit slower, but from up high you see farther. A log lying across water works as a bridge.',
+  keys:'⌨️ Keyboard: WASD or arrows = walk · Space = bite / drop / feed / take · C = call help · E = fill or change room',
   f_meat:'a piece of meat',bite:'Bite',call:'Call<br>help',clang:'Clang!',
   win_fight:'⚔️ You beat the {0}! It left {1} pieces of meat. Carry them home.',rally:'📣 Alarm scent released! {0} workers are coming to help.',rally0:'📣 Alarm scent released, but no workers are close enough.',
   fight_hint:'⚔️ Get close to an animal and press Bite to fight. For big ones, press Call help so workers join in. Win and you get meat for food.',
@@ -348,7 +351,7 @@ const L={th:{
 function tr(k){let s=(L[SET.lang]||L.th)[k];if(s===undefined)s=L.th[k]||k;for(let i=1;i<arguments.length;i++)s=s.split('{'+(i-1)+'}').join(arguments[i]);return s}
 function applyLang(){
   document.documentElement.lang=SET.lang;document.title=tr('title').replace('🐜 ','');
-  $('tTitle').textContent=tr('title');$('tIntro').innerHTML=tr('intro');$('tTip').textContent=tr('tip');
+  $('tTitle').textContent=tr('title');$('tIntro').innerHTML=tr('intro');$('tTip').textContent=tr('tip');$('tKeys').textContent=tr('keys');
   $('btnContinue').textContent=tr('cont');$('btnNew').textContent=tr('newg');$('btnNest').innerHTML='🏠<br>'+tr('nest');
   const mb=document.querySelectorAll('#modes button');mb[0].textContent=tr('m_tun');mb[1].textContent=tr('m_nur');mb[2].textContent=tr('m_sto');mb[3].textContent=tr('m_fill');
   $('oLang').textContent='🌐 '+(SET.lang==='th'?'English':'ไทย');$('oSnd').textContent=(SET.snd?'🔊 ':'🔇 ')+tr('snd');$('oMus').textContent=(SET.mus?'🎵 ':'🔕 ')+tr('mus');
@@ -1666,8 +1669,14 @@ cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJ
 document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.card'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(running&&!G.under){if(e.key==='f'||e.key==='j')bite();if(e.key==='c')callHelp()}if(e.key===' '&&running){if(G.under){if(G.player.carry)feedChosen();else takeStock()}else dropFood();e.preventDefault()}});
-window.addEventListener('keyup',e=>{keys[e.key]=false});
+// คีย์บอร์ด: ใช้ตำแหน่งปุ่ม (e.code) จึงใช้ได้แม้แป้นพิมพ์เป็นภาษาไทยหรือเปิด Caps Lock
+const CODE={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d'};
+window.addEventListener('keydown',e=>{keys[e.key]=true;if(CODE[e.code])keys[CODE[e.code]]=true;if(!running||e.repeat&&e.code!=='Space')return;
+  if(e.code==='Space'){e.preventDefault();if(G.under){if(G.player.carry)feedChosen();else takeStock()}else if(G.tgt&&!G.player.carry)bite();else dropFood()}
+  else if(e.code==='KeyF'||e.code==='KeyJ'){if(!G.under)bite()}
+  else if(e.code==='KeyC'){if(!G.under)callHelp()}
+  else if(e.code==='KeyE'){if(G.under)actTile()}});
+window.addEventListener('keyup',e=>{if(CODE[e.code])keys[CODE[e.code]]=false;keys[e.key]=false});
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G)saveGame();lastT=performance.now();if(AC)AC.suspend()}else if(AC)AC.resume()});
