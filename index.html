@@ -241,6 +241,7 @@ const L={th:{
   n_pillbug:'ตัวกะปิ',n_snail:'หอยทาก',n_millipede:'กิ้งกือ',n_cricket:'จิ้งหรีด',n_aphid:'เพลี้ยอ่อน',n_ladybug:'ด้วงเต่าลาย',n_springtail:'แมลงหางดีด',n_termite:'ปลวก',n_antlion:'ตัวอ่อนแมลงช้าง',n_centipede:'ตะขาบ',
   w_spider:'แมงมุม',w_antlion:'ตัวอ่อนแมลงช้าง',w_centipede:'ตะขาบ',journal:'📖 สมุดสัตว์ {0}/{1}',
   ate_al:'🕳️ มดงานตกหลุมตัวอ่อนแมลงช้าง! ระวังวางรอยกลิ่นผ่านหลุมทราย',ate_cp:'⚠️ ตะขาบจับมดงานไป 1 ตัว! กลางคืนอันตราย',
+  fact_queen:'👋 นี่คือราชินี แม่ของมดทุกตัวในรัง เธอสลัดปีกทิ้งหลังบินผสมพันธุ์ แล้ววางไข่ไปตลอดชีวิต มดงานคอยป้อนอาหารและคาบไข่ไปห้องตัวอ่อน',
   fact_pillbug:'🦐 พบตัวกะปิ! มันไม่ใช่แมลง แต่เป็นญาติของกุ้ง ชอบที่ชื้นใต้ก้อนหิน ถูกแตะจะม้วนตัวกลม (ดันให้กลิ้งได้)',
   fact_snail:'🐌 พบหอยทากตัวเล็ก! มันคลานช้าและทิ้งเมือกไว้ เมือกเหนียวทำให้มดเดินช้าลง',
   fact_millipede:'🐛 พบกิ้งกือ! มีขาสองคู่ต่อปล้อง กินใบไม้เน่า ถ้าถูกรบกวนจะม้วนตัวและปล่อยกลิ่นเหม็นไล่ศัตรู',
@@ -279,6 +280,7 @@ const L={th:{
   n_pillbug:'Pill bug',n_snail:'Snail',n_millipede:'Millipede',n_cricket:'Cricket',n_aphid:'Aphids',n_ladybug:'Ladybug',n_springtail:'Springtail',n_termite:'Termites',n_antlion:'Antlion',n_centipede:'Centipede',
   w_spider:'spider',w_antlion:'antlion',w_centipede:'centipede',journal:'📖 Creature book {0}/{1}',
   ate_al:'🕳️ A worker fell into an antlion pit! Keep your trails away from sand pits.',ate_cp:'⚠️ A centipede caught a worker! Nights are dangerous.',
+  fact_queen:'👋 This is the queen, mother of every ant in the nest. She shed her wings after her mating flight and lays eggs for the rest of her life. Workers feed her and carry the eggs to the nursery.',
   fact_pillbug:'🦐 Found a pill bug! It is not an insect but a relative of shrimp. It likes damp spots under stones and rolls into a ball when touched (you can push it).',
   fact_snail:'🐌 Found a little snail! It crawls slowly and leaves slime behind. Sticky slime slows ants down.',
   fact_millipede:'🐛 Found a millipede! It has two pairs of legs per segment and eats rotting leaves. When disturbed it curls up and gives off a smell that drives enemies away.',
@@ -513,7 +515,7 @@ function getInput(){
 }
 function setMode(m){if(m===U_FILL&&G.mode!==U_FILL&&running&&!G.seen.fill){G.seen.fill=1;toast(tr('fill_hint'),6000)}G.mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m))}
 function enterNest(){
-  const p=G.player;G.under=true;fx.length=0;chunkBudget=30;p.x=(EX+.5)*T;p.y=1.7*T;p.a=Math.PI/2;p.kx=p.ky=0;G.digI=-1;$('modes').style.display='flex';sfx('enter');
+  const p=G.player;G.under=true;G.eggAnt=null;fx.length=0;chunkBudget=30;p.x=(EX+.5)*T;p.y=1.7*T;p.a=Math.PI/2;p.kx=p.ky=0;G.digI=-1;$('modes').style.display='flex';sfx('enter');
   const n=Math.min(6,G.workers.length);G.uants.length=Math.min(G.uants.length,n);
   const open=[];for(let i=UW;i<UW*UH;i++)if(!ugSolid(i%UW,i/UW|0))open.push(i);
   while(G.uants.length<n){const o=open[Math.random()*open.length|0],tx=o%UW,ty=o/UW|0;G.uants.push({x:(tx+.5)*T,y:(ty+.5)*T,tx,ty,nx:tx,ny:ty,a:0,ph:Math.random()*6,wait:Math.random()*2})}
@@ -565,6 +567,8 @@ function updateUnder(dt){
   }else G.digI=-1;
   const tx=p.x/T|0,ty=p.y/T|0,t=G.ug[ty*UW+tx];
   if(t===U_EXIT){exitNest();return}
+  updateEggAnt(dt);
+  if(!G.seen.queen&&Math.hypot(p.x-G.qx,p.y-G.qy)<2.6*T){G.seen.queen=1;toast(tr('fact_queen'),9000);sfx('discover')}
   G.snear=-1;if(!p.carry&&t===U_STO&&G.shelf.length&&!G.seen.takehint){G.seen.takehint=1;toast(tr('take_hint'),6000)}
   if(!p.carry){const hx=p.x+Math.cos(p.a)*10,hy=p.y+Math.sin(p.a)*10;let bd=.55*T;for(const it of shelfLayout()){const d=Math.hypot(hx-it.x,hy-it.y);if(d<bd){bd=d;G.snear=it.n}}}
   G.lnear=-1;if(p.carry){let bd=.8*T;for(let k=0;k<G.slots;k++){const c=larvaXY(k),d=Math.hypot(p.x+Math.cos(p.a)*8-c[0],p.y+Math.sin(p.a)*8-c[1]);if(d<bd){bd=d;G.lnear=k}}
@@ -916,27 +920,38 @@ function paintUnder(g,x0,y0,x1,y1){
 }
 
 // ---------- สไปรต์ตัวละครและอาหาร ----------
-function antSprite(col){return sprite('ant'+col,46,24,g=>{
-  const part=(x,y,rx,ry)=>{const gr=g.createRadialGradient(x-rx*.3,y-ry*.4,.5,x,y,Math.max(rx,ry));gr.addColorStop(0,sh(col,.4));gr.addColorStop(.55,col);gr.addColorStop(1,sh(col,-.5));g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.3);g.fill();g.strokeStyle=sh(col,-.62);g.lineWidth=.5;g.stroke()};
-  part(-10,0,7.6,5.5);
-  g.strokeStyle=sh(col,-.55);g.globalAlpha=.55;g.lineWidth=.6;for(let i=0;i<3;i++){g.beginPath();g.ellipse(-8.2-i*2.7,0,1.3,4.7-i*.8,0,-1.35,1.35);g.stroke()}g.globalAlpha=1;
-  part(-3.2,0,1.9,1.7);part(1,0,4.4,3.2);part(7.2,0,4.3,4);
-  g.fillStyle='rgba(255,255,255,.42)';g.beginPath();g.ellipse(-12,-2.3,3.4,1.2,-.25,0,6.3);g.fill();g.beginPath();g.ellipse(6,-2,1.7,.75,-.3,0,6.3);g.fill();g.beginPath();g.ellipse(.2,-1.5,1.8,.7,-.2,0,6.3);g.fill();
-  g.fillStyle='#120e0a';g.beginPath();g.ellipse(8.7,-2.7,1.55,1.1,.5,0,6.3);g.fill();g.beginPath();g.ellipse(8.7,2.7,1.55,1.1,-.5,0,6.3);g.fill();
-  g.fillStyle='#fff';g.beginPath();g.arc(9.1,-3,.45,0,6.3);g.fill();g.beginPath();g.arc(9.1,2.4,.45,0,6.3);g.fill();
-  g.strokeStyle=sh(col,-.7);g.lineWidth=1;g.lineCap='round';g.beginPath();g.moveTo(10.8,-1.6);g.quadraticCurveTo(13.5,-1.9,13.7,-.3);g.moveTo(10.8,1.6);g.quadraticCurveTo(13.5,1.9,13.7,.3);g.stroke();
+function antSprite(col){return sprite('ant2'+col,46,24,g=>{
+  const glossy=(x,y,rx,ry)=>{const gr=g.createRadialGradient(x-rx*.35,y-ry*.5,.3,x,y,Math.max(rx,ry)*1.05);gr.addColorStop(0,sh(col,.45));gr.addColorStop(.5,sh(col,.05));gr.addColorStop(1,sh(col,-.55));g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.3);g.fill();g.strokeStyle=sh(col,-.68);g.lineWidth=.45;g.stroke()};
+  // ท้องทรงหยดน้ำ มีแผ่นเปลือกโค้ง
+  const gaster=()=>{g.beginPath();g.moveTo(-3.6,0);g.bezierCurveTo(-4.6,-5,-9.5,-6.3,-13,-5.6);g.bezierCurveTo(-16.6,-4.6,-18,-2,-18,0);g.bezierCurveTo(-18,2,-16.6,4.6,-13,5.6);g.bezierCurveTo(-9.5,6.3,-4.6,5,-3.6,0);g.closePath()};
+  gaster();const gg=g.createRadialGradient(-9,-3,.5,-11,0,9);gg.addColorStop(0,sh(col,.42));gg.addColorStop(.5,sh(col,.02));gg.addColorStop(1,sh(col,-.58));g.fillStyle=gg;g.fill();
+  g.save();gaster();g.clip();g.strokeStyle=sh(col,-.7);g.globalAlpha=.6;g.lineWidth=.55;[-7.4,-10.6,-13.6,-16].forEach(x0=>{g.beginPath();for(let y=-7;y<=7;y+=1){const x=x0-.045*y*y;if(y===-7)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke()});g.globalAlpha=1;g.restore();
+  gaster();g.strokeStyle=sh(col,-.7);g.lineWidth=.5;g.stroke();
+  g.fillStyle='rgba(255,255,255,.42)';g.beginPath();g.moveTo(-6,-3.4);g.bezierCurveTo(-9.5,-5,-13.5,-4.8,-15.6,-3);g.bezierCurveTo(-13,-4,-9.5,-4,-6,-2.7);g.closePath();g.fill();
+  // เอว อก หัว
+  glossy(-2.6,0,1.7,1.6);glossy(.1,0,2.3,2.5);glossy(3.6,0,3.5,3.1);
+  g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(3,-1.5,1.9,.6,-.15,0,6.3);g.fill();
+  g.beginPath();g.moveTo(6,-.8);g.bezierCurveTo(5.3,-4.9,8.6,-5.4,10.7,-3.8);g.bezierCurveTo(12.5,-2.4,12.9,-1,12.9,0);g.bezierCurveTo(12.9,1,12.5,2.4,10.7,3.8);g.bezierCurveTo(8.6,5.4,5.3,4.9,6,.8);g.closePath();
+  const hg=g.createRadialGradient(8,-2,.3,9,0,5.5);hg.addColorStop(0,sh(col,.45));hg.addColorStop(.5,sh(col,.05));hg.addColorStop(1,sh(col,-.55));g.fillStyle=hg;g.fill();g.strokeStyle=sh(col,-.7);g.lineWidth=.45;g.stroke();
+  [-1,1].forEach(sd=>{g.fillStyle='#120b06';g.beginPath();g.ellipse(10,sd*3.1,1.35,1,sd*.4,0,6.3);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(10.4,sd*3.1-.35,.38,0,6.3);g.fill();
+    g.fillStyle=sh(col,-.72);g.beginPath();g.moveTo(12.4,sd*1.2);g.quadraticCurveTo(15.2,sd*2.2,15.6,sd*.3);g.lineTo(14.4,sd*.7);g.lineTo(13.4,sd*.3);g.closePath();g.fill()});
+  g.fillStyle='rgba(255,255,255,.38)';g.beginPath();g.ellipse(8.2,-2.4,1.7,.6,-.25,0,6.3);g.fill();
 })}
 function drawAnt(x,y,a,sc,col,ph,carry){
   ctx.save();ctx.translate(x+2*sc,y+3.2*sc);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(-2,0,15*sc,7.5*sc,0,0,6.3);ctx.fill();ctx.restore();
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc);
-  ctx.strokeStyle=sh(col,-.6);ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.lineWidth=1.5;ctx.beginPath();
-  for(let i=-1;i<=1;i++)for(let s=-1;s<=1;s+=2){const sw=Math.sin(ph+i*2.1+(s>0?0:Math.PI))*3.2;ctx.moveTo(1+i*2.6,s*2);ctx.lineTo(1+i*5+sw*.45,s*7.6)}ctx.stroke();
-  ctx.lineWidth=1;ctx.beginPath();
-  for(let i=-1;i<=1;i++)for(let s=-1;s<=1;s+=2){const sw=Math.sin(ph+i*2.1+(s>0?0:Math.PI))*3.2;ctx.moveTo(1+i*5+sw*.45,s*7.6);ctx.lineTo(1+i*8.6+sw,s*12.6)}
-  for(let s=-1;s<=1;s+=2){const wob=Math.sin(ph*.7+s)*1.3;ctx.moveTo(10,s*2.2);ctx.lineTo(13.6,s*5.3+wob*.4);ctx.lineTo(18.2,s*6.2+wob)}ctx.stroke();
+  const dk=sh(col,-.62);ctx.strokeStyle=dk;ctx.lineCap='round';ctx.lineJoin='round';
+  // ขา 3 ท่อน
+  const L=[];for(let i=-1;i<=1;i++)for(let s=-1;s<=1;s+=2){const sw=Math.sin(ph+i*2.1+(s>0?0:Math.PI))*3;L.push([2+i*2.4,s*2,2+i*4.6+sw*.4,s*7,2+i*7.6+sw,s*11.2,2+i*8.8+sw*1.3,s*13.6])}
+  ctx.lineWidth=1.7;ctx.beginPath();for(const l of L){ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3])}ctx.stroke();
+  ctx.lineWidth=1.15;ctx.beginPath();for(const l of L){ctx.moveTo(l[2],l[3]);ctx.lineTo(l[4],l[5])}ctx.stroke();
+  ctx.lineWidth=.75;ctx.beginPath();for(const l of L){ctx.moveTo(l[4],l[5]);ctx.lineTo(l[6],l[7])}ctx.stroke();
+  // หนวดหักข้อศอก
+  for(let s=-1;s<=1;s+=2){const wob=Math.sin(ph*.7+s)*1.3,w2=Math.sin(ph*.5+s*2)*.8,ex=13,ey=s*6+wob*.3,tx=18.6+w2,ty=s*5.4+wob;
+    ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(10.8,s*1.9);ctx.lineTo(ex,ey);ctx.stroke();ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(ex,ey);ctx.quadraticCurveTo((ex+tx)/2,ey+s*.8,tx,ty);ctx.stroke();
+    ctx.fillStyle=dk;ctx.beginPath();ctx.ellipse(tx,ty,1,.7,0,0,6.3);ctx.fill()}
   const sp=antSprite(col);ctx.drawImage(sp,-sp._w/2,-sp._h/2,sp._w,sp._h);
-  if(carry){ctx.translate(16,0);ctx.rotate(-a);const f=foodSprite(carry,1);ctx.drawImage(f,-f._w*.36,-f._h*.36,f._w*.72,f._h*.72)}
+  if(carry){ctx.translate(16.5,0);ctx.rotate(-a);const f=foodSprite(carry,1);ctx.drawImage(f,-f._w*.36,-f._h*.36,f._w*.72,f._h*.72)}
   ctx.restore();
 }
 function foodSprite(type,k){if(type==='stock')type='crumb';return sprite('f'+type+k,60,60,g=>{
@@ -956,6 +971,7 @@ function foodSprite(type,k){if(type==='stock')type='crumb';return sprite('f'+typ
       g.strokeStyle='rgba(120,150,175,.7)';g.lineWidth=.5;g.strokeRect(-S,-S,S*2,S*2);
       g.fillStyle='rgba(170,200,225,.8)';for(let j=0;j<5;j++)g.fillRect((r()-.5)*8,(r()-.5)*8,.7,.7);
       g.fillStyle='#fff';const sx=(r()-.5)*5,sy=(r()-.5)*5;g.fillRect(sx-.3,sy-1.6,.6,3.2);g.fillRect(sx-1.6,sy-.3,3.2,.6);g.restore()}}
+  else if(type==='egg'){sha(0,1.5,5,3);const gr=g.createRadialGradient(-1.5,-1.5,.5,0,0,6);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#e9dfc4');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,5.4,3.5,.3,0,6.3);g.fill()}
   else if(type==='honey'){const s=.9+k*.08;g.scale(s,s);sha(0,2,6,4);const gr=g.createRadialGradient(-2,-1,1,0,1,8);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.45,'#ffbe3a');gr.addColorStop(1,'#b86a0c');g.fillStyle=gr;g.beginPath();g.moveTo(0,-8);g.bezierCurveTo(5,-2,7,3,0,7);g.bezierCurveTo(-7,3,-5,-2,0,-8);g.fill();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(-2,0,1.4,2.6,-.3,0,6.3);g.fill()}
   else if(type==='springtail'){g.scale(1.3,1.3);sha(0,1,4,2);g.strokeStyle='#4a5670';g.lineWidth=.6;g.beginPath();g.moveTo(3,-.5);g.lineTo(6,-3);g.moveTo(3,.5);g.lineTo(6,3);g.moveTo(-4,0);g.lineTo(-6,-1);g.moveTo(-4,0);g.lineTo(-6,1);g.stroke();const gr=g.createLinearGradient(0,-2,0,2);gr.addColorStop(0,'#b6c3df');gr.addColorStop(1,'#56637e');g.fillStyle=gr;g.beginPath();g.ellipse(-.5,0,4,1.9,0,0,6.3);g.fill()}
   else if(type==='termite'){g.scale(1.2,1.2);sha(0,1,6,3);g.fillStyle='#f3e6c6';g.beginPath();g.ellipse(-3,0,4.5,2.7,0,0,6.3);g.fill();g.beginPath();g.ellipse(1.3,0,2,1.9,0,0,6.3);g.fill();g.fillStyle='#b5702b';g.beginPath();g.ellipse(4.6,0,2.3,2.1,0,0,6.3);g.fill();g.strokeStyle='rgba(170,130,80,.6)';g.lineWidth=.5;g.beginPath();for(let i=0;i<3;i++){g.moveTo(-6+i*1.7,-2.3);g.lineTo(-6+i*1.7,2.3)}g.stroke()}
@@ -1017,7 +1033,7 @@ function queenSprite(){return sprite('queen3',150,70,g=>{
   // กราม
   [-1,1].forEach(sd=>{g.beginPath();g.moveTo(48.5,sd*2.2);g.quadraticCurveTo(54,sd*4.2,55.5,sd*.6);g.lineTo(53.6,sd*1.1);g.lineTo(53,sd*.2);g.lineTo(51.6,sd*1.4);g.closePath();g.fillStyle='#2a140a';g.fill()});
 })}
-function drawQueen(x,y,a,t){
+function drawQueen(x,y,a,t,look){
   const sc=.92,breath=1+Math.sin(t*1.5)*.022,flip=Math.cos(a)<0?-1:1;
   ctx.save();ctx.translate(x+3,y+6);ctx.rotate(a);ctx.fillStyle='rgba(30,10,0,.26)';ctx.beginPath();ctx.ellipse(-14*sc,0,56*sc,20*sc,0,0,6.3);ctx.fill();ctx.restore();
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc*flip);ctx.lineCap='round';ctx.lineJoin='round';
@@ -1031,7 +1047,8 @@ function drawQueen(x,y,a,t){
     ctx.fillStyle='#4a2414';ctx.beginPath();ctx.arc(p1[0],p1[1],1.3,0,6.3);ctx.fill();
     ctx.strokeStyle='rgba(255,220,180,.25)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(p0[0],p0[1]-sd*.6);ctx.lineTo(p1[0],p1[1]-sd*.6);ctx.stroke()}));
   // หนวดหักข้อศอก: ก้านยาวออกข้าง แล้วหักไปข้างหน้า
-  [-1,1].forEach(sd=>{const w=Math.sin(t*1.7+sd*1.3)*2.2,w2=Math.sin(t*2.3+sd)*1.5;const b=[45,sd*3.4],e=[50,sd*12+w*.3],tip=[61+w2,sd*11+w];
+  [-1,1].forEach(sd=>{const f=look?3:1,w=Math.sin(t*1.7*f+sd*1.3)*2.2,w2=Math.sin(t*2.3*f+sd)*1.5;const b=[45,sd*3.4],e=[50,sd*12+w*.3];let tip=[61+w2,sd*11+w];
+    if(look){const dx=look[0]-e[0],dy=look[1]-e[1],d=Math.hypot(dx,dy)||1;tip=[e[0]+dx/d*13+w2*.5,e[1]+dy/d*13+w*.5]}
     ctx.strokeStyle='#2a1208';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
     ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(e[0],e[1]);ctx.quadraticCurveTo((e[0]+tip[0])/2,e[1]+sd*1.5,tip[0],tip[1]);ctx.stroke();
     ctx.fillStyle='#2a1208';ctx.beginPath();ctx.ellipse(tip[0],tip[1],1.7,1.1,0,0,6.3);ctx.fill()});
@@ -1040,11 +1057,28 @@ function drawQueen(x,y,a,t){
 }
 // มดงานที่คอยดูแลราชินี: อยู่รอบตัว หันเข้าหา ขยับหนวด
 function drawRetinue(x,y,a,t){
-  // ตำแหน่งในพิกัดของราชินี (แกน x ไปทางหัว) แต่ละตัวหันหัวเข้าหาตัวราชินี
-  const spots=[[56,-3],[34,-26],[-16,-30],[-60,-18],[14,28],[-38,30]],c=Math.cos(a),s=Math.sin(a),flip=c<0?-1:1;
-  spots.forEach((sp,i)=>{const bob=Math.sin(t*1.8+i*1.7)*1.4,lx=sp[0],ly=(sp[1]+Math.sign(sp[1])*bob)*flip;
-    const tx=Math.max(-58,Math.min(44,lx)),wx=x+lx*c-ly*s,wy=y+lx*s+ly*c,qx=x+tx*c,qy=y+tx*s;
-    drawAnt(wx,wy,Math.atan2(qy-wy,qx-wx)+Math.sin(t*1.3+i)*.15,.66,'#5a3420',t*2.5+i,null)});
+  // มดงานเดินวนรอบราชินีทีละช่วง แล้วหยุดหันหน้าเข้าหาเพื่อดูแล
+  const c=Math.cos(a),sn=Math.sin(a),flip=c<0?-1:1,N6=5,CY=12;
+  const pos=th=>{const lx=-6+Math.cos(th)*62,ly=Math.sin(th)*30*flip;return[x+lx*c-ly*sn,y+lx*sn+ly*c]};
+  for(let i=0;i<N6;i++){const u=t/CY+i*.37,f=u-Math.floor(u),mv=Math.min(1,f/.4),e=mv*mv*(3-2*mv),th=(i+Math.floor(u)+e)/N6*6.2832,w=pos(th);let ang;
+    if(f<.4){const w2=pos(th+.05);ang=Math.atan2(w2[1]-w[1],w2[0]-w[0])}else{const lx=Math.max(-58,Math.min(44,-6+Math.cos(th)*62));ang=Math.atan2(y+lx*sn-w[1],x+lx*c-w[0])+Math.sin(t*1.3+i)*.15}
+    drawAnt(w[0],w[1],ang,.66,'#5a3420',f<.4?t*12:t*2.5+i,null)}
+}
+function ugPath(from,to){
+  const prev=new Int32Array(UW*UH).fill(-1),q=[from];prev[from]=from;let h=0;
+  while(h<q.length){const i=q[h++];if(i===to)break;const x=i%UW,y=i/UW|0;for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];if(ugSolid(nx,ny))continue;const j=ny*UW+nx;if(prev[j]<0){prev[j]=i;q.push(j)}}}
+  if(prev[to]<0)return null;const out=[to];while(out[0]!==from)out.unshift(prev[out[0]]);return out;
+}
+function updateEggAnt(dt){
+  let e=G.eggAnt;const tileOf=(x,y)=>(y/T|0)*UW+(x/T|0);
+  if(!e){let qt=-1,bd=1e9;for(let i=0;i<UW*UH;i++)if(G.ug[i]===U_QUEEN){const d=Math.hypot((i%UW+.5)*T-(G.qx+40),((i/UW|0)+.5)*T-(G.qy+16));if(d<bd){bd=d;qt=i}}
+    if(qt<0||!G.lpos.length)return;e=G.eggAnt={x:(qt%UW+.5)*T,y:((qt/UW|0)+.5)*T,a:0,ph:0,dir:1,wait:1,path:null,i:0,home:qt}}
+  if(e.wait>0){e.wait-=dt;return}
+  if(!e.path){const here=tileOf(e.x,e.y),goal=e.dir>0?G.lpos[Math.random()*G.lpos.length|0]:e.home;e.path=ugPath(here,goal);e.i=0;if(!e.path){G.eggAnt=null;return}}
+  if(e.i>=e.path.length-1){e.path=null;e.dir=-e.dir;e.wait=1.2+Math.random();return}
+  const n=e.path[e.i+1];if(ugSolid(n%UW,n/UW|0)){G.eggAnt=null;return}
+  const gx=(n%UW+.5)*T,gy=((n/UW|0)+.5)*T,dx=gx-e.x,dy=gy-e.y,d=Math.hypot(dx,dy),st=46*dt;
+  if(d<=st){e.x=gx;e.y=gy;e.i++}else{e.x+=dx/d*st;e.y+=dy/d*st;const ta=Math.atan2(dy,dx);let da=ta-e.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;e.a+=da*Math.min(1,dt*10);e.ph+=dt*11}
 }
 function drawEggs(x,y,n,t){
   const P=[[0,0],[6,2],[-5,3],[2,7],[8,-4],[-7,-3],[4,-7],[-2,-8],[10,5],[-9,6],[12,-1],[-11,0]];
@@ -1139,7 +1173,9 @@ function renderUnder(dt){
     if(l.st===0){ctx.lineCap='round';ctx.strokeStyle='rgba(60,40,20,.28)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,14.5,0,6.3);ctx.stroke();if(l.g>0){ctx.strokeStyle='#5fae3a';ctx.beginPath();ctx.arc(x,y,14.5,-1.57,-1.57+6.283*l.g/LARVA_NEED);ctx.stroke()}}});
   // ไข่ที่ราชินีเพิ่งวาง กองอยู่ข้างท้อง จำนวนไข่ตามตัวอ่อนที่ยังโตไม่เต็ม
   {const qa=Math.PI+Math.sin(G.time*.4)*.04,qx=G.qx-12,qy=G.qy-1;drawEggs(G.qx+46,G.qy+20,3+Math.min(7,G.larvae.filter(l=>l.st===0).length*2),G.time);
-   drawRetinue(qx,qy,qa,G.time);drawQueen(qx,qy,qa,G.time)}
+   const dx=p.x-qx,dy=p.y-qy,fl=Math.cos(qa)<0?-1:1,look=Math.hypot(dx,dy)<3.2*T?[(dx*Math.cos(qa)+dy*Math.sin(qa))/.92,(-dx*Math.sin(qa)+dy*Math.cos(qa))/.92*fl]:null;
+   drawRetinue(qx,qy,qa,G.time);drawQueen(qx,qy,qa,G.time,look);
+   if(G.eggAnt)drawAnt(G.eggAnt.x,G.eggAnt.y,G.eggAnt.a,.66,'#5a3420',G.eggAnt.ph,G.eggAnt.dir>0?'egg':null)}
   for(const a of G.uants)drawAnt(a.x,a.y,a.a,.72,'#5a3420',a.ph,null);
   drawAnt(p.x,p.y,p.a,1.05,'#b3261e',p.ph,p.carry);
   drawFx();
