@@ -972,39 +972,77 @@ function foodSprite(type,k){if(type==='stock')type='crumb';return sprite('f'+typ
       g.save();g.beginPath();g.arc(0,0,9,0,6.3);g.clip();g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=2.4;for(let i=0;i<4;i++){g.save();g.rotate(i*1.5708);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(6,-2,8,-9);g.stroke();g.restore()}g.restore();
       g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(-3.2,-4,3,1.3,-.5,0,6.3);g.fill()}
 })}
-// ราชินี: ตัวใหญ่ อกหนามีรอยปีกที่หลุดไป ท้องบวมใหญ่จนเห็นเยื่อสีอ่อนคั่นแผ่นเปลือก
-function queenSprite(){return sprite('queen',112,56,g=>{
-  const col='#4a2614',part=(x,y,rx,ry,c)=>{const gr=g.createRadialGradient(x-rx*.35,y-ry*.45,.5,x,y,Math.max(rx,ry));gr.addColorStop(0,sh(c,.38));gr.addColorStop(.55,c);gr.addColorStop(1,sh(c,-.55));g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.3);g.fill();g.strokeStyle=sh(c,-.65);g.lineWidth=.6;g.stroke()};
-  // ท้อง: เยื่อสีครีมด้านล่าง แล้ววางแผ่นเปลือกสีเข้มทับเป็นแถบ
-  const gx=-22,grx=26,gry=17;const mg=g.createRadialGradient(gx-6,-5,2,gx,0,grx);mg.addColorStop(0,'#fff1d8');mg.addColorStop(.7,'#e6c99e');mg.addColorStop(1,'#a98056');g.fillStyle=mg;g.beginPath();g.ellipse(gx,0,grx,gry,0,0,6.3);g.fill();
-  g.save();g.beginPath();g.ellipse(gx,0,grx,gry,0,0,6.3);g.clip();
-  for(let i=0;i<5;i++){const cx=gx+15-i*8.2,w=5.2;const pg=g.createLinearGradient(cx-w,0,cx+w,0);pg.addColorStop(0,sh(col,-.3));pg.addColorStop(.5,sh(col,.25));pg.addColorStop(1,sh(col,-.45));g.fillStyle=pg;
-    g.beginPath();g.ellipse(cx,0,w,gry*(1-Math.abs(i-2)*.05),0,0,6.3);g.fill();g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(cx-1.5,-gry*.45,1.6,gry*.32,0,0,6.3);g.fill()}
-  g.restore();g.strokeStyle=sh(col,-.6);g.lineWidth=.8;g.beginPath();g.ellipse(gx,0,grx,gry,0,0,6.3);g.stroke();
-  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(gx-4,-gry*.62,grx*.55,2.6,-.05,0,6.3);g.fill();
-  // ข้อต่อเอว 2 ปุ่ม
-  part(5,0,2.6,2.6,col);part(9.5,0,2.4,2.6,col);
-  // อกใหญ่ มีรอยปีก
-  part(20,0,9.5,7.2,col);
-  g.fillStyle=sh(col,-.5);[-1,1].forEach(sd=>{g.beginPath();g.ellipse(17,sd*6.2,2.4,1.3,sd*.4,0,6.3);g.fill();g.fillStyle='rgba(255,230,200,.35)';g.beginPath();g.ellipse(16.4,sd*6.4,1.1,.6,sd*.4,0,6.3);g.fill();g.fillStyle=sh(col,-.5)});
-  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(18,-3.4,4.6,1.4,-.15,0,6.3);g.fill();
-  // หัว
-  part(34,0,6.6,6.2,col);
-  g.fillStyle='#120b06';[-1,1].forEach(sd=>{g.beginPath();g.ellipse(36,sd*4,2.2,1.5,sd*.5,0,6.3);g.fill()});g.fillStyle='#fff';[-1,1].forEach(sd=>{g.beginPath();g.arc(36.6,sd*4-.5,.55,0,6.3);g.fill()});
-  g.fillStyle='#e8d26a';[[33,-1.6],[33,1.6],[31.6,0]].forEach(o=>{g.beginPath();g.arc(o[0],o[1],.7,0,6.3);g.fill()});
-  g.strokeStyle=sh(col,-.7);g.lineWidth=1.3;g.lineCap='round';g.beginPath();g.moveTo(39.8,-2);g.quadraticCurveTo(43.5,-2.4,43.8,-.4);g.moveTo(39.8,2);g.quadraticCurveTo(43.5,2.4,43.8,.4);g.stroke();
+// ราชินี: อกโดมใหญ่มีรอยปีก ท้องทรงหยดน้ำที่บวมจนเห็นเยื่อคั่นแผ่นเปลือก หนวดหักข้อศอก
+function queenSprite(){return sprite('queen2',150,70,g=>{
+  const HEAD='#3b1c0e',MESO='#5c2d15',PLATE='#4d2412';
+  const glossy=(x,y,rx,ry,c,rot)=>{const gr=g.createRadialGradient(x-rx*.35,y-ry*.5,.5,x,y,Math.max(rx,ry)*1.05);gr.addColorStop(0,sh(c,.45));gr.addColorStop(.45,sh(c,.08));gr.addColorStop(1,sh(c,-.6));g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,6.3);g.fill();g.strokeStyle=sh(c,-.72);g.lineWidth=.6;g.stroke()};
+  // ---- ท้อง (gaster) ทรงหยดน้ำ ----
+  const gaster=()=>{g.beginPath();g.moveTo(-6,0);g.bezierCurveTo(-7,-15,-24,-21,-40,-19);g.bezierCurveTo(-56,-16,-66,-8,-68,0);g.bezierCurveTo(-66,8,-56,16,-40,19);g.bezierCurveTo(-24,21,-7,15,-6,0);g.closePath()};
+  g.save();g.translate(1.5,3);g.fillStyle='rgba(0,0,0,0)';g.restore();
+  gaster();const mem=g.createLinearGradient(0,-20,0,20);mem.addColorStop(0,'#fff4de');mem.addColorStop(.5,'#ecd3aa');mem.addColorStop(1,'#b78c5e');g.fillStyle=mem;g.fill();
+  g.save();gaster();g.clip();
+  const bands=[[-6,9],[-17,9.4],[-28.5,9.6],[-40,9.4],[-51,9],[-61,9]],bow=.032;
+  bands.forEach((b,i)=>{const x0=b[0],w=b[1];g.beginPath();
+    for(let y=-24;y<=24;y+=2){const x=x0-bow*y*y;if(y===-24)g.moveTo(x,y);else g.lineTo(x,y)}
+    for(let y=24;y>=-24;y-=2){g.lineTo(x0-w-bow*y*y*.85,y)}g.closePath();
+    const pg=g.createLinearGradient(0,-20,0,20);pg.addColorStop(0,sh(PLATE,.42));pg.addColorStop(.32,sh(PLATE,.12));pg.addColorStop(.7,sh(PLATE,-.25));pg.addColorStop(1,sh(PLATE,-.55));g.fillStyle=pg;g.fill();
+    g.strokeStyle='rgba(20,8,2,.55)';g.lineWidth=.7;g.beginPath();for(let y=-24;y<=24;y+=2){const x=x0-w-bow*y*y*.85;if(y===-24)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
+    // ขนละเอียดที่ขอบแผ่น
+    g.strokeStyle='rgba(255,235,200,.35)';g.lineWidth=.35;g.beginPath();for(let y=-16;y<=16;y+=3.2){const x=x0-w-bow*y*y*.85;g.moveTo(x,y);g.lineTo(x-1.6,y+.4)}g.stroke()});
+  // เงาด้านล่าง + เงาสะท้อนยาวด้านบน
+  const sg=g.createLinearGradient(0,4,0,21);sg.addColorStop(0,'rgba(0,0,0,0)');sg.addColorStop(1,'rgba(20,8,0,.45)');g.fillStyle=sg;g.fillRect(-70,0,66,22);
+  g.restore();
+  gaster();g.strokeStyle='rgba(25,10,3,.85)';g.lineWidth=.9;g.stroke();
+  g.fillStyle='rgba(255,255,255,.42)';g.beginPath();g.moveTo(-12,-10.5);g.bezierCurveTo(-26,-15.5,-46,-15,-58,-9);g.bezierCurveTo(-46,-12,-26,-12.2,-12,-8.6);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(-22,-12.4,4,1.1,-.12,0,6.3);g.fill();
+  // ---- เอว (petiole) ----
+  glossy(-1.5,0,3.2,2.6,PLATE);g.fillStyle=sh(PLATE,-.2);g.beginPath();g.moveTo(-3,-1);g.quadraticCurveTo(-1,-6.5,1.5,-1);g.closePath();g.fill();
+  // ---- อก (mesosoma): propodeum, scutellum, โดมใหญ่, คอ ----
+  glossy(4.5,0,4.2,5.4,MESO);glossy(9.5,0,3.6,5,MESO);
+  glossy(19,0,10.5,8.4,MESO);
+  g.strokeStyle='rgba(30,10,2,.45)';g.lineWidth=.6;g.beginPath();g.moveTo(13,-7.8);g.quadraticCurveTo(10.5,0,13,7.8);g.stroke();
+  glossy(30.5,0,4,6.6,MESO);
+  // รอยปีก 2 คู่
+  [[16,1],[11.5,.75]].forEach(w=>[-1,1].forEach(sd=>{g.save();g.translate(w[0],sd*7.6*w[1]+sd*.6);g.rotate(sd*.55);g.fillStyle='#2a1208';g.beginPath();g.ellipse(0,0,2.6*w[1],1.25*w[1],0,0,6.3);g.fill();g.fillStyle='rgba(240,215,180,.55)';g.beginPath();g.ellipse(-.4,-.3*sd,1.2*w[1],.5*w[1],0,0,6.3);g.fill();g.restore()}));
+  g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(17.5,-4.2,5.6,1.6,-.12,0,6.3);g.fill();g.fillStyle='rgba(255,255,255,.65)';g.beginPath();g.ellipse(20,-5,1.8,.7,-.1,0,6.3);g.fill();
+  // ---- หัวทรงหัวใจ ----
+  g.beginPath();g.moveTo(34.5,-2);g.bezierCurveTo(33,-9.5,40,-10.5,44.5,-7.5);g.bezierCurveTo(48.5,-5,49.5,-2,49.5,0);g.bezierCurveTo(49.5,2,48.5,5,44.5,7.5);g.bezierCurveTo(40,10.5,33,9.5,34.5,2);g.closePath();
+  const hg=g.createRadialGradient(39,-4,.5,41,0,11);hg.addColorStop(0,sh(HEAD,.45));hg.addColorStop(.5,sh(HEAD,.05));hg.addColorStop(1,sh(HEAD,-.6));g.fillStyle=hg;g.fill();g.strokeStyle=sh(HEAD,-.75);g.lineWidth=.6;g.stroke();
+  // ตาประกอบ + ตาเดี่ยว 3 ดวง
+  [-1,1].forEach(sd=>{const eg=g.createRadialGradient(43.5,sd*6.3-.6,.2,43.5,sd*6.3,2.4);eg.addColorStop(0,'#5a4a3a');eg.addColorStop(1,'#0a0604');g.fillStyle=eg;g.beginPath();g.ellipse(43.5,sd*6.3,2.4,1.7,sd*.35,0,6.3);g.fill();g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(44.2,sd*6.3-.7,.5,0,6.3);g.fill()});
+  g.fillStyle='#f0d97a';[[38.5,-1.5],[38.5,1.5],[37,0]].forEach(o=>{g.beginPath();g.arc(o[0],o[1],.65,0,6.3);g.fill()});
+  g.fillStyle='rgba(255,255,255,.38)';g.beginPath();g.ellipse(40,-4.6,3.4,1.1,-.25,0,6.3);g.fill();
+  // กราม
+  [-1,1].forEach(sd=>{g.beginPath();g.moveTo(48.5,sd*2.2);g.quadraticCurveTo(54,sd*4.2,55.5,sd*.6);g.lineTo(53.6,sd*1.1);g.lineTo(53,sd*.2);g.lineTo(51.6,sd*1.4);g.closePath();g.fillStyle='#2a140a';g.fill()});
 })}
 function drawQueen(x,y,a,t){
-  const col='#4a2614',sc=.98,breath=1+Math.sin(t*1.6)*.025;
-  ctx.save();ctx.translate(x+3,y+5);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(-10*sc,0,44*sc,17*sc,0,0,6.3);ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,Math.cos(a)<0?-sc:sc);ctx.strokeStyle=sh(col,-.62);ctx.lineCap='round';ctx.lineJoin='round';
-  const ph=t*1.2;ctx.lineWidth=2;ctx.beginPath();
-  for(let i=-1;i<=1;i++)for(let sd=-1;sd<=1;sd+=2){const sw=Math.sin(ph+i*2+(sd>0?0:3.1))*1.2;ctx.moveTo(20+i*4,sd*5);ctx.lineTo(20+i*7+sw,sd*13)}ctx.stroke();
-  ctx.lineWidth=1.3;ctx.beginPath();
-  for(let i=-1;i<=1;i++)for(let sd=-1;sd<=1;sd+=2){const sw=Math.sin(ph+i*2+(sd>0?0:3.1))*1.2;ctx.moveTo(20+i*7+sw,sd*13);ctx.lineTo(20+i*12+sw*1.6,sd*20)}
-  for(let sd=-1;sd<=1;sd+=2){const w=Math.sin(t*1.3+sd)*1.6;ctx.moveTo(39,sd*3.4);ctx.lineTo(44,sd*9+w*.4);ctx.lineTo(51,sd*11+w)}ctx.stroke();
-  const qs=queenSprite();ctx.save();ctx.translate(-22,0);ctx.scale(breath,breath);ctx.translate(22,0);ctx.drawImage(qs,-qs._w/2,-qs._h/2,qs._w,qs._h);ctx.restore();
+  const sc=.92,breath=1+Math.sin(t*1.5)*.022,flip=Math.cos(a)<0?-1:1;
+  ctx.save();ctx.translate(x+3,y+6);ctx.rotate(a);ctx.fillStyle='rgba(30,10,0,.26)';ctx.beginPath();ctx.ellipse(-14*sc,0,56*sc,20*sc,0,0,6.3);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc*flip);ctx.lineCap='round';ctx.lineJoin='round';
+  // ขา 3 คู่ ท่อนต้นหนา ท่อนปลายเรียว
+  const LEG='#2e150a',ph=t*1.1;
+  const legs=[[29,5,[33,12],[38,19],[42,22]],[19,7,[19,14.5],[16.5,22],[17,26]],[9,6,[3,14.5],[-4,21.5],[-8.5,25]]];
+  legs.forEach((L,i)=>[-1,1].forEach(sd=>{const sw=Math.sin(ph+i*2.1+(sd>0?0:3.1))*1.1;const p0=[L[0],sd*L[1]],p1=[L[2][0]+sw*.4,sd*L[2][1]],p2=[L[3][0]+sw,sd*L[3][1]],p3=[L[4][0]+sw*1.3,sd*L[4][1]];
+    ctx.strokeStyle=LEG;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();
+    ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+    ctx.lineWidth=1.05;ctx.beginPath();ctx.moveTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.stroke();
+    ctx.fillStyle='#4a2414';ctx.beginPath();ctx.arc(p1[0],p1[1],1.3,0,6.3);ctx.fill();
+    ctx.strokeStyle='rgba(255,220,180,.25)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(p0[0],p0[1]-sd*.6);ctx.lineTo(p1[0],p1[1]-sd*.6);ctx.stroke()}));
+  // หนวดหักข้อศอก: ก้านยาวออกข้าง แล้วหักไปข้างหน้า
+  [-1,1].forEach(sd=>{const w=Math.sin(t*1.7+sd*1.3)*2.2,w2=Math.sin(t*2.3+sd)*1.5;const b=[45,sd*3.4],e=[50,sd*12+w*.3],tip=[61+w2,sd*11+w];
+    ctx.strokeStyle='#2a1208';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
+    ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(e[0],e[1]);ctx.quadraticCurveTo((e[0]+tip[0])/2,e[1]+sd*1.5,tip[0],tip[1]);ctx.stroke();
+    ctx.fillStyle='#2a1208';ctx.beginPath();ctx.ellipse(tip[0],tip[1],1.7,1.1,0,0,6.3);ctx.fill()});
+  const qs=queenSprite();ctx.save();ctx.translate(-30,0);ctx.scale(breath,breath);ctx.translate(30,0);ctx.drawImage(qs,-qs._w/2,-qs._h/2,qs._w,qs._h);ctx.restore();
   ctx.restore();
+}
+// มดงานที่คอยดูแลราชินี: อยู่รอบตัว หันเข้าหา ขยับหนวด
+function drawRetinue(x,y,a,t){
+  // ตำแหน่งในพิกัดของราชินี (แกน x ไปทางหัว) แต่ละตัวหันหัวเข้าหาตัวราชินี
+  const spots=[[56,-3],[34,-26],[-16,-30],[-60,-18],[14,28],[-38,30]],c=Math.cos(a),s=Math.sin(a),flip=c<0?-1:1;
+  spots.forEach((sp,i)=>{const bob=Math.sin(t*1.8+i*1.7)*1.4,lx=sp[0],ly=(sp[1]+Math.sign(sp[1])*bob)*flip;
+    const tx=Math.max(-58,Math.min(44,lx)),wx=x+lx*c-ly*s,wy=y+lx*s+ly*c,qx=x+tx*c,qy=y+tx*s;
+    drawAnt(wx,wy,Math.atan2(qy-wy,qx-wx)+Math.sin(t*1.3+i)*.15,.66,'#5a3420',t*2.5+i,null)});
 }
 function drawEggs(x,y,n,t){
   const P=[[0,0],[6,2],[-5,3],[2,7],[8,-4],[-7,-3],[4,-7],[-2,-8],[10,5],[-9,6],[12,-1],[-11,0]];
@@ -1098,8 +1136,8 @@ function renderUnder(dt){
       ctx.fillStyle='#3a2a14';ctx.beginPath();ctx.arc(x+11,y-1+wob*.3,1.1,0,6.3);ctx.fill();ctx.beginPath();ctx.arc(x+11,y+1.6+wob*.3,.8,0,6.3);ctx.fill()}
     if(l.st===0){ctx.lineCap='round';ctx.strokeStyle='rgba(60,40,20,.28)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,14.5,0,6.3);ctx.stroke();if(l.g>0){ctx.strokeStyle='#5fae3a';ctx.beginPath();ctx.arc(x,y,14.5,-1.57,-1.57+6.283*l.g/LARVA_NEED);ctx.stroke()}}});
   // ไข่ที่ราชินีเพิ่งวาง กองอยู่ข้างท้อง จำนวนไข่ตามตัวอ่อนที่ยังโตไม่เต็ม
-  {const qa=Math.PI+Math.sin(G.time*.5)*.06;drawEggs(G.qx+38,G.qy+19,3+Math.min(7,G.larvae.filter(l=>l.st===0).length*2),G.time);
-   drawQueen(G.qx-14,G.qy-2,qa,G.time)}
+  {const qa=Math.PI+Math.sin(G.time*.4)*.04,qx=G.qx-12,qy=G.qy-1;drawEggs(G.qx+46,G.qy+20,3+Math.min(7,G.larvae.filter(l=>l.st===0).length*2),G.time);
+   drawRetinue(qx,qy,qa,G.time);drawQueen(qx,qy,qa,G.time)}
   for(const a of G.uants)drawAnt(a.x,a.y,a.a,.72,'#5a3420',a.ph,null);
   drawAnt(p.x,p.y,p.a,1.05,'#b3261e',p.ph,p.carry);
   drawFx();
