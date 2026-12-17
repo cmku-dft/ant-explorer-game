@@ -189,7 +189,7 @@ function newGame(seed,save){
      player:{x:(NC+.5)*T,y:(NC+2.6)*T,a:-Math.PI/2,carry:null,hp:3,inv:0,ph:0,pickCd:0,kx:0,ky:0,moving:false}};
   let nw=2;
   if(save){
-    G.time=save.time;G.storage=save.storage;G.shelf=[];(save.shelf&&save.shelf.match(/[a-z][0-9]+/g)||[]).forEach(m=>{const t=SHELF_TYPE[m[0]];if(t)G.shelf.push({t,v:+m.slice(1)})});G.slots=save.slots;G.up=save.up;G.feed=save.feed;G.won=save.won;G.seen=save.seen||{};
+    G.time=save.time;G.maxAnts=save.maxAnts||0;G.storage=save.storage;G.shelf=[];(save.shelf&&save.shelf.match(/[a-z][0-9]+/g)||[]).forEach(m=>{const t=SHELF_TYPE[m[0]];if(t)G.shelf.push({t,v:+m.slice(1)})});G.slots=save.slots;G.up=save.up;G.feed=save.feed;G.won=save.won;G.seen=save.seen||{};
     G.foods=save.foods.map(f=>({x:f[0],y:f[1],type:f[2],n:f[3]}));G.larvae=save.larvae;nw=save.workers;
     if(save.ug){const u=atob(save.ug);for(let i=0;i<UW*UH;i++)G.ug[i]=u.charCodeAt(i)}
     const b=atob(save.explored);for(let i=0;i<N*N;i++)explored[i]=(b.charCodeAt(i>>3)>>(i&7))&1;
@@ -202,10 +202,10 @@ function newGame(seed,save){
   fctx.putImageData(fogImg,0,0); mapTimer=0;
 }
 function saveGame(){
-  if(!G)return; let s='';
+  if(!G||G.dead)return; let s='';
   for(let i=0;i<N*N;i+=8){let b=0;for(let k=0;k<8;k++)b|=explored[i+k]<<k;s+=String.fromCharCode(b)}
   const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,
-    larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),shelf:(G.shelf||[]).map(it=>SHELF_CODE[it.t]+it.v).join(''),ug:btoa(String.fromCharCode.apply(null,G.ug))};
+    larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),maxAnts:G.maxAnts||0,shelf:(G.shelf||[]).map(it=>SHELF_CODE[it.t]+it.v).join(''),ug:btoa(String.fromCharCode.apply(null,G.ug))};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}
 }
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));return d&&d.v===1?d:null}catch(e){return null}}
@@ -229,7 +229,7 @@ function saveSet(){try{localStorage.setItem('ant_game_settings',JSON.stringify(S
 const L={th:{
   title:'🐜 มดน้อยนักสำรวจ',
   intro:'ออกไปหาอาหาร แล้วแบกลงรูกลับเข้ารังใต้ดิน<br><b>ห้องตัวอ่อน 🥚</b> ป้อนตัวอ่อนให้โตเป็นมดงาน<br><b>ห้องคลัง 📦</b> เก็บไว้กินตอนกลางคืน<br>ในรัง <b>ดันดินค้างไว้เพื่อขุด</b> ขยายห้องได้ตามใจ',
-  tip:'ลากนิ้วบนจอเพื่อเดิน · ระวังแมงมุม! ซ่อนตัวในกองใบไม้ได้',
+  tip:'ลากนิ้วบนจอเพื่อเดิน · ระวังแมงมุม! มันจับมดกินได้ ซ่อนตัวในกองใบไม้ได้',
   cont:'เล่นต่อ',newg:'เริ่มเกมใหม่',nest:'รัง',drop:'วาง',take:'หยิบ',m_tun:'⛏ ทางเดิน',m_nur:'🥚 ห้องตัวอ่อน',m_sto:'📦 ห้องคลัง',m_fill:'🧱 ถมดิน',a_fill:'ถม',a_paint:'เปลี่ยน<br>ห้อง',
   no_cut:'ถมตรงนี้ไม่ได้ ทางเดินในรังจะขาดจากกัน',no_food:'อาหารจะล้นคลัง ขยายห้องคลังหรือใช้อาหารก่อน',no_larva:'มีตัวอ่อนกำลังโตอยู่ในห้องนี้ รอให้ฟักก่อน',
   fill_hint:'โหมดถมดิน: หันหน้าไปทางช่องที่ขุดผิด แล้วกดปุ่มถม',
@@ -241,7 +241,8 @@ const L={th:{
   p_tip:'อยากเลี้ยงตัวอ่อนหรือเก็บอาหารได้มากขึ้น ให้ลงไปขุดห้องเพิ่มในรัง',maxed:'เต็มแล้ว',
   feed_h:'มดงานส่งอาหารให้',feed_s:'แตะเพื่อสลับ',feed_l:'🥚 ตัวอ่อน',feed_st:'📦 คลัง',close:'กลับไปเล่น',menu:'บันทึกและออกไปหน้าแรก',
   snd:'เสียงเอฟเฟกต์',mus:'ดนตรี',on:'เปิด',off:'ปิด',lang:'ภาษา',langname:'ไทย',
-  faint:'💫 หมดแรง! มดงานแบกเรากลับรัง (อาหารในคลัง −3)',
+  faint:'🕷️ เราถูกแมงมุมจับกิน! ได้เล่นเป็นมดงานตัวใหม่ที่หน้ารัง (มดเหลือ {0} ตัว)',
+  go_title:'🕷️ รังล่มสลาย',go_text:'มดตัวสุดท้ายถูกแมงมุมจับกิน ไม่เหลือมดงานออกไปหาอาหารแล้ว<br>รังของเราอยู่รอดได้ <b>{0}</b> วัน และเคยมีมดมากที่สุด <b>{1}</b> ตัว',go_new:'สร้างรังใหม่',go_tip:'ครั้งหน้าลองเลี้ยงมดงานไว้หลายๆ ตัว และวางรอยกลิ่นอ้อมใยแมงมุม',
   under:'ในรัง: เดินไปหาตัวอ่อนแล้วกดป้อน หรือวางที่ห้องคลัง (สีเหลือง) · ดันดินค้างไว้เพื่อขุด เลือกชนิดห้องได้ที่ปุ่มด้านล่าง ขุดผิดก็ถมดินกลับได้',
   seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'หินแข็ง ขุดไม่ได้ ลองอ้อมไปทางอื่น',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',shelf:'ในห้องคลังมี',take_hint:'อยากหยิบชิ้นไหน เดินไปให้หัวชี้ชิ้นนั้น (จะมีวงสีเหลือง) แล้วกดหยิบ',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
   found:'พบ{0}! (อาหาร +{1})',found1:' แบกลงรูกลับเข้ารังกันเลย',picnic:'🧺 เจอผ้าปูปิกนิก! มีของอร่อยเพียบ แต่ระวังเจ้าถิ่น',
@@ -252,7 +253,7 @@ const L={th:{
 },en:{
   title:'🐜 Little Ant Explorer',
   intro:'Go out to find food, then carry it down the hole into your nest.<br><b>Nursery 🥚</b> feed larvae so they grow into workers<br><b>Pantry 📦</b> store food for the night<br>Inside, <b>push against soil to dig</b> and make the rooms bigger',
-  tip:'Drag on the screen to walk · Watch out for spiders! Hide in the leaf piles.',
+  tip:'Drag on the screen to walk · Watch out for spiders! They eat ants. Hide in the leaf piles.',
   cont:'Continue',newg:'New game',nest:'Nest',drop:'Drop',take:'Take',m_tun:'⛏ Tunnel',m_nur:'🥚 Nursery',m_sto:'📦 Pantry',m_fill:'🧱 Fill',a_fill:'Fill',a_paint:'Change<br>room',
   no_cut:'You cannot fill here: part of the nest would be cut off.',no_food:'The pantry would overflow. Dig more pantry or use some food first.',no_larva:'A larva is growing in this room. Wait until it hatches.',
   fill_hint:'Fill mode: face the tile you dug by mistake, then press the Fill button.',
@@ -264,7 +265,8 @@ const L={th:{
   p_tip:'To raise more larvae or store more food, go down and dig bigger rooms.',maxed:'Maxed',
   feed_h:'Workers deliver food to',feed_s:'Tap to switch',feed_l:'🥚 Larvae',feed_st:'📦 Pantry',close:'Back to the game',menu:'Save and quit to title',
   snd:'Sound effects',mus:'Music',on:'On',off:'Off',lang:'Language',langname:'English',
-  faint:'💫 Knocked out! Workers carried you home (pantry −3).',
+  faint:'🕷️ A spider caught and ate you! You carry on as another worker at the nest ({0} ants left).',
+  go_title:'🕷️ The colony has fallen',go_text:'The last ant was eaten by a spider, so no workers are left to find food.<br>Your colony survived <b>{0}</b> days and grew to <b>{1}</b> ants at most.',go_new:'Start a new colony',go_tip:'Next time, raise plenty of workers and lay your trails around spider webs.',
   under:'In the nest: walk up to a larva and press Feed, or put food in the pantry (yellow) · Push against soil to dig; pick the room type with the buttons below. Dug by mistake? Use Fill.',
   seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'Solid rock. Try going around.',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',shelf:'In the pantry',take_hint:'To take an item, point your head at it (it gets a yellow ring) and press Take.',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
   found:'Found {0}! (food +{1})',found1:' Carry it down the hole into the nest.',picnic:'🧺 A picnic blanket! Lots of treats, but someone is guarding it.',
@@ -445,7 +447,20 @@ function dropFood(){
 function hurt(sx,sy){
   const p=G.player;if(p.inv>0)return;p.hp--;p.inv=2;dropFood();p.pickCd=2;
   const d=Math.hypot(p.x-sx,p.y-sy)||1;p.kx=(p.x-sx)/d*420;p.ky=(p.y-sy)/d*420;puff(p.x,p.y,14,'#ff6a55',150,.5,2.6);sfx('hurt');
-  if(p.hp<=0){G.fade=1;G.enterCd=1.5;chunkBudget=30;p.x=(NC+.5)*T;p.y=(NC+2.6)*T;p.kx=p.ky=0;p.hp=maxHp();useStore(3);toast(tr('faint'),4500);sfx('faint')}
+  if(p.hp<=0){sfx('chomp');puff(p.x,p.y,22,'#b3261e',120,.8,3);
+    if(!G.workers.length){gameOver();return true}
+    // ตัวที่มาแทนคือมดงานที่อยู่ใกล้รังที่สุด
+    let bi=0,bd=1e9;G.workers.forEach((w,i)=>{const d=dist[w.ty*N+w.tx];if(d<bd){bd=d;bi=i}});G.workers.splice(bi,1);
+    G.fade=1;G.enterCd=1.5;chunkBudget=30;p.x=(NC+.5)*T;p.y=(NC+2.6)*T;p.kx=p.ky=0;p.hp=maxHp();p.inv=3;
+    toast(tr('faint',G.workers.length+1),6000);setTimeout(()=>sfx('faint'),400);saveGame();return true}
+  return false;
+}
+function gameOver(){
+  pause();G.dead=true;try{localStorage.removeItem(SAVE_KEY)}catch(e){}$('toasts').innerHTML='';
+  $('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('modes').style.display='none';
+  $('panelCard').innerHTML='<h2>'+tr('go_title')+'</h2><p>'+tr('go_text',dayNum(),G.maxAnts||1)+'</p><p><small>'+tr('go_tip')+'</small></p><button class="big" id="bGo">'+tr('go_new')+'</button>';
+  $('panel').style.display='flex';sfx('starve');
+  $('bGo').onclick=()=>{$('panel').style.display='none';start(null)};
 }
 function getInput(){
   let ix=0,iy=0;
@@ -593,7 +608,7 @@ function updateSpiders(dt){
     if(s.st===1){
       if(hidden||dh>leash)s.st=2;
       else{const v=(night?90:80)*dt;moveEnt(s,(p.x-s.x)/dp*v,(p.y-s.y)/dp*v,10);s.a=Math.atan2(p.y-s.y,p.x-s.x);s.ph+=dt*16;
-        if(dp<.62*T){hurt(s.x,s.y);s.st=2}}
+        if(dp<.62*T){if(hurt(s.x,s.y)){s.st=3;s.t=25}else s.st=2}}
     }else if(s.st===2){
       if(dh<4){s.st=0;s.x=s.hx;s.y=s.hy}else{const v=70*dt;s.x+=(s.hx-s.x)/dh*v;s.y+=(s.hy-s.y)/dh*v;s.a=Math.atan2(s.hy-s.y,s.hx-s.x);s.ph+=dt*12}
     }
@@ -623,6 +638,7 @@ function update(dt){
   for(const l of G.larvae)if(l.st===1){l.t-=dt;if(l.t<=0)hatch(l)}
   G.pherT+=dt;if(G.pherT>.5){G.pherT=0;for(let i=0;i<N*N;i++){const v=pher[i];if(v>0)pher[i]=v<.04?0:v*.9945}}
   G.saveT+=dt;if(G.saveT>20){G.saveT=0;saveGame()}
+  G.maxAnts=Math.max(G.maxAnts||0,G.workers.length+1);
   G.fade=Math.max(0,G.fade-dt*.8);updateFx(dt);ambient(dt);
   const p=G.player,nd=G.under?0:Math.hypot(p.x/T-NC-.5,p.y/T-NC-.5);
   $('btnNest').style.display=G.under||nd<4.2?'block':'none';
