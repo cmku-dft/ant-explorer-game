@@ -243,7 +243,7 @@ const L={th:{
   snd:'เสียงเอฟเฟกต์',mus:'ดนตรี',on:'เปิด',off:'ปิด',lang:'ภาษา',langname:'ไทย',
   faint:'💫 หมดแรง! มดงานแบกเรากลับรัง (อาหารในคลัง −3)',
   under:'ในรัง: เดินไปหาตัวอ่อนแล้วกดป้อน หรือวางที่ห้องคลัง (สีเหลือง) · ดันดินค้างไว้เพื่อขุด เลือกชนิดห้องได้ที่ปุ่มด้านล่าง ขุดผิดก็ถมดินกลับได้',
-  seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'หินแข็ง ขุดไม่ได้ ลองอ้อมไปทางอื่น',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',shelf:'ในห้องคลังมี',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
+  seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'หินแข็ง ขุดไม่ได้ ลองอ้อมไปทางอื่น',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',shelf:'ในห้องคลังมี',take_hint:'อยากหยิบชิ้นไหน เดินไปให้หัวชี้ชิ้นนั้น (จะมีวงสีเหลือง) แล้วกดหยิบ',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
   found:'พบ{0}! (อาหาร +{1})',found1:' แบกลงรูกลับเข้ารังกันเลย',picnic:'🧺 เจอผ้าปูปิกนิก! มีของอร่อยเพียบ แต่ระวังเจ้าถิ่น',
   ate:'🕷️ แมงมุมจับมดงานไป 1 ตัว! ลองวางรอยกลิ่นอ้อมมัน',dusk:'🌙 ค่ำแล้ว รังกินอาหารไป {0} · กลางคืนมองเห็นใกล้ลงและแมงมุมดุขึ้น',
   starve_w:'🌙 อาหารในคลังไม่พอ! มดงานหิวจนหนีไป 1 ตัว',starve:'🌙 อาหารในคลังไม่พอ! พรุ่งนี้ต้องหาเพิ่ม',dawn:'☀️ เช้าวันที่ {0} มีอาหารใหม่ตกลงมาในสวน',
@@ -266,7 +266,7 @@ const L={th:{
   snd:'Sound effects',mus:'Music',on:'On',off:'Off',lang:'Language',langname:'English',
   faint:'💫 Knocked out! Workers carried you home (pantry −3).',
   under:'In the nest: walk up to a larva and press Feed, or put food in the pantry (yellow) · Push against soil to dig; pick the room type with the buttons below. Dug by mistake? Use Fill.',
-  seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'Solid rock. Try going around.',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',shelf:'In the pantry',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
+  seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'Solid rock. Try going around.',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',shelf:'In the pantry',take_hint:'To take an item, point your head at it (it gets a yellow ring) and press Take.',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
   found:'Found {0}! (food +{1})',found1:' Carry it down the hole into the nest.',picnic:'🧺 A picnic blanket! Lots of treats, but someone is guarding it.',
   ate:'🕷️ A spider caught a worker! Try laying the trail around it.',dusk:'🌙 Night falls. The nest ate {0} food · You see less at night and spiders are bolder.',
   starve_w:'🌙 Not enough food in the pantry! A hungry worker left.',starve:'🌙 Not enough food in the pantry! Find more tomorrow.',dawn:'☀️ Morning of day {0}. New food has dropped in the garden.',
@@ -392,6 +392,12 @@ function syncShelf(){if(!G.shelf)G.shelf=[];let sum=0;for(const it of G.shelf)su
   while(sum<G.storage){G.shelf.push({t:'crumb',v:1});sum++}
   while(sum>G.storage&&G.shelf.length){const it=G.shelf[0],d=Math.min(it.v,sum-G.storage);it.v-=d;sum-=d;if(it.v<=0)G.shelf.shift()}}
 function addStore(v,type){syncShelf();const a=Math.max(0,Math.min(v,cap()-G.storage));if(a>0){G.storage+=a;G.shelf.push({t:type==='stock'?'crumb':(type||'crumb'),v:a})}return a>=v}
+function shelfLayout(){syncShelf();const SL=[[-5,-6],[6,-4],[-1,3],[-6,8],[6,8],[1,-10]],out=[];let c=0,j=-1,k=0;
+  // ช่องกลางห้องก่อน (ช่องที่มีห้องคลังล้อมรอบมาก) ของจะได้ไม่ไปกองที่ขอบหรือในทางเดิน
+  const nbS=i=>{let q=0;for(let d=0;d<4;d++)if(G.ug[i+DX[d]+DY[d]*UW]===U_STO)q++;return q},ord=G.stores.slice().sort((a,b)=>nbS(b)-nbS(a)||a-b);
+  G.shelf.forEach((it,n)=>{const tj=Math.min(ord.length-1,c/5|0);if(tj!==j){j=tj;k=0}c+=it.v;const i=ord[j];if(i===undefined)return;
+    const o=SL[k++%SL.length],full=it.v>=FOOD[it.t].val;out.push({n,t:it.t,x:(i%UW+.5)*T+o[0],y:((i/UW|0)+.5)*T+o[1],sc:(it.t==='bug'?.62:it.t==='candy'?.58:.55)*(full?1:.75)})});
+  return out}
 function useStore(n){syncShelf();n=Math.min(n,G.storage);G.storage-=n;while(n>0&&G.shelf.length){const it=G.shelf[0];if(it.v<=n){n-=it.v;G.shelf.shift()}else{it.v-=n;n=0}}}
 function note(msg,gap){const t=G.notes[msg]||-99;if(G.time-t<(gap||7))return;G.notes[msg]=G.time;toast(msg)}
 function deliver(type,toLarvae,byPlayer,k){
@@ -482,7 +488,7 @@ function actTile(){
   else{sfx('buy');puff((x+.5)*T,(y+.5)*T,10,'#fff2c8',70,.5,2)}
 }
 function feedChosen(){const p=G.player;if(!p.carry||G.lnear<0)return;const l=G.larvae[G.lnear];if(l.st!==0){note(tr('pupae'),3);sfx('thud');return}deliver(p.carry,true,true,G.lnear);p.carry=null}
-function takeStock(){const p=G.player;syncShelf();if(p.carry||!G.shelf.length)return;const it=G.shelf.pop();G.storage-=it.v;p.carry=it.t;p.carryV=it.v<FOOD[it.t].val?it.v:0;p.hold=true;sfx('pick')}
+function takeStock(){const p=G.player;syncShelf();if(p.carry||G.snear<0||!G.shelf[G.snear])return;const it=G.shelf.splice(G.snear,1)[0];G.snear=-1;G.storage-=it.v;p.carry=it.t;p.carryV=it.v<FOOD[it.t].val?it.v:0;p.hold=true;sfx('pick')}
 function dig(i){
   G.ug[i]=G.mode;G.digI=-1;G.digT=0;sfx('dig');recalcRooms();dirtyUnder(i%UW,i/UW|0);
   puff((i%UW+.5)*T,((i/UW|0)+.5)*T,12,'#8a6238',110,.6,3);puff((i%UW+.5)*T,((i/UW|0)+.5)*T,6,'#c9a878',80,.5,2);
@@ -503,6 +509,8 @@ function updateUnder(dt){
   }else G.digI=-1;
   const tx=p.x/T|0,ty=p.y/T|0,t=G.ug[ty*UW+tx];
   if(t===U_EXIT){exitNest();return}
+  G.snear=-1;if(!p.carry&&t===U_STO&&G.shelf.length&&!G.seen.takehint){G.seen.takehint=1;toast(tr('take_hint'),6000)}
+  if(!p.carry){const hx=p.x+Math.cos(p.a)*10,hy=p.y+Math.sin(p.a)*10;let bd=.55*T;for(const it of shelfLayout()){const d=Math.hypot(hx-it.x,hy-it.y);if(d<bd){bd=d;G.snear=it.n}}}
   G.lnear=-1;if(p.carry){let bd=.8*T;for(let k=0;k<G.slots;k++){const c=larvaXY(k),d=Math.hypot(p.x+Math.cos(p.a)*8-c[0],p.y+Math.sin(p.a)*8-c[1]);if(d<bd){bd=d;G.lnear=k}}
     if(!G.seen.feedhint&&G.larvae.some((l,k)=>k<G.slots&&l.st===0)){G.seen.feedhint=1;toast(tr('feed_hint'),6000)}}
   if(t!==U_STO)p.hold=false;
@@ -618,7 +626,7 @@ function update(dt){
   G.fade=Math.max(0,G.fade-dt*.8);updateFx(dt);ambient(dt);
   const p=G.player,nd=G.under?0:Math.hypot(p.x/T-NC-.5,p.y/T-NC-.5);
   $('btnNest').style.display=G.under||nd<4.2?'block':'none';
-  const take=G.under&&!p.carry&&G.storage>=1&&G.ug[(p.y/T|0)*UW+(p.x/T|0)]===U_STO,bd=$('btnDrop');
+  const take=G.under&&!p.carry&&G.snear>=0,bd=$('btnDrop');
   const ba=$('btnAct'),act=G.under&&canAct();ba.style.display=act?'block':'none';if(act){const k=G.mode===U_FILL?'a_fill':'a_paint';if(ba._k!==k+SET.lang){ba._k=k+SET.lang;ba.innerHTML=(G.mode===U_FILL?'🧱<br>':'')+tr(k)}}
   const feedable=G.under&&p.carry&&G.lnear>=0;
   bd.style.display=(G.under?take||feedable:p.carry)?'block':'none';bd.textContent=tr(feedable?'feed_btn':G.under?'take':'drop');bd.style.background=feedable?'#5d9a35':'';
@@ -977,10 +985,9 @@ function renderUnder(dt){
     ctx.strokeStyle='#1c0f06';ctx.lineWidth=1.6;ctx.beginPath();[[-12,-10],[13,-4],[3,13],[-9,8],[9,-13]].forEach(c=>{ctx.moveTo(cx,cy);ctx.lineTo(cx+c[0]*k*.5,cy+c[1]*k*.7);ctx.lineTo(cx+c[0]*k,cy+c[1]*k)});ctx.stroke()}
   if(G.mode===U_FILL&&canAct()){const i=actTarget(),cx=(i%UW+.5)*T,cy=((i/UW|0)+.5)*T;ctx.fillStyle='rgba(107,74,44,.4)';ctx.beginPath();ctx.arc(cx,cy,14,0,6.3);ctx.fill();ctx.strokeStyle='rgba(255,255,255,'+(.55+.3*Math.sin(G.time*6))+')';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}
   // วาดของในคลังตามที่เก็บจริง ช่องละ 5 แต้ม เรียงตามลำดับที่เอามาเก็บ
-  syncShelf();{const SL=[[-7,-7],[7,-6],[0,1],[-8,8],[8,8],[0,-11]];let c=0,j=-1,k=0;
-    for(const it of G.shelf){const tj=Math.min(G.stores.length-1,c/5|0);if(tj!==j){j=tj;k=0}c+=it.v;const i=G.stores[j];if(i===undefined)break;
-      const o=SL[k++%SL.length],full=it.v>=FOOD[it.t].val,sc=(it.t==='bug'?.62:it.t==='candy'?.58:.55)*(full?1:.75);
-      blit(foodSprite(it.t,1),(i%UW+.5)*T+o[0],((i/UW|0)+.5)*T+o[1],sc)}}
+  for(const it of shelfLayout()){
+    if(!p.carry&&it.n===G.snear){const pu=.5+.5*Math.sin(G.time*6);ctx.fillStyle='rgba(255,236,150,.35)';ctx.beginPath();ctx.arc(it.x,it.y,12,0,6.3);ctx.fill();ctx.strokeStyle='rgba(255,250,210,'+(.6+.4*pu)+')';ctx.lineWidth=2.2;ctx.stroke()}
+    blit(foodSprite(it.t,1),it.x,it.y,it.sc)}
   const carrying=!!p.carry;
   G.larvae.forEach((l,k)=>{if(k>=G.slots||G.lpos[k]===undefined)return;const c=larvaXY(k),x=c[0],y=c[1];
     if(carrying&&l.st===0){const near=k===G.lnear,pu=.5+.5*Math.sin(G.time*5+k);ctx.fillStyle=near?'rgba(170,255,120,.35)':'rgba(140,230,100,'+(.1+.1*pu)+')';ctx.beginPath();ctx.arc(x,y,near?21:18,0,6.3);ctx.fill();
