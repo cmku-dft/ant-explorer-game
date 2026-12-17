@@ -71,6 +71,7 @@ const FOOD={
   candy:{name:'ลูกอม',     val:3, spd:.76},
   stock:{name:'เสบียง',    val:2, spd:.90}
 };
+const SHELF_CODE={crumb:'c',seed:'s',sugar:'u',bug:'b',candy:'y',stock:'c'},SHELF_TYPE={c:'crumb',s:'seed',u:'sugar',b:'bug',y:'candy'};
 const LARVA_NEED=6, PUPA_TIME=15, WIN_ANTS=15, MAX_WORKERS=40;
 const UW=36, UH=26, EX=18;               // รังใต้ดิน
 const U_SOIL=0, U_TUN=1, U_NUR=2, U_STO=3, U_QUEEN=4, U_EXIT=5, U_ROCK=6, U_FILL=9;   // U_FILL เป็นโหมดถมดิน ไม่ใช่ชนิดช่อง
@@ -188,13 +189,13 @@ function newGame(seed,save){
      player:{x:(NC+.5)*T,y:(NC+2.6)*T,a:-Math.PI/2,carry:null,hp:3,inv:0,ph:0,pickCd:0,kx:0,ky:0,moving:false}};
   let nw=2;
   if(save){
-    G.time=save.time;G.storage=save.storage;G.slots=save.slots;G.up=save.up;G.feed=save.feed;G.won=save.won;G.seen=save.seen||{};
+    G.time=save.time;G.storage=save.storage;G.shelf=[];(save.shelf&&save.shelf.match(/[a-z][0-9]+/g)||[]).forEach(m=>{const t=SHELF_TYPE[m[0]];if(t)G.shelf.push({t,v:+m.slice(1)})});G.slots=save.slots;G.up=save.up;G.feed=save.feed;G.won=save.won;G.seen=save.seen||{};
     G.foods=save.foods.map(f=>({x:f[0],y:f[1],type:f[2],n:f[3]}));G.larvae=save.larvae;nw=save.workers;
     if(save.ug){const u=atob(save.ug);for(let i=0;i<UW*UH;i++)G.ug[i]=u.charCodeAt(i)}
     const b=atob(save.explored);for(let i=0;i<N*N;i++)explored[i]=(b.charCodeAt(i>>3)>>(i&7))&1;
     G.wasNight=isNight();
   }
-  recalcRooms();setMode(U_TUN);$('modes').style.display='none';
+  recalcRooms();syncShelf();setMode(U_TUN);$('modes').style.display='none';
   for(let i=0;i<nw;i++)G.workers.push(mkWorker());
   G.player.hp=maxHp();
   for(let i=0;i<N*N;i++){const o=i*4;fogImg.data[o]=12;fogImg.data[o+1]=16;fogImg.data[o+2]=10;fogImg.data[o+3]=explored[i]?100:255}
@@ -204,7 +205,7 @@ function saveGame(){
   if(!G)return; let s='';
   for(let i=0;i<N*N;i+=8){let b=0;for(let k=0;k<8;k++)b|=explored[i+k]<<k;s+=String.fromCharCode(b)}
   const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,
-    larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),ug:btoa(String.fromCharCode.apply(null,G.ug))};
+    larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),shelf:(G.shelf||[]).map(it=>SHELF_CODE[it.t]+it.v).join(''),ug:btoa(String.fromCharCode.apply(null,G.ug))};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}
 }
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));return d&&d.v===1?d:null}catch(e){return null}}
@@ -242,7 +243,7 @@ const L={th:{
   snd:'เสียงเอฟเฟกต์',mus:'ดนตรี',on:'เปิด',off:'ปิด',lang:'ภาษา',langname:'ไทย',
   faint:'💫 หมดแรง! มดงานแบกเรากลับรัง (อาหารในคลัง −3)',
   under:'ในรัง: เดินไปหาตัวอ่อนแล้วกดป้อน หรือวางที่ห้องคลัง (สีเหลือง) · ดันดินค้างไว้เพื่อขุด เลือกชนิดห้องได้ที่ปุ่มด้านล่าง ขุดผิดก็ถมดินกลับได้',
-  seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'หินแข็ง ขุดไม่ได้ ลองอ้อมไปทางอื่น',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
+  seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'หินแข็ง ขุดไม่ได้ ลองอ้อมไปทางอื่น',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',shelf:'ในห้องคลังมี',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
   found:'พบ{0}! (อาหาร +{1})',found1:' แบกลงรูกลับเข้ารังกันเลย',picnic:'🧺 เจอผ้าปูปิกนิก! มีของอร่อยเพียบ แต่ระวังเจ้าถิ่น',
   ate:'🕷️ แมงมุมจับมดงานไป 1 ตัว! ลองวางรอยกลิ่นอ้อมมัน',dusk:'🌙 ค่ำแล้ว รังกินอาหารไป {0} · กลางคืนมองเห็นใกล้ลงและแมงมุมดุขึ้น',
   starve_w:'🌙 อาหารในคลังไม่พอ! มดงานหิวจนหนีไป 1 ตัว',starve:'🌙 อาหารในคลังไม่พอ! พรุ่งนี้ต้องหาเพิ่ม',dawn:'☀️ เช้าวันที่ {0} มีอาหารใหม่ตกลงมาในสวน',
@@ -265,7 +266,7 @@ const L={th:{
   snd:'Sound effects',mus:'Music',on:'On',off:'Off',lang:'Language',langname:'English',
   faint:'💫 Knocked out! Workers carried you home (pantry −3).',
   under:'In the nest: walk up to a larva and press Feed, or put food in the pantry (yellow) · Push against soil to dig; pick the room type with the buttons below. Dug by mistake? Use Fill.',
-  seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'Solid rock. Try going around.',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
+  seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'Solid rock. Try going around.',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',shelf:'In the pantry',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
   found:'Found {0}! (food +{1})',found1:' Carry it down the hole into the nest.',picnic:'🧺 A picnic blanket! Lots of treats, but someone is guarding it.',
   ate:'🕷️ A spider caught a worker! Try laying the trail around it.',dusk:'🌙 Night falls. The nest ate {0} food · You see less at night and spiders are bolder.',
   starve_w:'🌙 Not enough food in the pantry! A hungry worker left.',starve:'🌙 Not enough food in the pantry! Find more tomorrow.',dawn:'☀️ Morning of day {0}. New food has dropped in the garden.',
@@ -386,12 +387,17 @@ function feedLarvae(v,first){
   for(const k of order){const l=G.larvae[k];if(!l||v<=0)break;if(l.st!==0)continue;const u=Math.min(v,LARVA_NEED-l.g);l.g+=u;v-=u;if(l.g>=LARVA_NEED){l.st=1;l.t=PUPA_TIME}}
   return v;
 }
-function addStore(v){const a=Math.max(0,Math.min(v,cap()-G.storage));G.storage+=a;return a>=v}
+// ของในห้องคลังเก็บเป็นรายการจริง {t:ชนิด, v:แต้ม} ผลรวม v เท่ากับ G.storage เสมอ
+function syncShelf(){if(!G.shelf)G.shelf=[];let sum=0;for(const it of G.shelf)sum+=it.v;
+  while(sum<G.storage){G.shelf.push({t:'crumb',v:1});sum++}
+  while(sum>G.storage&&G.shelf.length){const it=G.shelf[0],d=Math.min(it.v,sum-G.storage);it.v-=d;sum-=d;if(it.v<=0)G.shelf.shift()}}
+function addStore(v,type){syncShelf();const a=Math.max(0,Math.min(v,cap()-G.storage));if(a>0){G.storage+=a;G.shelf.push({t:type==='stock'?'crumb':(type||'crumb'),v:a})}return a>=v}
+function useStore(n){syncShelf();n=Math.min(n,G.storage);G.storage-=n;while(n>0&&G.shelf.length){const it=G.shelf[0];if(it.v<=n){n-=it.v;G.shelf.shift()}else{it.v-=n;n=0}}}
 function note(msg,gap){const t=G.notes[msg]||-99;if(G.time-t<(gap||7))return;G.notes[msg]=G.time;toast(msg)}
 function deliver(type,toLarvae,byPlayer,k){
-  const v=FOOD[type].val;
-  if(toLarvae){const left=feedLarvae(v,k);if(left>0)addStore(left);if(byPlayer)sfx('feed')}
-  else{const ok=addStore(v);if(byPlayer)sfx('store');else if(!ok)note(tr('full_w'),40)}
+  let v=FOOD[type].val;if(byPlayer&&G.player.carryV){v=G.player.carryV;G.player.carryV=0}
+  if(toLarvae){const left=feedLarvae(v,k);if(left>0)addStore(left,type);if(byPlayer)sfx('feed')}
+  else{const ok=addStore(v,type);if(byPlayer)sfx('store');else if(!ok)note(tr('full_w'),40)}
   if(byPlayer&&k!=null){const c=larvaXY(k);floatText(c[0],c[1]-20,'🥚 +'+v,'#c8f59a')}else if(byPlayer)floatText(G.player.x,G.player.y-16,(toLarvae?'🥚 +':'📦 +')+v,toLarvae?'#c8f59a':'#ffe08a');
   if(byPlayer){if(!G.seen.trail){G.seen.trail=1;toast(tr('trail'),5200)}saveGame()}
 }
@@ -406,15 +412,17 @@ const UPG=[
   {k:'eye',max:2,lvl:()=>G.up.eye,cost:()=>10+G.up.eye*8,buy(){G.up.eye++}},
   {k:'heart',max:2,lvl:()=>G.up.heart,cost:()=>12+G.up.heart*8,buy(){G.up.heart++;G.player.hp=maxHp()}}
 ];
+function shelfLine(){syncShelf();const E={crumb:'🍞',seed:'🌰',sugar:'🧊',bug:'🪲',candy:'🍬'},n={};for(const it of G.shelf)n[it.t]=(n[it.t]||0)+1;
+  const parts=Object.keys(E).filter(t=>n[t]).map(t=>E[t]+' '+tr('f_'+t)+' ×'+n[t]);return parts.length?'<p><small>'+tr('shelf')+': '+parts.join(' · ')+'</small></p>':''}
 function renderPanel(){
-  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),G.workers.length+1,upkeep(),G.slots)+'</p><p><small>'+tr('p_tip')+'</small></p>';
+  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),G.workers.length+1,upkeep(),G.slots)+'</p>'+shelfLine()+'<p><small>'+tr('p_tip')+'</small></p>';
   UPG.forEach((u,i)=>{const lv=u.lvl(),full=lv>=u.max,c=u.cost();
     h+='<div class="row"><div><b>'+tr(u.k+'_n')+'</b> <span>('+lv+'/'+u.max+')</span><small>'+tr(u.k+'_d')+'</small></div><button data-u="'+i+'" '+(full||G.storage<c?'disabled':'')+'>'+(full?tr('maxed'):'📦 '+c)+'</button></div>'});
   h+='<div class="row"><div><b>'+tr('feed_h')+'</b><small>'+tr('feed_s')+'</small></div><button id="bFeed">'+tr(G.feed?'feed_l':'feed_st')+'</button></div>';
   h+='<div class="opts"><button id="pLang">🌐 '+(SET.lang==='th'?'English':'ไทย')+'</button><button id="pSnd">'+(SET.snd?'🔊 ':'🔇 ')+tr('snd')+'</button><button id="pMus">'+(SET.mus?'🎵 ':'🔕 ')+tr('mus')+'</button></div>';
   h+='<button class="big" id="bClose">'+tr('close')+'</button><button class="big alt" id="bMenu">'+tr('menu')+'</button>';
   $('panelCard').innerHTML=h;
-  $('panelCard').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.u],c=u.cost();if(G.storage>=c&&u.lvl()<u.max){G.storage-=c;u.buy();sfx('buy');renderPanel()}});
+  $('panelCard').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.u],c=u.cost();if(G.storage>=c&&u.lvl()<u.max){useStore(c);u.buy();sfx('buy');renderPanel()}});
   $('bFeed').onclick=()=>{G.feed=!G.feed;sfx('click');renderPanel()};
   $('pLang').onclick=()=>{toggleOpt('lang');renderPanel()};$('pSnd').onclick=()=>{toggleOpt('snd');renderPanel()};$('pMus').onclick=()=>{toggleOpt('mus');renderPanel()};
   $('bClose').onclick=()=>{sfx('click');$('panel').style.display='none';saveGame();resume()};
@@ -426,12 +434,12 @@ function toggleOpt(k){unlockAudio();if(k==='lang')SET.lang=SET.lang==='th'?'en':
 function foodNear(x,y,r){let best=null,bd=r;for(const f of G.foods){if(f.n<=0)continue;const d=Math.hypot(f.x-x,f.y-y);if(d<bd){bd=d;best=f}}return best}
 function dropFood(){
   const p=G.player;if(!p.carry)return;const x=p.x/T,y=p.y/T,f=G.foods.find(f=>f.n>0&&f.type===p.carry&&Math.hypot(f.x-x,f.y-y)<1);
-  if(f)f.n++;else G.foods.push({x,y,type:p.carry,n:1}); p.carry=null;p.pickCd=1.2;sfx('drop');
+  if(p.carryV){G.foods.push({x,y,type:'crumb',n:p.carryV});p.carryV=0}else if(f)f.n++;else G.foods.push({x,y,type:p.carry,n:1}); p.carry=null;p.pickCd=1.2;sfx('drop');
 }
 function hurt(sx,sy){
   const p=G.player;if(p.inv>0)return;p.hp--;p.inv=2;dropFood();p.pickCd=2;
   const d=Math.hypot(p.x-sx,p.y-sy)||1;p.kx=(p.x-sx)/d*420;p.ky=(p.y-sy)/d*420;puff(p.x,p.y,14,'#ff6a55',150,.5,2.6);sfx('hurt');
-  if(p.hp<=0){G.fade=1;G.enterCd=1.5;chunkBudget=30;p.x=(NC+.5)*T;p.y=(NC+2.6)*T;p.kx=p.ky=0;p.hp=maxHp();G.storage=Math.max(0,G.storage-3);toast(tr('faint'),4500);sfx('faint')}
+  if(p.hp<=0){G.fade=1;G.enterCd=1.5;chunkBudget=30;p.x=(NC+.5)*T;p.y=(NC+2.6)*T;p.kx=p.ky=0;p.hp=maxHp();useStore(3);toast(tr('faint'),4500);sfx('faint')}
 }
 function getInput(){
   let ix=0,iy=0;
@@ -474,11 +482,11 @@ function actTile(){
   else{sfx('buy');puff((x+.5)*T,(y+.5)*T,10,'#fff2c8',70,.5,2)}
 }
 function feedChosen(){const p=G.player;if(!p.carry||G.lnear<0)return;const l=G.larvae[G.lnear];if(l.st!==0){note(tr('pupae'),3);sfx('thud');return}deliver(p.carry,true,true,G.lnear);p.carry=null}
-function takeStock(){const p=G.player;if(p.carry||G.storage<2)return;G.storage-=2;p.carry='stock';p.hold=true;sfx('pick')}
+function takeStock(){const p=G.player;syncShelf();if(p.carry||!G.shelf.length)return;const it=G.shelf.pop();G.storage-=it.v;p.carry=it.t;p.carryV=it.v<FOOD[it.t].val?it.v:0;p.hold=true;sfx('pick')}
 function dig(i){
   G.ug[i]=G.mode;G.digI=-1;G.digT=0;sfx('dig');recalcRooms();dirtyUnder(i%UW,i/UW|0);
   puff((i%UW+.5)*T,((i/UW|0)+.5)*T,12,'#8a6238',110,.6,3);puff((i%UW+.5)*T,((i/UW|0)+.5)*T,6,'#c9a878',80,.5,2);
-  if(lat(i%UW,i/UW|0,(G.seed&0xffff)^5)<.05){addStore(2);floatText((i%UW+.5)*T,(i/UW|0)*T,'+2','#ffe08a');toast(tr('seedf'));sfx('bonus')}
+  if(lat(i%UW,i/UW|0,(G.seed&0xffff)^5)<.05){addStore(2,'seed');floatText((i%UW+.5)*T,(i/UW|0)*T,'+2','#ffe08a');toast(tr('seedf'));sfx('bonus')}
 }
 function updateUnder(dt){
   const p=G.player,inp=getInput(),ix=inp[0],iy=inp[1],m=inp[2];
@@ -520,7 +528,7 @@ function updatePlayer(dt){
   if(p.kx||p.ky){moveEnt(p,p.kx*dt,p.ky*dt,9);p.kx*=Math.pow(.002,dt);p.ky*=Math.pow(.002,dt);if(Math.abs(p.kx)+Math.abs(p.ky)<8)p.kx=p.ky=0}
   p.inv=Math.max(0,p.inv-dt);p.pickCd=Math.max(0,p.pickCd-dt);
   const fx=p.x/T,fy=p.y/T;
-  if(!p.carry&&p.pickCd<=0){const f=foodNear(fx,fy,.7);if(f){f.n--;p.carry=f.type;sfx('pick');puff(f.x*T,f.y*T,7,'#fff2a0',70,.5,1.8);
+  if(!p.carry&&p.pickCd<=0){const f=foodNear(fx,fy,.7);if(f){f.n--;p.carry=f.type;p.carryV=0;sfx('pick');puff(f.x*T,f.y*T,7,'#fff2a0',70,.5,1.8);
     if(!G.seen[f.type]){G.seen[f.type]=1;toast(tr('found',tr('f_'+f.type),FOOD[f.type].val)+(G.seen.first?'':tr('found1')));G.seen.first=1}}}
   if(p.carry&&dist[ti]<65535)pher[ti]=1;
   G.enterCd=Math.max(0,G.enterCd-dt);
@@ -596,8 +604,8 @@ function update(dt){
   G.time+=dt; const night=isNight();
   if(night&&!G.wasNight){ // ค่ำ: รังกินอาหาร
     const need=upkeep();
-    if(G.storage>=need){G.storage-=need;toast(tr('dusk',need),5000)}
-    else{G.storage=0;if(G.workers.length>0){G.workers.pop();toast(tr('starve_w'),5000);sfx('starve')}else{toast(tr('starve'),5000);sfx('starve')}}
+    if(G.storage>=need){useStore(need);toast(tr('dusk',need),5000)}
+    else{useStore(G.storage);if(G.workers.length>0){G.workers.pop();toast(tr('starve_w'),5000);sfx('starve')}else{toast(tr('starve'),5000);sfx('starve')}}
     sfx('dusk');
   }
   if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(7);G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');saveGame()}
@@ -610,7 +618,7 @@ function update(dt){
   G.fade=Math.max(0,G.fade-dt*.8);updateFx(dt);ambient(dt);
   const p=G.player,nd=G.under?0:Math.hypot(p.x/T-NC-.5,p.y/T-NC-.5);
   $('btnNest').style.display=G.under||nd<4.2?'block':'none';
-  const take=G.under&&!p.carry&&G.storage>=2&&G.ug[(p.y/T|0)*UW+(p.x/T|0)]===U_STO,bd=$('btnDrop');
+  const take=G.under&&!p.carry&&G.storage>=1&&G.ug[(p.y/T|0)*UW+(p.x/T|0)]===U_STO,bd=$('btnDrop');
   const ba=$('btnAct'),act=G.under&&canAct();ba.style.display=act?'block':'none';if(act){const k=G.mode===U_FILL?'a_fill':'a_paint';if(ba._k!==k+SET.lang){ba._k=k+SET.lang;ba.innerHTML=(G.mode===U_FILL?'🧱<br>':'')+tr(k)}}
   const feedable=G.under&&p.carry&&G.lnear>=0;
   bd.style.display=(G.under?take||feedable:p.carry)?'block':'none';bd.textContent=tr(feedable?'feed_btn':G.under?'take':'drop');bd.style.background=feedable?'#5d9a35':'';
@@ -968,7 +976,11 @@ function renderUnder(dt){
   if(G.digI>=0){const x=G.digI%UW,y=G.digI/UW|0,k=G.digT/.45,cx=x*T+16,cy=y*T+16;ctx.fillStyle='rgba(255,236,190,'+(.12+k*.4)+')';ctx.beginPath();ctx.arc(cx,cy,9+k*8,0,6.3);ctx.fill();
     ctx.strokeStyle='#1c0f06';ctx.lineWidth=1.6;ctx.beginPath();[[-12,-10],[13,-4],[3,13],[-9,8],[9,-13]].forEach(c=>{ctx.moveTo(cx,cy);ctx.lineTo(cx+c[0]*k*.5,cy+c[1]*k*.7);ctx.lineTo(cx+c[0]*k,cy+c[1]*k)});ctx.stroke()}
   if(G.mode===U_FILL&&canAct()){const i=actTarget(),cx=(i%UW+.5)*T,cy=((i/UW|0)+.5)*T;ctx.fillStyle='rgba(107,74,44,.4)';ctx.beginPath();ctx.arc(cx,cy,14,0,6.3);ctx.fill();ctx.strokeStyle='rgba(255,255,255,'+(.55+.3*Math.sin(G.time*6))+')';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}
-  G.stores.forEach((i,j)=>{const n=Math.max(0,Math.min(5,G.storage-j*5));if(n>0)drawFood(['crumb','seed','sugar'][j%3],n*2,(i%UW+.5)*T,((i/UW|0)+.5)*T,.82)});
+  // วาดของในคลังตามที่เก็บจริง ช่องละ 5 แต้ม เรียงตามลำดับที่เอามาเก็บ
+  syncShelf();{const SL=[[-7,-7],[7,-6],[0,1],[-8,8],[8,8],[0,-11]];let c=0,j=-1,k=0;
+    for(const it of G.shelf){const tj=Math.min(G.stores.length-1,c/5|0);if(tj!==j){j=tj;k=0}c+=it.v;const i=G.stores[j];if(i===undefined)break;
+      const o=SL[k++%SL.length],full=it.v>=FOOD[it.t].val,sc=(it.t==='bug'?.62:it.t==='candy'?.58:.55)*(full?1:.75);
+      blit(foodSprite(it.t,1),(i%UW+.5)*T+o[0],((i/UW|0)+.5)*T+o[1],sc)}}
   const carrying=!!p.carry;
   G.larvae.forEach((l,k)=>{if(k>=G.slots||G.lpos[k]===undefined)return;const c=larvaXY(k),x=c[0],y=c[1];
     if(carrying&&l.st===0){const near=k===G.lnear,pu=.5+.5*Math.sin(G.time*5+k);ctx.fillStyle=near?'rgba(170,255,120,.35)':'rgba(140,230,100,'+(.1+.1*pu)+')';ctx.beginPath();ctx.arc(x,y,near?21:18,0,6.3);ctx.fill();
