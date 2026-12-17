@@ -98,7 +98,7 @@ const fogC=document.createElement('canvas'); fogC.width=fogC.height=N;
 const fctx=fogC.getContext('2d'); let fogImg=fctx.createImageData(N,N);
 const mapC=document.createElement('canvas'); mapC.width=mapC.height=N;
 const mctx=mapC.getContext('2d'); let mapImg=mctx.createImageData(N,N); let mapTimer=0;
-const joy={id:null,bx:0,by:0,x:0,y:0}; const keys={};
+const joy={id:null,bx:0,by:0,x:0,y:0};
 
 // ===================== สุ่ม / noise =====================
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -639,7 +639,7 @@ function gameOver(){
 function getInput(){
   let ix=0,iy=0;
   if(joy.id!==null){ix=(joy.x-joy.bx)/55;iy=(joy.y-joy.by)/55}
-  if(keys.ArrowLeft||keys.a)ix-=1;if(keys.ArrowRight||keys.d)ix+=1;if(keys.ArrowUp||keys.w)iy-=1;if(keys.ArrowDown||keys.s)iy+=1;
+  if(held.has('ArrowLeft')||held.has('KeyA'))ix-=1;if(held.has('ArrowRight')||held.has('KeyD'))ix+=1;if(held.has('ArrowUp')||held.has('KeyW'))iy-=1;if(held.has('ArrowDown')||held.has('KeyS'))iy+=1;
   if(G.bot){ix=G.bot.x;iy=G.bot.y}
   let m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;m=1}
   return[ix,iy,m];
@@ -1642,7 +1642,7 @@ function frame(ts){
   update(dt);render(dt);requestAnimationFrame(frame);
 }
 function resume(){if(running)return;running=true;lastT=performance.now();requestAnimationFrame(frame)}
-function pause(){running=false;joy.id=null}
+function pause(){running=false;joy.id=null;if(typeof held!=='undefined')held.clear()}
 
 // ===================== หน้าจอและการควบคุม =====================
 function showTitle(){
@@ -1663,20 +1663,26 @@ $('btnAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagat
 $('btnCall').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)callHelp()});
 $('btnNest').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;sfx('click');pause();renderPanel();$('panel').style.display='flex'});
 cv.addEventListener('pointerdown',e=>{unlockAudio();if(!running||joy.id!==null)return;joy.id=e.pointerId;joy.bx=joy.x=e.clientX;joy.by=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id&&e.pointerType==='mouse'&&e.buttons===0){joy.id=null;return}if(e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;e.preventDefault()}});
 const endJoy=e=>{if(e.pointerId===joy.id)joy.id=null};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.card'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
-// คีย์บอร์ด: ใช้ตำแหน่งปุ่ม (e.code) จึงใช้ได้แม้แป้นพิมพ์เป็นภาษาไทยหรือเปิด Caps Lock
-const CODE={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d'};
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(CODE[e.code])keys[CODE[e.code]]=true;if(!running||e.repeat&&e.code!=='Space')return;
-  if(e.code==='Space'){e.preventDefault();if(G.under){if(G.player.carry)feedChosen();else takeStock()}else if(G.tgt&&!G.player.carry)bite();else dropFood()}
+// คีย์บอร์ด: จำปุ่มที่กดค้างด้วยตำแหน่งปุ่ม (e.code) จึงใช้ได้กับแป้นภาษาไทยและ Caps Lock
+// และล้างปุ่มค้างทุกครั้งที่เบราว์เซอร์อาจไม่ส่งสัญญาณปล่อยปุ่มมาให้ (สลับหน้าต่าง กด Cmd/Ctrl/Alt เปิดเมนู ฯลฯ)
+const held=new Set(),clearHeld=()=>{held.clear();joy.id=null};
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey){held.clear();return}
+  held.add(e.code);if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
+  if(!running||e.repeat)return;
+  if(e.code==='Space'){if(G.under){if(G.player.carry)feedChosen();else takeStock()}else if(G.tgt&&!G.player.carry)bite();else dropFood()}
   else if(e.code==='KeyF'||e.code==='KeyJ'){if(!G.under)bite()}
   else if(e.code==='KeyC'){if(!G.under)callHelp()}
   else if(e.code==='KeyE'){if(G.under)actTile()}});
-window.addEventListener('keyup',e=>{if(CODE[e.code])keys[CODE[e.code]]=false;keys[e.key]=false});
+window.addEventListener('keyup',e=>{held.delete(e.code);if(e.key==='Meta'||e.key==='Control'||e.key==='Alt')held.clear()});
+window.addEventListener('blur',clearHeld);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHeld()});
+cv.addEventListener('lostpointercapture',e=>{if(e.pointerId===joy.id)joy.id=null});
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G)saveGame();lastT=performance.now();if(AC)AC.suspend()}else if(AC)AC.resume()});
