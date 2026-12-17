@@ -973,12 +973,12 @@ function foodSprite(type,k){if(type==='stock')type='crumb';return sprite('f'+typ
       g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(-3.2,-4,3,1.3,-.5,0,6.3);g.fill()}
 })}
 // ราชินี: อกโดมใหญ่มีรอยปีก ท้องทรงหยดน้ำที่บวมจนเห็นเยื่อคั่นแผ่นเปลือก หนวดหักข้อศอก
-function queenSprite(){return sprite('queen2',150,70,g=>{
+function queenSprite(){return sprite('queen3',150,70,g=>{
   const HEAD='#3b1c0e',MESO='#5c2d15',PLATE='#4d2412';
   const glossy=(x,y,rx,ry,c,rot)=>{const gr=g.createRadialGradient(x-rx*.35,y-ry*.5,.5,x,y,Math.max(rx,ry)*1.05);gr.addColorStop(0,sh(c,.45));gr.addColorStop(.45,sh(c,.08));gr.addColorStop(1,sh(c,-.6));g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,6.3);g.fill();g.strokeStyle=sh(c,-.72);g.lineWidth=.6;g.stroke()};
   // ---- ท้อง (gaster) ทรงหยดน้ำ ----
   const gaster=()=>{g.beginPath();g.moveTo(-6,0);g.bezierCurveTo(-7,-15,-24,-21,-40,-19);g.bezierCurveTo(-56,-16,-66,-8,-68,0);g.bezierCurveTo(-66,8,-56,16,-40,19);g.bezierCurveTo(-24,21,-7,15,-6,0);g.closePath()};
-  g.save();g.translate(1.5,3);g.fillStyle='rgba(0,0,0,0)';g.restore();
+  g.save();g.translate(7,0);   // ดันท้องมาซ้อนกับเอว ไม่ให้มีช่องว่าง
   gaster();const mem=g.createLinearGradient(0,-20,0,20);mem.addColorStop(0,'#fff4de');mem.addColorStop(.5,'#ecd3aa');mem.addColorStop(1,'#b78c5e');g.fillStyle=mem;g.fill();
   g.save();gaster();g.clip();
   const bands=[[-6,9],[-17,9.4],[-28.5,9.6],[-40,9.4],[-51,9],[-61,9]],bow=.032;
@@ -995,8 +995,10 @@ function queenSprite(){return sprite('queen2',150,70,g=>{
   gaster();g.strokeStyle='rgba(25,10,3,.85)';g.lineWidth=.9;g.stroke();
   g.fillStyle='rgba(255,255,255,.42)';g.beginPath();g.moveTo(-12,-10.5);g.bezierCurveTo(-26,-15.5,-46,-15,-58,-9);g.bezierCurveTo(-46,-12,-26,-12.2,-12,-8.6);g.closePath();g.fill();
   g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(-22,-12.4,4,1.1,-.12,0,6.3);g.fill();
+  g.restore();
   // ---- เอว (petiole) ----
-  glossy(-1.5,0,3.2,2.6,PLATE);g.fillStyle=sh(PLATE,-.2);g.beginPath();g.moveTo(-3,-1);g.quadraticCurveTo(-1,-6.5,1.5,-1);g.closePath();g.fill();
+  g.fillStyle=sh(PLATE,-.45);g.beginPath();g.ellipse(1.5,0,5,2.2,0,0,6.3);g.fill();
+  glossy(-1.5,0,3.4,3,PLATE);g.fillStyle=sh(PLATE,-.2);g.beginPath();g.moveTo(-3,-1);g.quadraticCurveTo(-1,-6.5,1.5,-1);g.closePath();g.fill();
   // ---- อก (mesosoma): propodeum, scutellum, โดมใหญ่, คอ ----
   glossy(4.5,0,4.2,5.4,MESO);glossy(9.5,0,3.6,5,MESO);
   glossy(19,0,10.5,8.4,MESO);
