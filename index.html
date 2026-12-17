@@ -16,6 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c100a;font-family:sy
 #btnNest{bottom:calc(134px + env(safe-area-inset-bottom));background:#7a5230}
 #btnAct{bottom:calc(242px + env(safe-area-inset-bottom));background:#4f7d8c}
 #btnCall{bottom:calc(350px + env(safe-area-inset-bottom));background:#b3402e;font-size:16px}
+#btnSol{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));border:0;border-radius:22px;padding:11px 16px;font:700 16px system-ui,"Thonburi",sans-serif;color:#fff;background:#5a2410;box-shadow:0 4px 0 rgba(0,0,0,.35);display:none;touch-action:none}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 #toasts{position:fixed;left:50%;top:calc(124px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:92%}
 .toast{background:rgba(30,22,12,.88);color:#fff4d6;padding:9px 16px;border-radius:18px;font-size:18px;text-align:center;max-width:560px;transition:opacity .5s}
@@ -43,6 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c100a;font-family:sy
 <button class="btn" id="btnDrop">วาง</button>
 <button class="btn" id="btnAct"></button>
 <button class="btn" id="btnCall"></button>
+<button id="btnSol"></button>
 <div id="modes"><button data-m="1" style="background:#b7996c">⛏ ทางเดิน</button><button data-m="2" style="background:#f0dcc0">🥚 ห้องตัวอ่อน</button><button data-m="3" style="background:#e3bd5e">📦 ห้องคลัง</button><button data-m="9" style="background:#8a6a4a;color:#fff">🧱 ถมดิน</button></div>
 <div id="toasts"></div>
 
@@ -163,6 +165,7 @@ function generate(seed){
     .forEach(a=>{const x=pcx+a[0],y=pcy+a[1];if(dist[y*N+x]<65535)foods.push({x:x+.5,y:y+.5,type:a[2],n:a[3]})});
   spiders.push(mkSpider(pcx+5.5,pcy+.5));
   for(const sp of spiders){const tx=sp.hx/T|0,ty=sp.hy/T|0;if(blocked(tx,ty)){sp.hx=sp.x=(tx+(blocked(tx-3,ty)?3:-3)+.5)*T}}
+  spiders.forEach((sp,i)=>sp.id=i);
   return {foods,spiders:spiders.filter(sp=>!blocked(sp.hx/T|0,sp.hy/T|0)),picnic:[pcx,pcy]};
 }
 function genUnder(seed,extra){
@@ -212,6 +215,12 @@ function newGame(seed,save){
     G.wasNight=isNight();
   }
   G.crit=genCritters(seed);G.slime=[];
+  // สัตว์ที่ถูกล่าไปแล้วจะหายไป 3 วัน (เก็บในเซฟ) แล้วตัวใหม่ค่อยย้ายเข้ามาแทน
+  G.tplS={};for(const sp of G.spiders)G.tplS[sp.id]=[sp.hx/T,sp.hy/T];
+  G.tplC={};for(const c of G.crit)if(FOE_HP[c.k])G.tplC[c.id]=JSON.stringify(c);
+  G.gone={s:Object.assign({},save&&save.gone&&save.gone.s),c:Object.assign({},save&&save.gone&&save.gone.c)};
+  G.spiders=G.spiders.filter(sp=>!(sp.id in G.gone.s));G.crit=G.crit.filter(c=>!(FOE_HP[c.k]&&c.id in G.gone.c));
+  G.role=save&&save.role==='s'?'s':'w';G.nurses=save&&save.nurses||0;G.solMode=save&&save.solMode||0;G.nurseT=8;
   recalcRooms();syncShelf();setMode(U_TUN);$('modes').style.display='none';
   for(let i=0;i<nw;i++)G.workers.push(mkWorker());
   for(let i=0;i<(save&&save.soldiers||0);i++)G.soldiers.push(mkSoldier());
@@ -222,7 +231,7 @@ function newGame(seed,save){
 function saveGame(){
   if(!G||G.dead)return; let s='';
   for(let i=0;i<N*N;i+=8){let b=0;for(let k=0;k<8;k++)b|=explored[i+k]<<k;s+=String.fromCharCode(b)}
-  const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:G.soldiers.length,
+  const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:G.soldiers.length,gone:G.gone,role:G.role,nurses:G.nurses,solMode:G.solMode,
     larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),maxAnts:G.maxAnts||0,shelf:(G.shelf||[]).map(it=>SHELF_CODE[it.t]+it.v).join(''),ug:btoa(String.fromCharCode.apply(null,G.ug))};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}
 }
@@ -233,9 +242,10 @@ const isNight=()=>G.time%CYCLE>=DAY_LEN;
 const dayNum=()=>Math.floor(G.time/CYCLE)+1;
 function nightF(){const p=G.time%CYCLE;if(p<DAY_LEN-8)return p<8&&G.time>CYCLE?1-p/8:0;if(p<DAY_LEN)return(p-(DAY_LEN-8))/8;return 1}
 const visionR=()=>(5.5+G.up.eye)-nightF()*(2+G.up.eye*.5)+(onHigh()?1.5:0);
-const maxHp=()=>3+G.up.heart;
-const antCount=()=>G.workers.length+G.soldiers.length+1;
-const upkeep=()=>1+Math.ceil((G.workers.length+G.soldiers.length)/2);
+const maxHp=()=>3+G.up.heart+(G.role==='s'?2:0);
+const antCount=()=>G.workers.length+G.soldiers.length+(G.nurses||0)+1;
+const upkeep=()=>1+Math.ceil((G.workers.length+G.soldiers.length+(G.nurses||0))/2);
+const guardCount=()=>G.solMode===1?0:G.solMode===2?G.soldiers.length:Math.ceil(G.soldiers.length/2);
 const PROTEIN={bug:1,termite:1,springtail:1,meat:1},SOLDIER_P=3;   // ตัวอ่อนที่กินเนื้อครบ 3 แต้ม โตเป็นมดทหาร
 const terrSpeed=t=>t===DIRT?1.2:t===LEAF?.7:t===CLOTH?1.15:t===STONE?.6:t===LOG?.9:1;
 const onHigh=()=>{if(!G||G.under)return false;const t=terrain[(G.player.y/T|0)*N+(G.player.x/T|0)];return t===STONE||t===LOG};
@@ -259,16 +269,20 @@ const L={th:{
   w_spider:'แมงมุม',w_antlion:'ตัวอ่อนแมลงช้าง',w_centipede:'ตะขาบ',journal:'📖 สมุดสัตว์ {0}/{1}',
   ate_al:'🕳️ มดงานตกหลุมตัวอ่อนแมลงช้าง! ระวังวางรอยกลิ่นผ่านหลุมทราย',ate_cp:'⚠️ ตะขาบจับมดงานไป 1 ตัว! กลางคืนอันตราย',
   climb:'🧗 มดไต่ก้อนหินและขอนไม้ได้! เดินช้าลงหน่อย แต่อยู่บนที่สูงแล้วมองเห็นได้ไกลขึ้น ขอนไม้ที่พาดน้ำใช้เป็นสะพานได้',
-  keys:'⌨️ คีย์บอร์ด: WASD หรือลูกศร = เดิน · Space = กัด / วาง / ป้อน / หยิบ · C = เรียกพวก · E = ถมดินหรือเปลี่ยนห้อง',
+  keys:'⌨️ คีย์บอร์ด: WASD หรือลูกศร = เดิน · Space = กัด / วาง / ป้อน / หยิบ · C = เรียกพวก · R = สั่งมดทหาร · E = ถมดินหรือเปลี่ยนห้อง',
   f_meat:'ชิ้นเนื้อ',bite:'กัด',call:'เรียกพวก',clang:'แก๊ง!',
   win_fight:'⚔️ ชนะ{0}แล้ว! ได้ชิ้นเนื้อ {1} ชิ้น ขนกลับรังกัน',rally:'📣 ปล่อยกลิ่นเตือนภัย! มดงาน {0} ตัวกำลังมาช่วย',rally0:'📣 ปล่อยกลิ่นเตือนภัยแล้ว แต่ไม่มีมดงานอยู่ใกล้พอ',
   fight_hint:'⚔️ เข้าใกล้สัตว์แล้วกดปุ่ม "กัด" เพื่อสู้ ตัวใหญ่ต้องกด "เรียกพวก" ให้มดงานมาช่วย ชนะแล้วได้ชิ้นเนื้อเป็นอาหาร',
   hatch_s:'🛡 มดทหารเกิดแล้ว! หัวโต กรามใหญ่ คอยปกป้องรัง ตอนนี้มีมด {0} ตัว',
   sol_hint:'🥩 ตัวอ่อนที่ได้กินเนื้อ (ซากแมลง ปลวก แมลงหางดีด) ครบ 3 แต้ม จะโตเป็นมดทหาร สังเกตวงสีส้มและโล่ 🛡',
+  sol_dead:'🛡 มดทหารของเราตายในการสู้กับ{0}',sol_nocarry:'🛡 มดทหารกรามใหญ่เกินไป แบกอาหารไม่ได้ ให้มดงานขนแทน หรือสลับบทบาทที่เมนูรัง',
+  so_0:'ทหาร: แบ่งครึ่ง',so_1:'ทหาร: ตามเรา',so_2:'ทหาร: เฝ้ารัง',so_t0:'🛡 สั่งมดทหาร: ครึ่งหนึ่งเฝ้ารัง ครึ่งหนึ่งตามเรา',so_t1:'🛡 สั่งมดทหาร: ทุกตัวตามเรา (ไม่มีใครเฝ้ารัง!)',so_t2:'🛡 สั่งมดทหาร: ทุกตัวกลับไปเฝ้ารัง',
+  role_h:'บทบาทของคุณ',role_w:'มดงาน',role_s:'มดทหาร',role_dw:'แบกอาหารได้ กัดเบา · สลับได้เมื่อรังมีมดทหาร',role_ds:'กัดแรง 3 เท่า หัวใจ +2 แต่แบกอาหารไม่ได้',role_to_s:'เป็นมดทหาร',role_to_w:'เป็นมดงาน',
+  nurse_h:'🍼 มดพี่เลี้ยง',nurse_d:'เปลี่ยนมดงานเป็นพี่เลี้ยง คอยหยิบอาหารจากคลังไปป้อนตัวอ่อนเอง (ไม่แตะเนื้อ และเหลืออาหารไว้พอสำหรับคืนนี้)',
   sol_fight:'🛡 มดทหารไล่{0}ไปแล้ว!',sol_lost:'🛡 มดทหารไล่{0}ไปได้ แต่ตัวเองไม่รอดจากการต่อสู้',
   raid_warn:'⚠️ ตะขาบกำลังมุ่งหน้ามาที่รัง!',raid_won:'🛡 มดทหารเฝ้ารังขับไล่ตะขาบไปได้! รังปลอดภัย',
   raid_lost:'💥 ตะขาบบุกรัง! ไม่มีมดทหารเฝ้า เสียมดงาน 1 ตัวและอาหารในคลัง',raid_food:'💥 ตะขาบบุกรัง! ไม่มีมดทหารเฝ้า เสียอาหารในคลัง',
-  p_sol:'🛡 มดทหาร <b>{0}</b> ตัว · ตัวแรกเฝ้ารัง ตัวถัดไปเดินคุ้มกันเรา สลับกันไป · ป้อนเนื้อให้ตัวอ่อน 3 แต้มเพื่อให้เป็นมดทหาร',
+  p_sol:'🛡 มดทหาร <b>{0}</b> ตัว · สั่งได้ด้วยปุ่ม 🛡 มุมล่างซ้าย (แบ่งครึ่ง / ตามเรา / เฝ้ารัง) · ป้อนเนื้อให้ตัวอ่อน 3 แต้มเพื่อให้เป็นมดทหาร',
   fact_queen:'👋 นี่คือราชินี แม่ของมดทุกตัวในรัง เธอสลัดปีกทิ้งหลังบินผสมพันธุ์ แล้ววางไข่ไปตลอดชีวิต มดงานคอยป้อนอาหารและคาบไข่ไปห้องตัวอ่อน',
   fact_pillbug:'🦐 พบตัวกะปิ! มันไม่ใช่แมลง แต่เป็นญาติของกุ้ง ชอบที่ชื้นใต้ก้อนหิน ถูกแตะจะม้วนตัวกลม (ดันให้กลิ้งได้)',
   fact_snail:'🐌 พบหอยทากตัวเล็ก! มันคลานช้าและทิ้งเมือกไว้ เมือกเหนียวทำให้มดเดินช้าลง',
@@ -309,16 +323,20 @@ const L={th:{
   w_spider:'spider',w_antlion:'antlion',w_centipede:'centipede',journal:'📖 Creature book {0}/{1}',
   ate_al:'🕳️ A worker fell into an antlion pit! Keep your trails away from sand pits.',ate_cp:'⚠️ A centipede caught a worker! Nights are dangerous.',
   climb:'🧗 Ants can climb rocks and logs! You walk a bit slower, but from up high you see farther. A log lying across water works as a bridge.',
-  keys:'⌨️ Keyboard: WASD or arrows = walk · Space = bite / drop / feed / take · C = call help · E = fill or change room',
+  keys:'⌨️ Keyboard: WASD or arrows = walk · Space = bite / drop / feed / take · C = call help · R = soldier orders · E = fill or change room',
   f_meat:'a piece of meat',bite:'Bite',call:'Call<br>help',clang:'Clang!',
   win_fight:'⚔️ You beat the {0}! It left {1} pieces of meat. Carry them home.',rally:'📣 Alarm scent released! {0} workers are coming to help.',rally0:'📣 Alarm scent released, but no workers are close enough.',
   fight_hint:'⚔️ Get close to an animal and press Bite to fight. For big ones, press Call help so workers join in. Win and you get meat for food.',
   hatch_s:'🛡 A soldier ant hatched! Big head, big jaws, ready to defend the nest. You now have {0} ants.',
   sol_hint:'🥩 A larva that eats 3 points of meat (dead bug, termite, springtail) grows into a soldier. Look for the orange ring and the 🛡 shield.',
+  sol_dead:'🛡 One of our soldiers died fighting the {0}.',sol_nocarry:'🛡 A soldier\'s jaws are too big to carry food. Let the workers haul it, or switch role in the nest menu.',
+  so_0:'Soldiers: split',so_1:'Soldiers: follow',so_2:'Soldiers: guard',so_t0:'🛡 Orders: half guard the nest, half follow you',so_t1:'🛡 Orders: all soldiers follow you (nobody guards the nest!)',so_t2:'🛡 Orders: all soldiers back to guard the nest',
+  role_h:'Your role',role_w:'Worker',role_s:'Soldier',role_dw:'Can carry food, weak bite · switch when the nest has a soldier',role_ds:'Bites 3× harder, +2 hearts, but cannot carry food',role_to_s:'Be a soldier',role_to_w:'Be a worker',
+  nurse_h:'🍼 Nurse ants',nurse_d:'Turn a worker into a nurse that carries food from the pantry to the larvae by itself (never meat, and it leaves enough for tonight)',
   sol_fight:'🛡 A soldier drove off the {0}!',sol_lost:'🛡 A soldier drove off the {0} but did not survive the fight.',
   raid_warn:'⚠️ A centipede is heading for the nest!',raid_won:'🛡 Your nest guards drove the centipede away! The nest is safe.',
   raid_lost:'💥 A centipede raided the nest! No soldiers on guard: you lost a worker and some stored food.',raid_food:'💥 A centipede raided the nest! No soldiers on guard: you lost some stored food.',
-  p_sol:'🛡 Soldiers: <b>{0}</b> · the first guards the nest, the next escorts you, and so on · feed a larva 3 points of meat to raise a soldier',
+  p_sol:'🛡 Soldiers: <b>{0}</b> · order them with the 🛡 button, bottom left (split / follow / guard) · feed a larva 3 points of meat to raise a soldier',
   fact_queen:'👋 This is the queen, mother of every ant in the nest. She shed her wings after her mating flight and lays eggs for the rest of her life. Workers feed her and carry the eggs to the nursery.',
   fact_pillbug:'🦐 Found a pill bug! It is not an insect but a relative of shrimp. It likes damp spots under stones and rolls into a ball when touched (you can push it).',
   fact_snail:'🐌 Found a little snail! It crawls slowly and leaves slime behind. Sticky slime slows ants down.',
@@ -494,33 +512,62 @@ function deliver(type,toLarvae,byPlayer,k){
 }
 function hatch(l){
   const sol=l.sol;l.g=0;l.st=0;l.t=0;l.p=0;l.sol=false;
-  if(G.workers.length+G.soldiers.length<MAX_WORKERS){if(sol)G.soldiers.push(mkSoldier());else G.workers.push(mkWorker())}
+  if(G.workers.length+G.soldiers.length+G.nurses<MAX_WORKERS){if(sol)G.soldiers.push(mkSoldier());else G.workers.push(mkWorker())}
   toast(tr(sol?'hatch_s':'hatch',antCount())); sfx('hatch');if(sol)setTimeout(()=>sfx('buy'),350);
   if(!G.won&&antCount()>=WIN_ANTS){G.won=true;setTimeout(()=>{toast(tr('win'),8000);sfx('win')},800)}
 }
 // ===================== มดทหาร =====================
 // ตัวเลขคู่ (0,2,..) เฝ้ารัง  ตัวเลขคี่ (1,3,..) เดินตามคุ้มกันเรา
-function mkSoldier(){return{x:(NC+.5)*T+(Math.random()-.5)*60,y:(NC+2.5)*T+(Math.random()-.5)*40,a:Math.random()*6,ph:0,t:0,gx:(NC+.5)*T,gy:(NC+3)*T}}
+function mkSoldier(){return{x:(NC+.5)*T+(Math.random()-.5)*60,y:(NC+2.5)*T+(Math.random()-.5)*40,a:Math.random()*6,ph:0,t:0,gx:(NC+.5)*T,gy:(NC+3)*T,hp:SOL_HP,atk:null,hitCd:0,hurtCd:1.2,heal:0,lunge:0}}
+const SOL_HP=5,isPred=o=>!o.k||o.k==='centipede';
+const predAwake=o=>o.k?(o.st===0||o.st===1||o.st===5):o.st!==3;
 function updateSoldiers(dt){
-  const p=G.player;
-  for(let i=G.soldiers.length-1;i>=0;i--){const s=G.soldiers[i],escort=(i&1)&&!G.under;let gx,gy,stop;
+  const p=G.player,nx=(NC+.5)*T,ny=(NC+.5)*T;
+  for(let i=G.soldiers.length-1;i>=0;i--){const s=G.soldiers[i],escort=(G.solMode===1||(G.solMode===0&&(i&1)))&&!G.under;
+    if(s.hp===undefined){s.hp=SOL_HP;s.hitCd=0;s.hurtCd=1.2;s.heal=0}
+    s.lunge=Math.max(0,(s.lunge||0)-dt);
+    // เลือกเป้า: นักล่าที่ตื่นอยู่ใกล้ตัว หรือสัตว์ที่เรากำลังสู้อยู่ (เฉพาะตัวที่เดินตามเรา)
+    if(s.atk&&(!foeAlive(s.atk)||(s.atk.k==='centipede'&&(s.atk.st===6||s.atk.st===4))))s.atk=null;
+    if(!s.atk){let bd=2.6*T;eachFoe(o=>{if(!isPred(o)||!predAwake(o))return;const d=Math.hypot(o.x-s.x,o.y-s.y);if(d<bd){bd=d;s.atk=o}});
+      if(!s.atk&&escort&&G.fightT>0&&foeAlive(G.lastFoe)&&Math.hypot(G.lastFoe.x-s.x,G.lastFoe.y-s.y)<9*T)s.atk=G.lastFoe;
+      if(s.atk){s.hitCd=.3;s.hurtCd=1.2}}
+    if(s.atk){const o=s.atk,ax=escort?p.x:nx,ay=escort?p.y:ny;
+      if(Math.hypot(o.x-ax,o.y-ay)>(escort?11:9)*T)s.atk=null;
+      else{const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy)||1;s.a=Math.atan2(dy,dx);
+        if(d>.8*T){moveEnt(s,dx/d*118*dt,dy/d*118*dt,8);s.ph+=dt*16}
+        else{s.hitCd-=dt;if(s.hitCd<=0){s.hitCd=.9;s.lunge=.2;damage(o,2,false,s)}}
+        if(foeAlive(o)&&isPred(o)&&d<1.1*T&&(o.k||o.st!==3)){s.hurtCd-=dt;if(s.hurtCd<=0){s.hurtCd=2.4;s.hp--;s.heal=0;puff(s.x,s.y,8,'#ff6a55',110,.45,2.2);floatText(s.x,s.y-16,'-1','#ff9d8a');
+          if(vis[(s.y/T|0)*N+(s.x/T|0)]<110)sfx('hurt');
+          if(s.hp<=0){G.soldiers.splice(i,1);puff(s.x,s.y,18,'#b3261e',120,.8,3);toast(tr('sol_dead',foeName(o)),6000)}}}
+        continue}}
+    s.heal+=dt;if(s.heal>12&&s.hp<SOL_HP){s.heal=0;s.hp++}
+    let gx,gy,stop;
     if(escort){gx=p.x;gy=p.y;stop=1.4*T}
-    else{s.t-=dt;if(s.t<=0){s.t=2+Math.random()*4;const a=Math.random()*6.28,r=(2+Math.random()*3.5)*T;s.gx=(NC+.5)*T+Math.cos(a)*r;s.gy=(NC+.5)*T+Math.sin(a)*r}gx=s.gx;gy=s.gy;stop=6}
+    else{s.t-=dt;if(s.t<=0){s.t=2+Math.random()*4;const a=Math.random()*6.28,r=(2+Math.random()*3.5)*T;s.gx=nx+Math.cos(a)*r;s.gy=ny+Math.sin(a)*r}gx=s.gx;gy=s.gy;stop=6}
     const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);
-    if(d>stop){const v=(escort?(d>4*T?130:104):62)*dt;moveEnt(s,dx/d*v,dy/d*v,8);const ta=Math.atan2(dy,dx);let da=ta-s.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;s.a+=da*Math.min(1,dt*10);s.ph+=dt*12}
+    if(d>stop){const far=!escort&&Math.hypot(s.x-nx,s.y-ny)>7*T,v=(escort?(d>4*T?130:104):far?110:62)*dt;moveEnt(s,dx/d*v,dy/d*v,8);const ta=Math.atan2(dy,dx);let da=ta-s.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;s.a+=da*Math.min(1,dt*10);s.ph+=dt*12}
     if(escort&&d>12*T){s.x=p.x;s.y=p.y}
-    // สู้กับนักล่าที่เข้ามาใกล้
-    let foe=null,who='';
-    for(const sp of G.spiders)if(sp.st!==3&&Math.hypot(sp.x-s.x,sp.y-s.y)<2.2*T){foe=sp;who='spider';break}
-    if(!foe)for(const c of G.crit)if(c.k==='centipede'&&(c.st===0||c.st===1||c.st===5)&&Math.hypot(c.x-s.x,c.y-s.y)<2.2*T){foe=c;who='centipede';break}
-    if(foe){if(who==='spider'){foe.st=3;foe.t=45}else foe.st=6;
-      puff((foe.x+s.x)/2,(foe.y+s.y)/2,16,'#fff2c8',130,.6,2.6);sfx('hurt');
-      if(Math.random()<.2){G.soldiers.splice(i,1);toast(tr('sol_lost',tr('w_'+who)),6000)}else note(tr('sol_fight',tr('w_'+who)),4)}
   }
 }
-function drawSoldier(x,y,a,ph){
-  const col='#5a2410';drawAnt(x,y,a,.9,col,ph,null);
-  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(.9,.9);
+function solOrder(){if(!G.soldiers.length)return;G.solMode=((G.solMode||0)+1)%3;for(const s of G.soldiers)s.t=0;sfx('click');toast(tr('so_t'+G.solMode),3500)}
+// มดพี่เลี้ยง: หยิบอาหารที่ไม่ใช่เนื้อจากคลังไปป้อนตัวอ่อนเอง โดยเหลืออาหารไว้พอสำหรับคืนนี้
+function updateNurses(dt){
+  if(!G.nurses)return;G.nurseT-=dt;if(G.nurseT>0)return;G.nurseT=14/G.nurses;
+  let k=-1;for(let q=0;q<G.slots;q++){const l=G.larvae[q];if(l&&l.st===0){k=q;break}}
+  if(k<0||G.storage<=upkeep()+2)return;syncShelf();const j=G.shelf.findIndex(it=>!PROTEIN[it.t]);if(j<0)return;
+  const it=G.shelf.splice(j,1)[0];G.storage-=it.v;const left=feedLarvae(it.v,k,it.t);if(left>0)addStore(left,it.t);
+  if(G.under){const q=larvaXY(k);floatText(q[0],q[1]-14,'+'+(it.v-left),'#bff29a');puff(q[0],q[1],6,'#fff2a0',60,.5,1.8);sfx('feed')}
+}
+function setRole(r){
+  const p=G.player;if(r===G.role||p.carry)return;
+  if(r==='s'){if(!G.soldiers.length)return;G.soldiers.pop();G.workers.push(mkWorker());G.role='s';p.hp=Math.min(maxHp(),p.hp+2)}
+  else{if(!G.workers.length)return;G.workers.pop();G.soldiers.push(mkSoldier());G.role='w';p.hp=Math.min(maxHp(),p.hp)}
+  sfx('buy');
+}
+function drawPlayer(x,y,a,sc,ph,carry){if(G.role==='s')drawSoldier(x,y,a,ph,'#b3261e',sc*.95);else drawAnt(x,y,a,sc,'#b3261e',ph,carry)}
+function drawSoldier(x,y,a,ph,col,sc){
+  col=col||'#5a2410';sc=sc||.9;drawAnt(x,y,a,sc,col,ph,null);
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc);
   ctx.translate(6,0);ctx.scale(1.42,1.5);ctx.translate(-6,0);   // หัวโตกว่ามดงานราวหนึ่งเท่าครึ่ง กรามยาวและหนา
   ctx.strokeStyle=sh(col,-.62);ctx.lineCap='round';[-1,1].forEach(sd=>{const w=Math.sin(ph*.7+sd)*.8;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(11.5,sd*4.6);ctx.lineTo(13.6,sd*8.4+w*.3);ctx.stroke();ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(13.6,sd*8.4+w*.3);ctx.quadraticCurveTo(16,sd*8.8,18.4,sd*7.6+w);ctx.stroke()});
   const hg=ctx.createRadialGradient(9,-2.5,.5,10.5,0,7);hg.addColorStop(0,sh(col,.4));hg.addColorStop(.55,col);hg.addColorStop(1,sh(col,-.6));
@@ -532,6 +579,11 @@ function drawSoldier(x,y,a,ph){
   ctx.restore();
 }
 function soldierLine(){return'<p><small>'+tr('p_sol',G.soldiers.length)+'</small></p>'}
+function jobRows(){
+  const toS=G.role==='w',ok=!G.player.carry&&(toS?G.soldiers.length>0:G.workers.length>0);
+  let h='<div class="row"><div><b>'+tr('role_h')+': '+tr(toS?'role_w':'role_s')+'</b><small>'+tr(toS?'role_dw':'role_ds')+'</small></div><button id="bRole" '+(ok?'':'disabled')+'>'+tr(toS?'role_to_s':'role_to_w')+'</button></div>';
+  h+='<div class="row"><div><b>'+tr('nurse_h')+' ('+G.nurses+'/3)</b><small>'+tr('nurse_d')+'</small></div><span style="flex:none;display:flex;gap:6px"><button id="bNurM" style="min-width:52px" '+(G.nurses>0?'':'disabled')+'>−</button><button id="bNurP" style="min-width:52px" '+(G.nurses<3&&G.workers.length>1?'':'disabled')+'>+</button></span></div>';
+  return h}
 const UPG=[
   {k:'jaw',max:2,lvl:()=>G.up.jaw,cost:()=>10+G.up.jaw*8,buy(){G.up.jaw++}},
   {k:'eye',max:2,lvl:()=>G.up.eye,cost:()=>10+G.up.eye*8,buy(){G.up.eye++}},
@@ -543,12 +595,16 @@ function renderPanel(){
   let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),antCount(),upkeep(),G.slots)+'</p>'+shelfLine()+journalLine()+soldierLine()+'<p><small>'+tr('p_tip')+'</small></p>';
   UPG.forEach((u,i)=>{const lv=u.lvl(),full=lv>=u.max,c=u.cost();
     h+='<div class="row"><div><b>'+tr(u.k+'_n')+'</b> <span>('+lv+'/'+u.max+')</span><small>'+tr(u.k+'_d')+'</small></div><button data-u="'+i+'" '+(full||G.storage<c?'disabled':'')+'>'+(full?tr('maxed'):'📦 '+c)+'</button></div>'});
+  h+=jobRows();
   h+='<div class="row"><div><b>'+tr('feed_h')+'</b><small>'+tr('feed_s')+'</small></div><button id="bFeed">'+tr(G.feed?'feed_l':'feed_st')+'</button></div>';
   h+='<div class="opts"><button id="pLang">🌐 '+(SET.lang==='th'?'English':'ไทย')+'</button><button id="pSnd">'+(SET.snd?'🔊 ':'🔇 ')+tr('snd')+'</button><button id="pMus">'+(SET.mus?'🎵 ':'🔕 ')+tr('mus')+'</button></div>';
   h+='<button class="big" id="bClose">'+tr('close')+'</button><button class="big alt" id="bMenu">'+tr('menu')+'</button>';
   $('panelCard').innerHTML=h;
   $('panelCard').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.u],c=u.cost();if(G.storage>=c&&u.lvl()<u.max){useStore(c);u.buy();sfx('buy');renderPanel()}});
   $('bFeed').onclick=()=>{G.feed=!G.feed;sfx('click');renderPanel()};
+  $('bRole').onclick=()=>{setRole(G.role==='w'?'s':'w');renderPanel()};
+  $('bNurP').onclick=()=>{if(G.nurses<3&&G.workers.length>1){G.workers.pop();G.nurses++;sfx('buy');renderPanel()}};
+  $('bNurM').onclick=()=>{if(G.nurses>0){G.nurses--;G.workers.push(mkWorker());sfx('click');renderPanel()}};
   $('pLang').onclick=()=>{toggleOpt('lang');renderPanel()};$('pSnd').onclick=()=>{toggleOpt('snd');renderPanel()};$('pMus').onclick=()=>{toggleOpt('mus');renderPanel()};
   $('bClose').onclick=()=>{sfx('click');$('panel').style.display='none';saveGame();resume()};
   $('bMenu').onclick=()=>{sfx('click');saveGame();$('panel').style.display='none';showTitle()};
@@ -567,13 +623,13 @@ const foeKind=o=>o.k||'spider',foeName=o=>o.k?tr('n_'+o.k):tr('w_spider');
 function eachFoe(fn){for(const s of G.spiders)fn(s);for(const c of G.crit)if(FOE_HP[c.k]&&c.st!==4)fn(c)}
 function nearFoe(x,y,r){let best=null,bd=r;eachFoe(o=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;best=o}});return best}
 function foeAlive(o){return o&&(o.k?G.crit.includes(o):G.spiders.includes(o))}
-function damage(o,n,byPlayer){
+function damage(o,n,byPlayer,src){
   const k=foeKind(o);
   if((k==='pillbug'||k==='snail')&&o.st===1&&Math.random()<.5){floatText(o.x,o.y-14,tr('clang'),'#dfe6f0');sfx('thud');return}
   if(o.hp===undefined)o.hp=FOE_HP[k];o.hp-=n;o.hpT=G.time;o.hitT=.18;
   floatText(o.x+(Math.random()-.5)*10,o.y-16,'-'+n,'#ffd0c0');puff(o.x,o.y,7,'#fff',110,.35,1.8);puff(o.x,o.y,4,'#d9584a',70,.5,2);sfx('bite');
   // สัตว์ตอบโต้ตามนิสัย
-  if(k==='spider'){if(o.st!==1&&vis[(o.y/T|0)*N+(o.x/T|0)]<100)sfx('alert');o.st=1;o.rage=6}
+  if(k==='spider'){if(o.st!==1&&vis[(o.y/T|0)*N+(o.x/T|0)]<100)sfx('alert');o.st=1;if(byPlayer)o.rage=6;else if(src){o.tg=src;o.tgT=3}}
   else if(k==='centipede'){if(o.st===0)o.st=1;else if(o.st===3)o.t-=3}
   else if(k==='pillbug'||k==='snail'){if(o.st===0){o.st=1;o.t=6}}
   else if(k==='millipede'){if(o.st===0){o.st=1;o.t=6;sfx('stink');puff(o.x,o.y,16,'rgba(170,200,90,.7)',90,.9,4);if(byPlayer){const p=G.player,d=Math.hypot(p.x-o.x,p.y-o.y)||1;p.kx=(p.x-o.x)/d*200;p.ky=(p.y-o.y)/d*200}}}
@@ -584,12 +640,13 @@ function damage(o,n,byPlayer){
 function killFoe(o){
   const k=foeKind(o),n=FOE_MEAT[k],name=foeName(o);
   if(o.k)G.crit.splice(G.crit.indexOf(o),1);else G.spiders.splice(G.spiders.indexOf(o),1);
+  if(o.id!=null&&(o.k?G.tplC[o.id]:G.tplS[o.id]))G.gone[o.k?'c':'s'][o.id]=dayNum();
   G.foods.push({x:o.x/T,y:o.y/T,type:'meat',n});puff(o.x,o.y,26,'#fff2c8',160,.8,3);puff(o.x,o.y,12,'#d9584a',100,.7,3);sfx('hatch');
   toast(tr('win_fight',name,n),5000);if(G.tgt===o)G.tgt=null;
 }
 function bite(){
   const p=G.player,o=G.tgt;if(G.under||!foeAlive(o)||p.carry||(p.biteCd||0)>0)return;
-  p.biteCd=.4;p.lunge=.2;p.a=Math.atan2(o.y-p.y,o.x-p.x);G.fightT=6;G.lastFoe=o;damage(o,1+(G.up.jaw>=2?1:0),true);
+  p.biteCd=.4;p.lunge=.2;p.a=Math.atan2(o.y-p.y,o.x-p.x);G.fightT=6;G.lastFoe=o;damage(o,(G.role==='s'?3:1)+(G.up.jaw>=2?1:0),true);
 }
 function callHelp(){
   const p=G.player,o=G.lastFoe;if(G.under||(G.callCd||0)>0||!foeAlive(o))return;
@@ -601,7 +658,7 @@ function workerAttack(w,dt){
   if(!foeAlive(o)||w.atkT<=0){w.atk=null;w.tx=w.nx=w.px=w.x/T|0;w.ty=w.ny=w.py=w.y/T|0;w.st=BACK;return}
   const dx=o.x-w.x,dy=o.y-w.y,d=Math.hypot(dx,dy)||1;w.a=Math.atan2(dy,dx);w.lunge=Math.max(0,(w.lunge||0)-dt);
   if(d>.75*T){moveEnt(w,dx/d*96*dt,dy/d*96*dt,6);w.ph+=dt*15}
-  else{w.hitCd-=dt;if(w.hitCd<=0){w.hitCd=1.4;w.lunge=.2;damage(o,1,false)}}
+  else{w.hitCd-=dt;if(w.hitCd<=0){w.hitCd=1.4;w.lunge=.2;damage(o,1,false,w)}}
   w.tx=w.x/T|0;w.ty=w.y/T|0;
 }
 function updateFight(dt){
@@ -621,8 +678,9 @@ function hurt(sx,sy,who){
   const p=G.player;if(p.inv>0)return;G.fightT=6;{const f=nearFoe(sx,sy,2*T);if(f)G.lastFoe=f}p.hp--;p.inv=2;dropFood();p.pickCd=2;
   const d=Math.hypot(p.x-sx,p.y-sy)||1;p.kx=(p.x-sx)/d*420;p.ky=(p.y-sy)/d*420;puff(p.x,p.y,14,'#ff6a55',150,.5,2.6);sfx('hurt');
   if(p.hp<=0){sfx('chomp');puff(p.x,p.y,22,'#b3261e',120,.8,3);
+    while(!G.workers.length&&G.nurses>0){G.nurses--;G.workers.push(mkWorker())}
     if(!G.workers.length&&!G.soldiers.length){gameOver();return true}
-    if(!G.workers.length)G.soldiers.pop();
+    if(!G.workers.length){G.soldiers.pop();G.role='s'}else G.role='w';
     // ตัวที่มาแทนคือมดงานที่อยู่ใกล้รังที่สุด
     let bi=0,bd=1e9;G.workers.forEach((w,i)=>{const d=dist[w.ty*N+w.tx];if(d<bd){bd=d;bi=i}});G.workers.splice(bi,1);
     G.fade=1;G.enterCd=1.5;chunkBudget=30;p.x=(NC+.5)*T;p.y=(NC+2.6)*T;p.kx=p.ky=0;p.hp=maxHp();p.inv=3;
@@ -631,7 +689,7 @@ function hurt(sx,sy,who){
 }
 function gameOver(){
   pause();G.dead=true;try{localStorage.removeItem(SAVE_KEY)}catch(e){}$('toasts').innerHTML='';
-  $('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('modes').style.display='none';
+  $('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('btnSol').style.display=$('modes').style.display='none';
   $('panelCard').innerHTML='<h2>'+tr('go_title')+'</h2><p>'+tr('go_text',dayNum(),G.maxAnts||1)+'</p><p><small>'+tr('go_tip')+'</small></p><button class="big" id="bGo">'+tr('go_new')+'</button>';
   $('panel').style.display='flex';sfx('starve');
   $('bGo').onclick=()=>{$('panel').style.display='none';start(null)};
@@ -677,7 +735,7 @@ function actTile(){
   else{sfx('buy');puff((x+.5)*T,(y+.5)*T,10,'#fff2c8',70,.5,2)}
 }
 function feedChosen(){const p=G.player;if(!p.carry||G.lnear<0)return;const l=G.larvae[G.lnear];if(l.st!==0){note(tr('pupae'),3);sfx('thud');return}deliver(p.carry,true,true,G.lnear);p.carry=null}
-function takeStock(){const p=G.player;syncShelf();if(p.carry||G.snear<0||!G.shelf[G.snear])return;const it=G.shelf.splice(G.snear,1)[0];G.snear=-1;G.storage-=it.v;p.carry=it.t;p.carryV=it.v<FOOD[it.t].val?it.v:0;p.hold=true;sfx('pick')}
+function takeStock(){const p=G.player;syncShelf();if(G.role==='s'){note(tr('sol_nocarry'),4);return}if(p.carry||G.snear<0||!G.shelf[G.snear])return;const it=G.shelf.splice(G.snear,1)[0];G.snear=-1;G.storage-=it.v;p.carry=it.t;p.carryV=it.v<FOOD[it.t].val?it.v:0;p.hold=true;sfx('pick')}
 function dig(i){
   G.ug[i]=G.mode;G.digI=-1;G.digT=0;sfx('dig');recalcRooms();dirtyUnder(i%UW,i/UW|0);
   puff((i%UW+.5)*T,((i/UW|0)+.5)*T,12,'#8a6238',110,.6,3);puff((i%UW+.5)*T,((i/UW|0)+.5)*T,6,'#c9a878',80,.5,2);
@@ -728,6 +786,7 @@ function updatePlayer(dt){
   if(p.kx||p.ky){moveEnt(p,p.kx*dt,p.ky*dt,9);p.kx*=Math.pow(.002,dt);p.ky*=Math.pow(.002,dt);if(Math.abs(p.kx)+Math.abs(p.ky)<8)p.kx=p.ky=0}
   p.inv=Math.max(0,p.inv-dt);p.pickCd=Math.max(0,p.pickCd-dt);
   const fx=p.x/T,fy=p.y/T;
+  if(G.role==='s'){p.pickCd=1;if(!G.seen.solcarry&&foodNear(fx,fy,.7)){G.seen.solcarry=1;toast(tr('sol_nocarry'),7000)}}
   if(!p.carry&&p.pickCd<=0){const f=foodNear(fx,fy,.7);if(f){f.n--;p.carry=f.type;p.carryV=0;sfx('pick');puff(f.x*T,f.y*T,7,'#fff2a0',70,.5,1.8);
     if(!G.seen[f.type]){G.seen[f.type]=1;toast(tr('found',tr('f_'+f.type),FOOD[f.type].val)+(G.seen.first?'':tr('found1')));G.seen.first=1}}}
   if(p.carry&&dist[ti]<65535)pher[ti]=1;
@@ -785,7 +844,11 @@ function updateSpiders(dt){
     const hid=G.under||p.inv>0||dist[pi]<=4||(hidden&&!(s.rage>0)); // โดนกัดแล้วรู้ตำแหน่ง ใบไม้ซ่อนไม่ได้
     if(s.st===3){s.t-=dt;if(s.t<=0)s.st=2;continue}
     if(s.st===0&&!hid&&dp<aggro){s.st=1;if(vis[(s.y/T|0)*N+(s.x/T|0)]<100)sfx('alert')}
-    if(s.st===1){
+    if(s.tgT>0)s.tgT-=dt;
+    const tg=s.tgT>0&&s.tg&&(G.soldiers.includes(s.tg)||G.workers.includes(s.tg))?s.tg:null;
+    if(s.st===1&&tg&&!(s.rage>0)){
+      if(dh>leash)s.st=2;else{const qx=tg.x-s.x,qy=tg.y-s.y,dq=Math.hypot(qx,qy)||1;s.a=Math.atan2(qy,qx);s.ph+=dt*16;if(dq>.6*T){const v=85*dt;moveEnt(s,qx/dq*v,qy/dq*v,10)}}
+    }else if(s.st===1){
       if(hid||dh>leash)s.st=2;
       else{const v=(night?90:80)*dt;moveEnt(s,(p.x-s.x)/dp*v,(p.y-s.y)/dp*v,10);s.a=Math.atan2(p.y-s.y,p.x-s.x);s.ph+=dt*16;
         if(dp<.62*T){if(hurt(s.x,s.y,'spider')){s.st=3;s.t=25}else s.st=2}}
@@ -815,7 +878,7 @@ function update(dt){
   if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(7);G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');critDawn();saveGame()}
   G.wasNight=night;
   if(G.under)updateUnder(dt);else updatePlayer(dt);
-  updateWorkers(dt);updateSpiders(dt);updateCritters(dt);updateSoldiers(dt);
+  updateWorkers(dt);updateNurses(dt);updateSpiders(dt);updateCritters(dt);updateSoldiers(dt);
   for(const l of G.larvae)if(l.st===1){l.t-=dt;if(l.t<=0)hatch(l)}
   G.pherT+=dt;if(G.pherT>.5){G.pherT=0;for(let i=0;i<N*N;i++){const v=pher[i];if(v>0)pher[i]=v<.04?0:v*.9945}}
   G.saveT+=dt;if(G.saveT>20){G.saveT=0;saveGame()}
@@ -827,6 +890,7 @@ function update(dt){
   const take=G.under&&!p.carry&&G.snear>=0,bd=$('btnDrop');
   const ba=$('btnAct'),act=G.under?canAct():!!G.tgt;ba.style.display=act?'block':'none';ba.style.background=G.under?'':'#c0392b';
   const bc=$('btnCall'),cs=!G.under&&G.fightT>0&&G.callCd<=0&&foeAlive(G.lastFoe)&&G.workers.length>0;bc.style.display=cs?'block':'none';if(cs&&bc._k!==SET.lang){bc._k=SET.lang;bc.innerHTML='📣<br>'+tr('call')}
+  const bs=$('btnSol'),ss=!G.under&&G.soldiers.length>0;bs.style.display=ss?'block':'none';if(ss){const k=SET.lang+G.solMode;if(bs._k!==k){bs._k=k;bs.textContent='🛡 '+tr('so_'+G.solMode)}}
   if(act&&!G.under){if(ba._k!=='bite'+SET.lang){ba._k='bite'+SET.lang;ba.innerHTML='🦷<br>'+tr('bite')}}
   else if(act){const k=G.mode===U_FILL?'a_fill':'a_paint';if(ba._k!==k+SET.lang){ba._k=k+SET.lang;ba.innerHTML=(G.mode===U_FILL?'🧱<br>':'')+tr(k)}}
   const feedable=G.under&&p.carry&&G.lnear>=0;
@@ -1394,7 +1458,8 @@ function renderUnder(dt){
    drawRetinue(qx,qy,qa,G.time);drawQueen(qx,qy,qa,G.time,look);
    if(G.eggAnt)drawAnt(G.eggAnt.x,G.eggAnt.y,G.eggAnt.a,.66,'#5a3420',G.eggAnt.ph,G.eggAnt.dir>0?'egg':null)}
   for(const a of G.uants)drawAnt(a.x,a.y,a.a,.72,'#5a3420',a.ph,null);
-  drawAnt(p.x,p.y,p.a,1.05,'#b3261e',p.ph,p.carry);
+  for(let k=0;k<G.nurses&&G.slots>0;k++){const q=larvaXY(k%G.slots),an=2.2+k*1.9,r=17+(k/G.slots|0)*7,x=q[0]+Math.cos(an)*r,y=q[1]+Math.sin(an)*r;drawAnt(x,y,an+Math.PI+Math.sin(G.time*1.3+k)*.25,.66,'#c98a52',G.time*2+k,null)}
+  drawPlayer(p.x,p.y,p.a,1.05,p.ph,p.carry);
   drawFx();
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const sx=(p.x-G.camX)*SCALE,sy=(p.y-G.camY)*SCALE,g=ctx.createRadialGradient(sx,sy,Math.min(W,H)*.2,sx,sy,Math.max(W,H)*.7);
@@ -1428,8 +1493,9 @@ function render(dt){
   drawCritMobile(x0,y0,x1,y1);
   for(const s of G.spiders){const tx=s.x/T|0,ty=s.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>90)continue;drawSpider(s)}
   for(const w of G.workers){if(w.tx<x0||w.tx>x1||w.ty<y0||w.ty>y1||vis[w.ty*N+w.tx]>100)continue;{const L=w.lunge>0?Math.sin(w.lunge/.2*Math.PI)*7:0;drawAnt(w.x+Math.cos(w.a)*L,w.y+Math.sin(w.a)*L,w.a,w.atk?.78:.72,'#5a3420',w.atk?w.ph+G.time*20:w.ph,w.carry)}}
-  for(const sd of G.soldiers){const tx=sd.x/T|0,ty=sd.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>100)continue;drawSoldier(sd.x,sd.y,sd.a,sd.ph)}
-  if(p.inv<=0||((t*12|0)&1)){const L=p.lunge>0?Math.sin(p.lunge/.2*Math.PI)*9:0;drawAnt(p.x+Math.cos(p.a)*L,p.y+Math.sin(p.a)*L,p.a,(onHigh()?1.16:1.05)*(1+L*.012),'#b3261e',p.lunge>0?p.ph+G.time*40:p.ph,p.carry)};
+  for(const sd of G.soldiers){const tx=sd.x/T|0,ty=sd.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>100)continue;const L=sd.lunge>0?Math.sin(sd.lunge/.2*Math.PI)*8:0;drawSoldier(sd.x+Math.cos(sd.a)*L,sd.y+Math.sin(sd.a)*L,sd.a,sd.atk?sd.ph+G.time*18:sd.ph);
+    if(sd.hp<SOL_HP){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(sd.x-13,sd.y-22,26,4);ctx.fillStyle='#6fd06a';ctx.fillRect(sd.x-12,sd.y-21,24*sd.hp/SOL_HP,2)}}
+  if(p.inv<=0||((t*12|0)&1)){const L=p.lunge>0?Math.sin(p.lunge/.2*Math.PI)*9:0;drawPlayer(p.x+Math.cos(p.a)*L,p.y+Math.sin(p.a)*L,p.a,(onHigh()?1.16:1.05)*(1+L*.012),p.lunge>0?p.ph+G.time*40:p.ph,p.carry)};
   drawFight();
   drawFx();
   ctx.imageSmoothingEnabled=true;ctx.drawImage(fogC,x0,y0,x1-x0+1,y1-y0+1,x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T);
@@ -1450,7 +1516,7 @@ function genCritters(seed){
   const pick=(ok,dmin,dmax)=>{for(let n=0;n<3000;n++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0),i=y*N+x,d=dist[i];
       if(d<dmin||d>dmax||d===65535||used.has(i)||!ok(x,y,terrain[i]))continue;used.add(i);return[x,y]}return null};
   const near=(x,y,t,r)=>{for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++)if(tAt(xx,yy)===t)return true;return false};
-  const mk=(k,p,extra)=>{if(!p)return null;const c=Object.assign({k,x:(p[0]+.5)*T,y:(p[1]+.5)*T,hx:(p[0]+.5)*T,hy:(p[1]+.5)*T,a:rng()*6.28,st:0,t:rng()*2,ph:rng()*6,cd:0},extra||{});out.push(c);return c};
+  const mk=(k,p,extra)=>{if(!p)return null;const c=Object.assign({k,id:out.length,x:(p[0]+.5)*T,y:(p[1]+.5)*T,hx:(p[0]+.5)*T,hy:(p[1]+.5)*T,a:rng()*6.28,st:0,t:rng()*2,ph:rng()*6,cd:0},extra||{});out.push(c);return c};
   const open=t=>t===GRASS||t===LEAF||t===DIRT;
   for(let i=0;i<9;i++)mk('pillbug',pick((x,y,t)=>(t===GRASS||t===LEAF)&&near(x,y,STONE,1),6,400)||pick((x,y,t)=>t===LEAF,6,400));
   for(let i=0;i<7;i++)mk('snail',pick((x,y,t)=>(t===GRASS||t===LEAF)&&near(x,y,WATER,3),6,400)||pick((x,y,t)=>t===GRASS,8,400));
@@ -1465,7 +1531,13 @@ function genCritters(seed){
   for(const c of out)if(c.k==='millipede'||c.k==='centipede'){const L=c.k==='millipede'?11:16;c.seg=[];for(let s=0;s<L;s++)c.seg.push({x:c.x-s*3,y:c.y})}
   return out;
 }
+function comeBack(){
+  const d=dayNum();
+  for(const id in G.gone.s)if(d-G.gone.s[id]>=3){delete G.gone.s[id];const t=G.tplS[id];if(t){const sp=mkSpider(t[0],t[1]);sp.id=+id;G.spiders.push(sp)}}
+  for(const id in G.gone.c)if(d-G.gone.c[id]>=3){delete G.gone.c[id];if(G.tplC[id]){const c=JSON.parse(G.tplC[id]);if(c.k==='centipede')c.st=4;G.crit.push(c)}}
+}
 function critDawn(){
+  comeBack();
   for(const c of G.crit){if(c.k==='aphid')c.n=6;if(c.k==='centipede'){c.st=4;c.x=c.hx;c.y=c.hy}}
   const rng=Math.random;
   for(const tw of G.crit.filter(c=>c.k==='twig')){let n=G.crit.filter(c=>c.k==='termite'&&c.home===tw).length;while(n++<5)G.crit.push({k:'termite',x:tw.hx+(rng()-.5)*40,y:tw.hy+(rng()-.5)*40,hx:tw.hx,hy:tw.hy,a:rng()*6,st:0,t:0,ph:0,cd:0,home:tw})}
@@ -1543,7 +1615,7 @@ function updateCritters(dt){
       if(c.st===4){c.st=0;c.x=c.hx;c.y=c.hy;for(const s of c.seg){s.x=c.x;s.y=c.y}}
       if(c.st===6){c.ph+=dt*14;const d=Math.hypot(c.hx-c.x,c.hy-c.y)||1;c.a=Math.atan2(c.hy-c.y,c.hx-c.x);c.x+=(c.hx-c.x)/d*85*dt;c.y+=(c.hy-c.y)/d*85*dt;chainFollow(c,4.2);if(d<T){c.st=3;c.t=40}break}
       if(c.st===5){c.ph+=dt*14;const tx=c.x/T|0,ty=c.y/T|0,dn=dist[ty*N+tx];
-        if(dn<=3||dn===65535){const guards=Math.ceil(G.soldiers.length/2);
+        if(dn<=3||dn===65535){const guards=guardCount();
           if(guards>0){toast(tr('raid_won'),7000);sfx('hatch');puff(c.x,c.y,20,'#fff2c8',140,.7,3)}
           else{const lost=G.workers.length>2;if(lost)G.workers.pop();useStore(Math.min(4,G.storage));toast(tr(lost?'raid_lost':'raid_food'),8000);sfx('chomp')}
           c.st=6;break}
@@ -1649,7 +1721,7 @@ function pause(){running=false;joy.id=null;if(typeof held!=='undefined')held.cle
 
 // ===================== หน้าจอและการควบคุม =====================
 function showTitle(){
-  pause();$('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('modes').style.display='none';
+  pause();$('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('btnSol').style.display=$('modes').style.display='none';
   $('btnContinue').style.display=loadSave()?'block':'none';$('title').style.display='flex';
 }
 function start(save){
@@ -1664,6 +1736,7 @@ $('btnNew').onclick=()=>start(null);
 $('btnDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;if(G.under){if(G.player.carry)feedChosen();else takeStock()}else dropFood()});
 $('btnAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running){if(G.under)actTile();else bite()}});
 $('btnCall').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)callHelp()});
+$('btnSol').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)solOrder()});
 $('btnNest').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;sfx('click');pause();renderPanel();$('panel').style.display='flex'});
 cv.addEventListener('pointerdown',e=>{unlockAudio();if(!running||joy.id!==null)return;joy.id=e.pointerId;joy.bx=joy.x=e.clientX;joy.by=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id&&e.pointerType==='mouse'&&e.buttons===0){joy.id=null;return}if(e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;e.preventDefault()}});
@@ -1682,6 +1755,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Space'){if(G.under){if(G.player.carry)feedChosen();else takeStock()}else if(G.tgt&&!G.player.carry)bite();else dropFood()}
   else if(e.code==='KeyF'||e.code==='KeyJ'){if(!G.under)bite()}
   else if(e.code==='KeyC'){if(!G.under)callHelp()}
+  else if(e.code==='KeyR'){if(!G.under)solOrder()}
   else if(e.code==='KeyE'){if(G.under)actTile()}});
 window.addEventListener('keyup',e=>{held.delete(e.code);if(e.key==='Meta'||e.key==='Control'||e.key==='Alt')held.clear()});
 window.addEventListener('blur',clearHeld);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHeld()});
