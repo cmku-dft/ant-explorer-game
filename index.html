@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>มดน้อยนักสำรวจ</title>
-<meta name="claude:search" content="เกมมดมุมมองจากด้านบนสำหรับ iPad เล่นเป็นมดออกจากรังไปสำรวจแผนที่ที่ถูกหมอกปิดไว้ หาอาหารแบกกลับเข้ารังใต้ดิน ขุดดินขยายห้องตัวอ่อนและห้องคลัง วางรอยฟีโรโมนให้มดงานตามไปขน และหลบแมงมุม An ant colony game: explore with fog of war, forage, dig an underground nest, touch joystick, Thai or English text, sound effects and music.">
+<meta name="claude:search" content="เกมมดมุมมองจากด้านบนสำหรับ iPad เล่นเป็นมดออกจากรังไปสำรวจแผนที่ที่ถูกหมอกปิดไว้ หาอาหารแบกกลับเข้ารังใต้ดิน ขุดดินขยายห้องตัวอ่อนและห้องคลัง วางรอยฟีโรโมนให้มดงานตามไปขน และหลบแมงมุม An ant colony game: explore with fog of war, forage, dig an underground nest, meet garden creatures such as pill bugs, aphids, antlions and centipedes, touch joystick, Thai or English text, sound effects and music.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0c100a;font-family:system-ui,-apple-system,"Thonburi","Noto Sans Thai",sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
@@ -69,9 +69,12 @@ const FOOD={
   sugar:{name:'ก้อนน้ำตาล', val:2, spd:.90},
   bug  :{name:'ซากแมลง',  val:4, spd:.64},
   candy:{name:'ลูกอม',     val:3, spd:.76},
-  stock:{name:'เสบียง',    val:2, spd:.90}
+  stock:{name:'เสบียง',    val:2, spd:.90},
+  honey:{name:'หยดน้ำหวาน', val:2, spd:.92},
+  springtail:{name:'แมลงหางดีด', val:1, spd:.96},
+  termite:{name:'ปลวก', val:2, spd:.90}
 };
-const SHELF_CODE={crumb:'c',seed:'s',sugar:'u',bug:'b',candy:'y',stock:'c'},SHELF_TYPE={c:'crumb',s:'seed',u:'sugar',b:'bug',y:'candy'};
+const SHELF_CODE={crumb:'c',seed:'s',sugar:'u',bug:'b',candy:'y',stock:'c',honey:'h',springtail:'p',termite:'t'},SHELF_TYPE={c:'crumb',s:'seed',u:'sugar',b:'bug',y:'candy',h:'honey',p:'springtail',t:'termite'};
 const LARVA_NEED=6, PUPA_TIME=15, WIN_ANTS=15, MAX_WORKERS=40;
 const UW=36, UH=26, EX=18;               // รังใต้ดิน
 const U_SOIL=0, U_TUN=1, U_NUR=2, U_STO=3, U_QUEEN=4, U_EXIT=5, U_ROCK=6, U_FILL=9;   // U_FILL เป็นโหมดถมดิน ไม่ใช่ชนิดช่อง
@@ -195,6 +198,7 @@ function newGame(seed,save){
     const b=atob(save.explored);for(let i=0;i<N*N;i++)explored[i]=(b.charCodeAt(i>>3)>>(i&7))&1;
     G.wasNight=isNight();
   }
+  G.crit=genCritters(seed);G.slime=[];
   recalcRooms();syncShelf();setMode(U_TUN);$('modes').style.display='none';
   for(let i=0;i<nw;i++)G.workers.push(mkWorker());
   G.player.hp=maxHp();
@@ -233,6 +237,20 @@ const L={th:{
   cont:'เล่นต่อ',newg:'เริ่มเกมใหม่',nest:'รัง',drop:'วาง',take:'หยิบ',m_tun:'⛏ ทางเดิน',m_nur:'🥚 ห้องตัวอ่อน',m_sto:'📦 ห้องคลัง',m_fill:'🧱 ถมดิน',a_fill:'ถม',a_paint:'เปลี่ยน<br>ห้อง',
   no_cut:'ถมตรงนี้ไม่ได้ ทางเดินในรังจะขาดจากกัน',no_food:'อาหารจะล้นคลัง ขยายห้องคลังหรือใช้อาหารก่อน',no_larva:'มีตัวอ่อนกำลังโตอยู่ในห้องนี้ รอให้ฟักก่อน',
   fill_hint:'โหมดถมดิน: หันหน้าไปทางช่องที่ขุดผิด แล้วกดปุ่มถม',
+  f_honey:'หยดน้ำหวาน',f_springtail:'แมลงหางดีด',f_termite:'ปลวก',
+  n_pillbug:'ตัวกะปิ',n_snail:'หอยทาก',n_millipede:'กิ้งกือ',n_cricket:'จิ้งหรีด',n_aphid:'เพลี้ยอ่อน',n_ladybug:'ด้วงเต่าลาย',n_springtail:'แมลงหางดีด',n_termite:'ปลวก',n_antlion:'ตัวอ่อนแมลงช้าง',n_centipede:'ตะขาบ',
+  w_spider:'แมงมุม',w_antlion:'ตัวอ่อนแมลงช้าง',w_centipede:'ตะขาบ',journal:'📖 สมุดสัตว์ {0}/{1}',
+  ate_al:'🕳️ มดงานตกหลุมตัวอ่อนแมลงช้าง! ระวังวางรอยกลิ่นผ่านหลุมทราย',ate_cp:'⚠️ ตะขาบจับมดงานไป 1 ตัว! กลางคืนอันตราย',
+  fact_pillbug:'🦐 พบตัวกะปิ! มันไม่ใช่แมลง แต่เป็นญาติของกุ้ง ชอบที่ชื้นใต้ก้อนหิน ถูกแตะจะม้วนตัวกลม (ดันให้กลิ้งได้)',
+  fact_snail:'🐌 พบหอยทากตัวเล็ก! มันคลานช้าและทิ้งเมือกไว้ เมือกเหนียวทำให้มดเดินช้าลง',
+  fact_millipede:'🐛 พบกิ้งกือ! มีขาสองคู่ต่อปล้อง กินใบไม้เน่า ถ้าถูกรบกวนจะม้วนตัวและปล่อยกลิ่นเหม็นไล่ศัตรู',
+  fact_cricket:'🦗 พบจิ้งหรีด! กระโดดเก่งมาก เสียงร้องตอนกลางคืนเกิดจากตัวผู้ถูปีก',
+  fact_aphid:'🌱 พบฝูงเพลี้ยอ่อน! มันดูดน้ำเลี้ยงต้นไม้แล้วปล่อยน้ำหวานออกมา มดใช้หนวดลูบให้มันปล่อยน้ำหวาน แตะต้นไม้เพื่อเก็บหยดน้ำหวาน',
+  fact_ladybug:'🐞 พบด้วงเต่าลาย! มันกินเพลี้ยอ่อน มดจึงคอยไล่มันเพื่อปกป้องฝูงเพลี้ย ลองเดินไปไล่ดู',
+  fact_springtail:'✨ พบแมลงหางดีด! ตัวจิ๋วนี้มีหางพิเศษใต้ท้องไว้ดีดตัวหนี และเดาไม่ได้ว่าจะไปตกตรงไหน จับตอนมันพักหลังกระโดดสิ',
+  fact_termite:'🪵 พบปลวกที่ขอนไม้ผุ! ปลวกกินไม้ และเป็นอาหารโปรตีนชั้นดีของมด',
+  fact_antlion:'🕳️ พบหลุมตัวอ่อนแมลงช้าง! มันขุดหลุมทรายรูปกรวยแล้วซ่อนรออยู่ก้นหลุม มดที่ตกลงไปจะไถลลงหา ต้องรีบปีนออก!',
+  fact_centipede:'⚠️ พบตะขาบ! มันออกล่าตอนกลางคืน วิ่งเร็วและมีเขี้ยวพิษ ซ่อนในกองใบไม้หรือกลับรังไว้',
   f_crumb:'เศษขนมปัง',f_seed:'เมล็ดพืช',f_sugar:'ก้อนน้ำตาล',f_bug:'ซากแมลง',f_candy:'ลูกอม',f_stock:'เสบียง',
   full_w:'📦 คลังเต็ม! ลงไปขุดห้องคลังเพิ่มในรัง',trail:'รอยกลิ่นสีม่วงที่เราทิ้งไว้ จะพามดงานไปขนอาหารต่อเอง',
   hatch:'🐜 มดงานตัวใหม่เกิดแล้ว! ตอนนี้มี {0} ตัว',win:'👑 รังใหญ่พอแล้ว ราชินีองค์ใหม่บินออกไปสร้างรัง! ชนะแล้ว เล่นต่อได้เลย',
@@ -241,8 +259,8 @@ const L={th:{
   p_tip:'อยากเลี้ยงตัวอ่อนหรือเก็บอาหารได้มากขึ้น ให้ลงไปขุดห้องเพิ่มในรัง',maxed:'เต็มแล้ว',
   feed_h:'มดงานส่งอาหารให้',feed_s:'แตะเพื่อสลับ',feed_l:'🥚 ตัวอ่อน',feed_st:'📦 คลัง',close:'กลับไปเล่น',menu:'บันทึกและออกไปหน้าแรก',
   snd:'เสียงเอฟเฟกต์',mus:'ดนตรี',on:'เปิด',off:'ปิด',lang:'ภาษา',langname:'ไทย',
-  faint:'🕷️ เราถูกแมงมุมจับกิน! ได้เล่นเป็นมดงานตัวใหม่ที่หน้ารัง (มดเหลือ {0} ตัว)',
-  go_title:'🕷️ รังล่มสลาย',go_text:'มดตัวสุดท้ายถูกแมงมุมจับกิน ไม่เหลือมดงานออกไปหาอาหารแล้ว<br>รังของเราอยู่รอดได้ <b>{0}</b> วัน และเคยมีมดมากที่สุด <b>{1}</b> ตัว',go_new:'สร้างรังใหม่',go_tip:'ครั้งหน้าลองเลี้ยงมดงานไว้หลายๆ ตัว และวางรอยกลิ่นอ้อมใยแมงมุม',
+  faint:'😵 {1}จับเรากิน! ได้เล่นเป็นมดงานตัวใหม่ที่หน้ารัง (มดเหลือ {0} ตัว)',
+  go_title:'💀 รังล่มสลาย',go_text:'มดตัวสุดท้ายถูกจับกิน ไม่เหลือมดงานออกไปหาอาหารแล้ว<br>รังของเราอยู่รอดได้ <b>{0}</b> วัน และเคยมีมดมากที่สุด <b>{1}</b> ตัว',go_new:'สร้างรังใหม่',go_tip:'ครั้งหน้าลองเลี้ยงมดงานไว้หลายๆ ตัว และวางรอยกลิ่นอ้อมใยแมงมุม',
   under:'ในรัง: เดินไปหาตัวอ่อนแล้วกดป้อน หรือวางที่ห้องคลัง (สีเหลือง) · ดันดินค้างไว้เพื่อขุด เลือกชนิดห้องได้ที่ปุ่มด้านล่าง ขุดผิดก็ถมดินกลับได้',
   seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'หินแข็ง ขุดไม่ได้ ลองอ้อมไปทางอื่น',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',shelf:'ในห้องคลังมี',take_hint:'อยากหยิบชิ้นไหน เดินไปให้หัวชี้ชิ้นนั้น (จะมีวงสีเหลือง) แล้วกดหยิบ',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
   found:'พบ{0}! (อาหาร +{1})',found1:' แบกลงรูกลับเข้ารังกันเลย',picnic:'🧺 เจอผ้าปูปิกนิก! มีของอร่อยเพียบ แต่ระวังเจ้าถิ่น',
@@ -257,6 +275,20 @@ const L={th:{
   cont:'Continue',newg:'New game',nest:'Nest',drop:'Drop',take:'Take',m_tun:'⛏ Tunnel',m_nur:'🥚 Nursery',m_sto:'📦 Pantry',m_fill:'🧱 Fill',a_fill:'Fill',a_paint:'Change<br>room',
   no_cut:'You cannot fill here: part of the nest would be cut off.',no_food:'The pantry would overflow. Dig more pantry or use some food first.',no_larva:'A larva is growing in this room. Wait until it hatches.',
   fill_hint:'Fill mode: face the tile you dug by mistake, then press the Fill button.',
+  f_honey:'a honeydew drop',f_springtail:'a springtail',f_termite:'a termite',
+  n_pillbug:'Pill bug',n_snail:'Snail',n_millipede:'Millipede',n_cricket:'Cricket',n_aphid:'Aphids',n_ladybug:'Ladybug',n_springtail:'Springtail',n_termite:'Termites',n_antlion:'Antlion',n_centipede:'Centipede',
+  w_spider:'spider',w_antlion:'antlion',w_centipede:'centipede',journal:'📖 Creature book {0}/{1}',
+  ate_al:'🕳️ A worker fell into an antlion pit! Keep your trails away from sand pits.',ate_cp:'⚠️ A centipede caught a worker! Nights are dangerous.',
+  fact_pillbug:'🦐 Found a pill bug! It is not an insect but a relative of shrimp. It likes damp spots under stones and rolls into a ball when touched (you can push it).',
+  fact_snail:'🐌 Found a little snail! It crawls slowly and leaves slime behind. Sticky slime slows ants down.',
+  fact_millipede:'🐛 Found a millipede! It has two pairs of legs per segment and eats rotting leaves. When disturbed it curls up and gives off a smell that drives enemies away.',
+  fact_cricket:'🦗 Found a cricket! It is a great jumper. The chirping at night is made by males rubbing their wings.',
+  fact_aphid:'🌱 Found aphids! They suck plant sap and give off sweet honeydew. Ants stroke them with their antennae to get it. Touch the plant to collect a honeydew drop.',
+  fact_ladybug:'🐞 Found a ladybug! It eats aphids, so ants chase it away to protect them. Try shooing it off.',
+  fact_springtail:'✨ Found springtails! These tiny animals flick a special tail under the belly to leap away, and you cannot predict where they land. Catch one while it rests after a jump.',
+  fact_termite:'🪵 Found termites at a rotten twig! Termites eat wood, and they are good protein food for ants.',
+  fact_antlion:'🕳️ Found an antlion pit! The larva digs a cone of loose sand and hides at the bottom. Ants that fall in slide down towards it. Climb out fast!',
+  fact_centipede:'⚠️ Found a centipede! It hunts at night, runs fast and has venomous fangs. Hide in leaf piles or head home.',
   f_crumb:'a bread crumb',f_seed:'a seed',f_sugar:'a sugar cube',f_bug:'a dead bug',f_candy:'candy',f_stock:'supplies',
   full_w:'📦 The pantry is full! Go down and dig more pantry.',trail:'The purple scent trail you leave leads workers to the food.',
   hatch:'🐜 A new worker hatched! You now have {0} ants.',win:'👑 The colony is big enough: a new queen flies off to start a nest! You win, and you can keep playing.',
@@ -265,8 +297,8 @@ const L={th:{
   p_tip:'To raise more larvae or store more food, go down and dig bigger rooms.',maxed:'Maxed',
   feed_h:'Workers deliver food to',feed_s:'Tap to switch',feed_l:'🥚 Larvae',feed_st:'📦 Pantry',close:'Back to the game',menu:'Save and quit to title',
   snd:'Sound effects',mus:'Music',on:'On',off:'Off',lang:'Language',langname:'English',
-  faint:'🕷️ A spider caught and ate you! You carry on as another worker at the nest ({0} ants left).',
-  go_title:'🕷️ The colony has fallen',go_text:'The last ant was eaten by a spider, so no workers are left to find food.<br>Your colony survived <b>{0}</b> days and grew to <b>{1}</b> ants at most.',go_new:'Start a new colony',go_tip:'Next time, raise plenty of workers and lay your trails around spider webs.',
+  faint:'😵 Eaten by a {1}! You carry on as another worker at the nest ({0} ants left).',
+  go_title:'💀 The colony has fallen',go_text:'The last ant was eaten, so no workers are left to find food.<br>Your colony survived <b>{0}</b> days and grew to <b>{1}</b> ants at most.',go_new:'Start a new colony',go_tip:'Next time, raise plenty of workers and lay your trails around spider webs.',
   under:'In the nest: walk up to a larva and press Feed, or put food in the pantry (yellow) · Push against soil to dig; pick the room type with the buttons below. Dug by mistake? Use Fill.',
   seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'Solid rock. Try going around.',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',shelf:'In the pantry',take_hint:'To take an item, point your head at it (it gets a yellow ring) and press Take.',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
   found:'Found {0}! (food +{1})',found1:' Carry it down the hole into the nest.',picnic:'🧺 A picnic blanket! Lots of treats, but someone is guarding it.',
@@ -321,6 +353,15 @@ const SFX={
   dig(){hiss(.14,.16,650,.9);tone(120,.09,'square',.06,65);hiss(.2,.05,2400,1.5,'bandpass',.05)},
   scratch(){hiss(.06,.11,1500+Math.random()*900,2)},
   fill(){hiss(.2,.15,420,.8);tone(115,.13,'sine',.11,70,.05);hiss(.1,.05,2200,1.5,'bandpass',.08)},
+  curl(){tone(900,.05,'square',.04,500);tone(500,.07,'triangle',.06,300,.04)},
+  stink(){hiss(.5,.12,300,.6,'lowpass');tone(110,.4,'sawtooth',.05,80)},
+  hop(){tone(500,.08,'triangle',.05,1100);hiss(.05,.04,3000,2)},
+  chirp(){const f=4300+Math.random()*300;for(let i=0;i<3;i++)tone(f,.03,'sine',.025,0,i*.06)},
+  honey(){tone(700,.1,'sine',.1,1200);tone(1400,.18,'sine',.07,1700,.08)},
+  catch(){tone(1200,.05,'square',.05,700);hiss(.04,.06,2500,2)},
+  spring(){tone(2400,.03,'square',.04,3200)},
+  buzz(){const o=tone;o(180,.35,'sawtooth',.04,240);hiss(.3,.03,900,3)},
+  sand(){hiss(.18,.06,1400,.7)},
   thud(){tone(95,.12,'sine',.13,55);hiss(.04,.06,300,1)},
   bonus(){[700,1000,1400].forEach((f,i)=>tone(f,.13,'triangle',.09,0,i*.07))},
   discover(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.08,0,i*.1))},
@@ -420,10 +461,10 @@ const UPG=[
   {k:'eye',max:2,lvl:()=>G.up.eye,cost:()=>10+G.up.eye*8,buy(){G.up.eye++}},
   {k:'heart',max:2,lvl:()=>G.up.heart,cost:()=>12+G.up.heart*8,buy(){G.up.heart++;G.player.hp=maxHp()}}
 ];
-function shelfLine(){syncShelf();const E={crumb:'🍞',seed:'🌰',sugar:'🧊',bug:'🪲',candy:'🍬'},n={};for(const it of G.shelf)n[it.t]=(n[it.t]||0)+1;
+function shelfLine(){syncShelf();const E={crumb:'🍞',seed:'🌰',sugar:'🧊',bug:'🪲',candy:'🍬',honey:'💧',springtail:'🦗',termite:'🐛'},n={};for(const it of G.shelf)n[it.t]=(n[it.t]||0)+1;
   const parts=Object.keys(E).filter(t=>n[t]).map(t=>E[t]+' '+tr('f_'+t)+' ×'+n[t]);return parts.length?'<p><small>'+tr('shelf')+': '+parts.join(' · ')+'</small></p>':''}
 function renderPanel(){
-  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),G.workers.length+1,upkeep(),G.slots)+'</p>'+shelfLine()+'<p><small>'+tr('p_tip')+'</small></p>';
+  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),G.workers.length+1,upkeep(),G.slots)+'</p>'+shelfLine()+journalLine()+'<p><small>'+tr('p_tip')+'</small></p>';
   UPG.forEach((u,i)=>{const lv=u.lvl(),full=lv>=u.max,c=u.cost();
     h+='<div class="row"><div><b>'+tr(u.k+'_n')+'</b> <span>('+lv+'/'+u.max+')</span><small>'+tr(u.k+'_d')+'</small></div><button data-u="'+i+'" '+(full||G.storage<c?'disabled':'')+'>'+(full?tr('maxed'):'📦 '+c)+'</button></div>'});
   h+='<div class="row"><div><b>'+tr('feed_h')+'</b><small>'+tr('feed_s')+'</small></div><button id="bFeed">'+tr(G.feed?'feed_l':'feed_st')+'</button></div>';
@@ -444,7 +485,7 @@ function dropFood(){
   const p=G.player;if(!p.carry)return;const x=p.x/T,y=p.y/T,f=G.foods.find(f=>f.n>0&&f.type===p.carry&&Math.hypot(f.x-x,f.y-y)<1);
   if(p.carryV){G.foods.push({x,y,type:'crumb',n:p.carryV});p.carryV=0}else if(f)f.n++;else G.foods.push({x,y,type:p.carry,n:1}); p.carry=null;p.pickCd=1.2;sfx('drop');
 }
-function hurt(sx,sy){
+function hurt(sx,sy,who){
   const p=G.player;if(p.inv>0)return;p.hp--;p.inv=2;dropFood();p.pickCd=2;
   const d=Math.hypot(p.x-sx,p.y-sy)||1;p.kx=(p.x-sx)/d*420;p.ky=(p.y-sy)/d*420;puff(p.x,p.y,14,'#ff6a55',150,.5,2.6);sfx('hurt');
   if(p.hp<=0){sfx('chomp');puff(p.x,p.y,22,'#b3261e',120,.8,3);
@@ -452,7 +493,7 @@ function hurt(sx,sy){
     // ตัวที่มาแทนคือมดงานที่อยู่ใกล้รังที่สุด
     let bi=0,bd=1e9;G.workers.forEach((w,i)=>{const d=dist[w.ty*N+w.tx];if(d<bd){bd=d;bi=i}});G.workers.splice(bi,1);
     G.fade=1;G.enterCd=1.5;chunkBudget=30;p.x=(NC+.5)*T;p.y=(NC+2.6)*T;p.kx=p.ky=0;p.hp=maxHp();p.inv=3;
-    toast(tr('faint',G.workers.length+1),6000);setTimeout(()=>sfx('faint'),400);saveGame();return true}
+    toast(tr('faint',G.workers.length+1,tr('w_'+(who||'spider'))),6000);setTimeout(()=>sfx('faint'),400);saveGame();return true}
   return false;
 }
 function gameOver(){
@@ -543,7 +584,7 @@ function updateUnder(dt){
 function updatePlayer(dt){
   const p=G.player,inp=getInput(),ix=inp[0],iy=inp[1],m=inp[2];
   const tx=p.x/T|0,ty=p.y/T|0,ti=ty*N+tx;
-  let sp=104*terrSpeed(terrain[ti]);if(p.carry)sp*=Math.min(1,FOOD[p.carry].spd+G.up.jaw*.1);
+  let sp=104*terrSpeed(terrain[ti])*(G.pMul||1);if(p.carry)sp*=Math.min(1,FOOD[p.carry].spd+G.up.jaw*.1);
   p.moving=m>.12;
   if(p.moving){p.dust=(p.dust||0)+dt;if(p.dust>.13){p.dust=0;const tt=terrain[ti];if(tt!==CLOTH)puff(p.x-Math.cos(p.a)*11,p.y-Math.sin(p.a)*11,1,tt===DIRT?'rgba(230,205,160,.7)':tt===LEAF?'rgba(200,150,80,.6)':'rgba(190,230,150,.5)',16,.45,2.2)}
     p.stepT=(p.stepT||0)+dt*(sp/104);if(p.stepT>.17){p.stepT=0;const tt=terrain[ti];sfx('step',tt===DIRT?1:tt===LEAF?2:tt===CLOTH?3:0)}
@@ -608,7 +649,7 @@ function updateSpiders(dt){
     if(s.st===1){
       if(hidden||dh>leash)s.st=2;
       else{const v=(night?90:80)*dt;moveEnt(s,(p.x-s.x)/dp*v,(p.y-s.y)/dp*v,10);s.a=Math.atan2(p.y-s.y,p.x-s.x);s.ph+=dt*16;
-        if(dp<.62*T){if(hurt(s.x,s.y)){s.st=3;s.t=25}else s.st=2}}
+        if(dp<.62*T){if(hurt(s.x,s.y,'spider')){s.st=3;s.t=25}else s.st=2}}
     }else if(s.st===2){
       if(dh<4){s.st=0;s.x=s.hx;s.y=s.hy}else{const v=70*dt;s.x+=(s.hx-s.x)/dh*v;s.y+=(s.hy-s.y)/dh*v;s.a=Math.atan2(s.hy-s.y,s.hx-s.x);s.ph+=dt*12}
     }
@@ -631,10 +672,10 @@ function update(dt){
     else{useStore(G.storage);if(G.workers.length>0){G.workers.pop();toast(tr('starve_w'),5000);sfx('starve')}else{toast(tr('starve'),5000);sfx('starve')}}
     sfx('dusk');
   }
-  if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(7);G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');saveGame()}
+  if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(7);G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');critDawn();saveGame()}
   G.wasNight=night;
   if(G.under)updateUnder(dt);else updatePlayer(dt);
-  updateWorkers(dt);updateSpiders(dt);
+  updateWorkers(dt);updateSpiders(dt);updateCritters(dt);
   for(const l of G.larvae)if(l.st===1){l.t-=dt;if(l.t<=0)hatch(l)}
   G.pherT+=dt;if(G.pherT>.5){G.pherT=0;for(let i=0;i<N*N;i++){const v=pher[i];if(v>0)pher[i]=v<.04?0:v*.9945}}
   G.saveT+=dt;if(G.saveT>20){G.saveT=0;saveGame()}
@@ -915,6 +956,9 @@ function foodSprite(type,k){if(type==='stock')type='crumb';return sprite('f'+typ
       g.strokeStyle='rgba(120,150,175,.7)';g.lineWidth=.5;g.strokeRect(-S,-S,S*2,S*2);
       g.fillStyle='rgba(170,200,225,.8)';for(let j=0;j<5;j++)g.fillRect((r()-.5)*8,(r()-.5)*8,.7,.7);
       g.fillStyle='#fff';const sx=(r()-.5)*5,sy=(r()-.5)*5;g.fillRect(sx-.3,sy-1.6,.6,3.2);g.fillRect(sx-1.6,sy-.3,3.2,.6);g.restore()}}
+  else if(type==='honey'){const s=.9+k*.08;g.scale(s,s);sha(0,2,6,4);const gr=g.createRadialGradient(-2,-1,1,0,1,8);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.45,'#ffbe3a');gr.addColorStop(1,'#b86a0c');g.fillStyle=gr;g.beginPath();g.moveTo(0,-8);g.bezierCurveTo(5,-2,7,3,0,7);g.bezierCurveTo(-7,3,-5,-2,0,-8);g.fill();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(-2,0,1.4,2.6,-.3,0,6.3);g.fill()}
+  else if(type==='springtail'){g.scale(1.3,1.3);sha(0,1,4,2);g.strokeStyle='#4a5670';g.lineWidth=.6;g.beginPath();g.moveTo(3,-.5);g.lineTo(6,-3);g.moveTo(3,.5);g.lineTo(6,3);g.moveTo(-4,0);g.lineTo(-6,-1);g.moveTo(-4,0);g.lineTo(-6,1);g.stroke();const gr=g.createLinearGradient(0,-2,0,2);gr.addColorStop(0,'#b6c3df');gr.addColorStop(1,'#56637e');g.fillStyle=gr;g.beginPath();g.ellipse(-.5,0,4,1.9,0,0,6.3);g.fill()}
+  else if(type==='termite'){g.scale(1.2,1.2);sha(0,1,6,3);g.fillStyle='#f3e6c6';g.beginPath();g.ellipse(-3,0,4.5,2.7,0,0,6.3);g.fill();g.beginPath();g.ellipse(1.3,0,2,1.9,0,0,6.3);g.fill();g.fillStyle='#b5702b';g.beginPath();g.ellipse(4.6,0,2.3,2.1,0,0,6.3);g.fill();g.strokeStyle='rgba(170,130,80,.6)';g.lineWidth=.5;g.beginPath();for(let i=0;i<3;i++){g.moveTo(-6+i*1.7,-2.3);g.lineTo(-6+i*1.7,2.3)}g.stroke()}
   else if(type==='bug'){const s=.9+k*.09;g.scale(s,s);sha(0,1,13,9);
       g.strokeStyle='#1b2415';g.lineWidth=1.3;g.lineCap='round';g.beginPath();for(let i=-1;i<=1;i++)for(let sd=-1;sd<=1;sd+=2){g.moveTo(i*4,sd*5);g.quadraticCurveTo(i*6+2,sd*11,i*5-1,sd*13)}g.stroke();
       const gr=g.createRadialGradient(-3,-3,1,0,0,12);gr.addColorStop(0,'#a8f5c0');gr.addColorStop(.45,'#3aa06a');gr.addColorStop(1,'#123f2a');g.fillStyle=gr;g.beginPath();g.ellipse(-1,0,10.5,7.5,0,0,6.3);g.fill();
@@ -1044,7 +1088,9 @@ function render(dt){
   drawNest();
   const web=webSprite();
   for(const s of G.spiders){const tx=s.hx/T|0,ty=s.hy/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||!explored[ty*N+tx])continue;blit(web,s.hx,s.hy,1)}
+  drawCritStatic(x0,y0,x1,y1);
   for(const f of G.foods){if(f.n<=0)continue;const tx=f.x|0,ty=f.y|0;if(tx<x0||tx>x1||ty<y0||ty>y1||!explored[ty*N+tx])continue;drawFood(f.type,f.n,f.x*T,f.y*T,1)}
+  drawCritMobile(x0,y0,x1,y1);
   for(const s of G.spiders){const tx=s.x/T|0,ty=s.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>90)continue;drawSpider(s)}
   for(const w of G.workers){if(w.tx<x0||w.tx>x1||w.ty<y0||w.ty>y1||vis[w.ty*N+w.tx]>100)continue;drawAnt(w.x,w.y,w.a,.72,'#5a3420',w.ph,w.carry)}
   if(p.inv<=0||((t*12|0)&1))drawAnt(p.x,p.y,p.a,1.05,'#b3261e',p.ph,p.carry);
@@ -1060,6 +1106,188 @@ function render(dt){
   if(G.fade>0){ctx.fillStyle='rgba(0,0,0,'+G.fade+')';ctx.fillRect(0,0,W,H)}
   drawMini(dt);drawHud();
 }
+// ===================== สัตว์อื่นๆ ในสวน =====================
+const CRIT_KINDS=['pillbug','snail','millipede','cricket','aphid','ladybug','springtail','termite','antlion','centipede'];
+function genCritters(seed){
+  const rng=mulberry((seed^0x5bd1e995)>>>0),out=[],used=new Set();
+  const pick=(ok,dmin,dmax)=>{for(let n=0;n<3000;n++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0),i=y*N+x,d=dist[i];
+      if(d<dmin||d>dmax||d===65535||used.has(i)||!ok(x,y,terrain[i]))continue;used.add(i);return[x,y]}return null};
+  const near=(x,y,t,r)=>{for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++)if(tAt(xx,yy)===t)return true;return false};
+  const mk=(k,p,extra)=>{if(!p)return null;const c=Object.assign({k,x:(p[0]+.5)*T,y:(p[1]+.5)*T,hx:(p[0]+.5)*T,hy:(p[1]+.5)*T,a:rng()*6.28,st:0,t:rng()*2,ph:rng()*6,cd:0},extra||{});out.push(c);return c};
+  const open=t=>t===GRASS||t===LEAF||t===DIRT;
+  for(let i=0;i<9;i++)mk('pillbug',pick((x,y,t)=>(t===GRASS||t===LEAF)&&near(x,y,STONE,1),6,400)||pick((x,y,t)=>t===LEAF,6,400));
+  for(let i=0;i<7;i++)mk('snail',pick((x,y,t)=>(t===GRASS||t===LEAF)&&near(x,y,WATER,3),6,400)||pick((x,y,t)=>t===GRASS,8,400));
+  for(let i=0;i<5;i++)mk('millipede',pick((x,y,t)=>t===LEAF,10,400));
+  for(let i=0;i<8;i++)mk('cricket',pick((x,y,t)=>t===GRASS,8,400));
+  const aph=[];for(let i=0;i<7;i++){const c=mk('aphid',pick((x,y,t)=>t===GRASS,10,70),{n:6,honey:rng()*6});if(c)aph.push(c)}
+  for(let i=0;i<4&&aph.length;i++){const a=aph[i%aph.length];mk('ladybug',[(a.hx/T|0)+2,(a.hy/T|0)+1],{x:a.hx+64,y:a.hy+32})}
+  for(let i=0;i<5;i++){const p=pick((x,y,t)=>t===LEAF,8,400);if(!p)continue;for(let j=0;j<3;j++)mk('springtail',p,{x:(p[0]+.5)*T+(rng()-.5)*30,y:(p[1]+.5)*T+(rng()-.5)*30})}
+  for(let i=0;i<4;i++){const tw=mk('twig',pick((x,y,t)=>t===GRASS||t===DIRT,15,400),{a:rng()*3.14});if(!tw)continue;tw.col=out.length;for(let j=0;j<5;j++)mk('termite',[tw.hx/T|0,tw.hy/T|0],{x:tw.hx+(rng()-.5)*40,y:tw.hy+(rng()-.5)*40,home:tw})}
+  for(let i=0;i<5;i++)mk('antlion',pick((x,y,t)=>t===DIRT,13,400));
+  for(let i=0;i<3;i++)mk('centipede',pick((x,y,t)=>open(t)&&near(x,y,STONE,1),22,400)||pick((x,y,t)=>t===LEAF,22,400),{st:4});
+  for(const c of out)if(c.k==='millipede'||c.k==='centipede'){const L=c.k==='millipede'?11:16;c.seg=[];for(let s=0;s<L;s++)c.seg.push({x:c.x-s*3,y:c.y})}
+  return out;
+}
+function critDawn(){
+  for(const c of G.crit){if(c.k==='aphid')c.n=6;if(c.k==='centipede'){c.st=4;c.x=c.hx;c.y=c.hy}}
+  const rng=Math.random;
+  for(const tw of G.crit.filter(c=>c.k==='twig')){let n=G.crit.filter(c=>c.k==='termite'&&c.home===tw).length;while(n++<5)G.crit.push({k:'termite',x:tw.hx+(rng()-.5)*40,y:tw.hy+(rng()-.5)*40,hx:tw.hx,hy:tw.hy,a:rng()*6,st:0,t:0,ph:0,cd:0,home:tw})}
+  const sp=G.crit.filter(c=>c.k==='springtail').length,leaf=[];if(sp<15){for(let i=0;i<400&&leaf.length<15-sp;i++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0);if(terrain[y*N+x]===LEAF&&dist[y*N+x]>8&&dist[y*N+x]<65535)leaf.push([x,y])}
+    for(const p of leaf)G.crit.push({k:'springtail',x:(p[0]+.5)*T,y:(p[1]+.5)*T,hx:(p[0]+.5)*T,hy:(p[1]+.5)*T,a:rng()*6,st:0,t:0,ph:0,cd:0})}
+}
+function wander(c,dt,sp,R){
+  c.t-=dt;if(c.t<=0){c.t=.8+Math.random()*2.2;c.a+=(Math.random()-.5)*2.4;if(Math.hypot(c.x-c.hx,c.y-c.hy)>R)c.a=Math.atan2(c.hy-c.y,c.hx-c.x)}
+  const ox=c.x,oy=c.y;moveEnt(c,Math.cos(c.a)*sp*dt,Math.sin(c.a)*sp*dt,5);if(Math.abs(c.x-ox)+Math.abs(c.y-oy)<sp*dt*.3)c.a+=1.6+Math.random();c.ph+=dt*sp*.25;
+}
+function chainFollow(c,gap){c.seg[0].x=c.x;c.seg[0].y=c.y;for(let i=1;i<c.seg.length;i++){const a=c.seg[i-1],b=c.seg[i],d=Math.hypot(b.x-a.x,b.y-a.y)||1;if(d>gap){b.x=a.x+(b.x-a.x)/d*gap;b.y=a.y+(b.y-a.y)/d*gap}}}
+function discover(c){const k=c.k==='twig'?'termite':c.k;if(G.seen['c_'+k]||G.time-(G.factT||-99)<6)return;G.factT=G.time;G.seen['c_'+k]=1;toast(tr('fact_'+k),9000);sfx('discover')}
+function critHidden(){const p=G.player,pi=(p.y/T|0)*N+(p.x/T|0);return G.under||terrain[pi]===LEAF||dist[pi]<=4||p.inv>0}
+function updateCritters(dt){
+  const p=G.player,out=!G.under,night=nightF()>.5,hidden=critHidden();let pMul=1;
+  for(let i=G.slime.length-1;i>=0;i--){const s=G.slime[i];s.t-=dt;if(s.t<=0)G.slime.splice(i,1);else if(out&&Math.abs(s.x-p.x)<10&&Math.abs(s.y-p.y)<10)pMul=Math.min(pMul,.55)}
+  for(let i=G.crit.length-1;i>=0;i--){
+    const c=G.crit[i],dp=out?Math.hypot(p.x-c.x,p.y-c.y):1e9,touch=dp<.55*T;
+    if(out&&dp<5*T){const ti=(c.y/T|0)*N+(c.x/T|0);if(vis[ti]<90&&c.st!==4)discover(c)}
+    switch(c.k){
+    case 'pillbug':
+      if(c.st===0){wander(c,dt,9,2.5*T);if(touch){c.st=1;c.t=6;sfx('curl')}}
+      else{c.t-=dt;if(dp<.5*T&&dp>0){const push=(.5*T-dp);moveEnt(c,(c.x-p.x)/dp*push,(c.y-p.y)/dp*push,5);c.roll=(c.roll||0)+push*.15}if(c.t<=0&&dp>T)c.st=0}
+      break;
+    case 'snail':
+      if(c.st===0){wander(c,dt,4,3*T);c.cd-=dt;if(c.cd<=0){c.cd=.7;G.slime.push({x:c.x-Math.cos(c.a)*6,y:c.y-Math.sin(c.a)*6,t:70});if(G.slime.length>400)G.slime.shift()}if(touch){c.st=1;c.t=4;sfx('curl')}}
+      else{c.t-=dt;if(c.t<=0&&dp>.8*T)c.st=0}
+      break;
+    case 'millipede':
+      if(c.st===0){wander(c,dt,13,3*T);chainFollow(c,3.2);if(touch){c.st=1;c.t=6;sfx('stink');puff(c.x,c.y,16,'rgba(170,200,90,.7)',90,.9,4);if(dp>0){p.kx=(p.x-c.x)/dp*260;p.ky=(p.y-c.y)/dp*260}p.dropT=0}}
+      else{c.t-=dt;if(c.t<=0)c.st=0}
+      break;
+    case 'cricket':
+      if(c.st===0){c.cd-=dt;c.t-=dt;if((dp<1.7*T&&c.cd<=0)||c.t<=0){const a=dp<1.7*T?Math.atan2(c.y-p.y,c.x-p.x)+(Math.random()-.5):Math.random()*6.28;c.a=a;c.st=1;c.hop=0;c.cd=.9;c.t=3+Math.random()*6;if(dp<6*T)sfx('hop')}
+        if(night&&dp<7*T&&Math.random()<dt*.35)sfx('chirp')}
+      else{c.hop+=dt/.42;const v=150;moveEnt(c,Math.cos(c.a)*v*dt,Math.sin(c.a)*v*dt,5);if(Math.hypot(c.x-c.hx,c.y-c.hy)>5*T)c.a=Math.atan2(c.hy-c.y,c.hx-c.x);if(c.hop>=1)c.st=0}
+      break;
+    case 'aphid':
+      c.honey=Math.max(0,c.honey-dt);c.ph+=dt;
+      if(touch&&!p.carry&&c.n>0&&c.honey<=0&&p.pickCd<=0){p.carry='honey';p.carryV=0;c.honey=18;sfx('honey');puff(c.x,c.y-6,8,'#ffc84a',50,.6,2);if(!G.seen.honeyTip){G.seen.honeyTip=1}}
+      break;
+    case 'ladybug':{
+      if(c.st===2){c.t-=dt;moveEnt(c,Math.cos(c.a)*110*dt,Math.sin(c.a)*110*dt,5);c.ph+=dt*30;if(c.t<=0){c.st=0;c.hx=c.x;c.hy=c.y}break}
+      let tgt=null,bd=14*T;for(const a of G.crit)if(a.k==='aphid'&&a.n>0){const d=Math.hypot(a.x-c.x,a.y-c.y);if(d<bd){bd=d;tgt=a}}
+      if(tgt&&bd>8){c.a=Math.atan2(tgt.y-c.y,tgt.x-c.x);moveEnt(c,Math.cos(c.a)*20*dt,Math.sin(c.a)*20*dt,5);c.ph+=dt*6;c.st=0}
+      else if(tgt){c.st=1;c.t-=dt;if(c.t<=0){c.t=10;tgt.n--;puff(tgt.x,tgt.y,5,'#bfe08a',30,.5,1.5)}}
+      else wander(c,dt,14,6*T);
+      if(touch){c.st=2;c.t=2.2;c.a=Math.atan2(c.y-p.y,c.x-p.x)+(Math.random()-.5)*.8;sfx('buzz')}
+      break}
+    case 'springtail':
+      c.cd-=dt;
+      if(c.st===1){c.jt+=dt/.32;c.x+=c.jvx*dt;c.y+=c.jvy*dt;if(blocked(c.x/T|0,c.y/T|0)){c.x-=c.jvx*dt;c.y-=c.jvy*dt;c.jvx=-c.jvx;c.jvy=-c.jvy}if(c.jt>=1){c.st=0;c.cd=1.6}break}
+      wander(c,dt,7,2*T);
+      if(dp<1.5*T&&c.cd<=0){const a=Math.random()*6.28,d=(1.5+Math.random()*1.8)*T;c.st=1;c.jt=0;c.jvx=Math.cos(a)*d/.32;c.jvy=Math.sin(a)*d/.32;c.hx=c.x+Math.cos(a)*d;c.hy=c.y+Math.sin(a)*d;sfx('spring')}
+      else if(touch&&!p.carry&&p.pickCd<=0){G.crit.splice(i,1);p.carry='springtail';p.carryV=0;sfx('catch')}
+      break;
+    case 'termite':
+      if(dp<2*T){c.a=Math.atan2(c.y-p.y,c.x-p.x);moveEnt(c,Math.cos(c.a)*30*dt,Math.sin(c.a)*30*dt,4);c.ph+=dt*10;if(Math.hypot(c.x-c.hx,c.y-c.hy)>3*T){c.x=c.hx+(Math.random()-.5)*20;c.y=c.hy+(Math.random()-.5)*20}}
+      else wander(c,dt,12,1.4*T);
+      if(touch&&!p.carry&&p.pickCd<=0){G.crit.splice(i,1);p.carry='termite';p.carryV=0;sfx('catch')}
+      break;
+    case 'antlion':{
+      const R=1.35*T;c.ph+=dt;if(c.st===3){c.t-=dt;if(c.t<=0)c.st=0}
+      if(out&&dp<R){pMul=Math.min(pMul,.5);const pull=(18+40*(1-dp/R))*dt;if(dp>2)moveEnt(p,(c.x-p.x)/dp*pull,(c.y-p.y)/dp*pull,9);
+        c.cd-=dt;if(c.cd<=0){c.cd=.35;puff(c.x,c.y,4,'rgba(225,200,150,.8)',140,.5,2);sfx('sand')}
+        if(c.st===0&&dp<.33*T&&p.inv<=0){if(hurt(c.x,c.y,'antlion')){c.st=3;c.t=40}}}
+      if(c.st===0)for(let k=G.workers.length-1;k>=0;k--){const w=G.workers[k],d=Math.hypot(w.x-c.x,w.y-c.y);
+        if(d<.45*T){if(w.pit!==i){w.pit=i;if(Math.random()<.3){G.workers.splice(k,1);c.st=3;c.t=40;note(tr('ate_al'),20);sfx('chomp');break}}}else if(w.pit===i&&d>R)w.pit=-1}
+      break}
+    case 'centipede':{
+      if(!night){if(c.st!==4&&Math.hypot(c.x-c.hx,c.y-c.hy)<T){c.st=4}else if(c.st!==4){c.a=Math.atan2(c.hy-c.y,c.hx-c.x);moveEnt(c,Math.cos(c.a)*60*dt,Math.sin(c.a)*60*dt,6);chainFollow(c,4.2)}break}
+      if(c.st===4){c.st=0;c.x=c.hx;c.y=c.hy;for(const s of c.seg){s.x=c.x;s.y=c.y}}
+      const dh=Math.hypot(c.x-c.hx,c.y-c.hy);c.ph+=dt*14;
+      if(c.st===3){c.t-=dt;if(c.t<=0)c.st=0}
+      else if(c.st===2){c.t-=dt;c.a=Math.atan2(c.y-p.y,c.x-p.x);moveEnt(c,Math.cos(c.a)*55*dt,Math.sin(c.a)*55*dt,6);if(c.t<=0)c.st=0}
+      else if(c.st===1){if(hidden||dh>10*T)c.st=0;else{c.a=Math.atan2(p.y-c.y,p.x-c.x);moveEnt(c,Math.cos(c.a)*92*dt,Math.sin(c.a)*92*dt,6);if(dp<.6*T){if(hurt(c.x,c.y,'centipede')){c.st=3;c.t=30}else{c.st=2;c.t=3}}}}
+      else{wander(c,dt,40,8*T);if(!hidden&&dp<4.5*T){c.st=1;if(vis[(c.y/T|0)*N+(c.x/T|0)]<100)sfx('alert')}}
+      chainFollow(c,4.2);
+      if(c.st<2)for(let k=G.workers.length-1;k>=0;k--){const w=G.workers[k];if(Math.abs(w.x-c.x)<.9*T&&Math.abs(w.y-c.y)<.9*T){G.workers.splice(k,1);c.st=3;c.t=30;note(tr('ate_cp'),20);sfx('chomp');break}}
+      break}
+    }
+  }
+  G.pMul=pMul;
+}
+
+// ---------- ภาพ ----------
+function critSprites(){
+  return{
+    pill:sprite('c_pill',22,16,g=>{const gr=g.createRadialGradient(-2,-3,1,0,0,9);gr.addColorStop(0,'#b9bcc4');gr.addColorStop(.6,'#7d818c');gr.addColorStop(1,'#4b4e57');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,9,6,0,0,6.3);g.fill();
+      g.strokeStyle='rgba(40,42,50,.6)';g.lineWidth=.6;for(let i=-3;i<=4;i++){g.beginPath();g.ellipse(i*2-1,0,.9,5.6-Math.abs(i)*.4,0,-1.5,1.5);g.stroke()}
+      g.fillStyle='#565a64';g.beginPath();g.ellipse(9,0,2.4,3.4,0,0,6.3);g.fill();g.strokeStyle='#4b4e57';g.lineWidth=.6;g.beginPath();g.moveTo(10.5,-1.5);g.lineTo(13,-3.5);g.moveTo(10.5,1.5);g.lineTo(13,3.5);g.stroke();
+      g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.ellipse(-2,-3,4,1.3,0,0,6.3);g.fill()}),
+    ball:sprite('c_ball',14,14,g=>{const gr=g.createRadialGradient(-2,-2,1,0,0,6.5);gr.addColorStop(0,'#c4c7cf');gr.addColorStop(.6,'#7d818c');gr.addColorStop(1,'#43464f');g.fillStyle=gr;g.beginPath();g.arc(0,0,6,0,6.3);g.fill();
+      g.strokeStyle='rgba(40,42,50,.6)';g.lineWidth=.6;for(let i=-2;i<=2;i++){g.beginPath();g.ellipse(i*2.2,0,1,5.6-Math.abs(i)*.9,0,0,6.3);g.stroke()}}),
+    shell:sprite('c_shell',18,18,g=>{const gr=g.createRadialGradient(-2,-2,1,0,0,8);gr.addColorStop(0,'#f2d29a');gr.addColorStop(.6,'#b7803f');gr.addColorStop(1,'#6e4421');g.fillStyle=gr;g.beginPath();g.arc(0,0,7,0,6.3);g.fill();
+      g.strokeStyle='rgba(80,45,15,.8)';g.lineWidth=1;g.beginPath();for(let a=0;a<12;a+=.2){const r=6.5-a*.5;if(r<0)break;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(!a)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
+      g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(-2.5,-3,2.5,1.2,-.6,0,6.3);g.fill()}),
+    ladybug:sprite('c_lady',16,14,g=>{g.fillStyle='#1b1b1f';g.beginPath();g.arc(5.5,0,3,0,6.3);g.fill();const gr=g.createRadialGradient(-2,-2,1,0,0,7);gr.addColorStop(0,'#ff8c7a');gr.addColorStop(.6,'#e0261f');gr.addColorStop(1,'#93120d');g.fillStyle=gr;g.beginPath();g.ellipse(-1,0,6,5.4,0,0,6.3);g.fill();
+      g.strokeStyle='#1b1b1f';g.lineWidth=.7;g.beginPath();g.moveTo(5,0);g.lineTo(-7,0);g.stroke();g.fillStyle='#1b1b1f';[[-3,-2.6,1.3],[-3,2.6,1.3],[1,-3,1.1],[1,3,1.1],[-5.5,0,1]].forEach(s=>{g.beginPath();g.arc(s[0],s[1],s[2],0,6.3);g.fill()});
+      g.fillStyle='#fff';g.beginPath();g.arc(6.5,-1.6,.7,0,6.3);g.arc(6.5,1.6,.7,0,6.3);g.fill();g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(-2,-3,2.4,1,-.3,0,6.3);g.fill()}),
+    cricket:sprite('c_crick',30,22,g=>{g.strokeStyle='#2a1d12';g.lineCap='round';g.lineWidth=1.6;[-1,1].forEach(s=>{g.beginPath();g.moveTo(-1,s*2);g.lineTo(-6,s*7);g.lineTo(-12,s*4.5);g.stroke()});
+      g.lineWidth=.6;g.beginPath();g.moveTo(8,-1);g.quadraticCurveTo(13,-6,15,-10);g.moveTo(8,1);g.quadraticCurveTo(13,6,15,10);g.stroke();
+      const gr=g.createLinearGradient(0,-4,0,4);gr.addColorStop(0,'#6b4a2a');gr.addColorStop(1,'#2c1e10');g.fillStyle=gr;g.beginPath();g.ellipse(-2,0,8,3.6,0,0,6.3);g.fill();g.beginPath();g.ellipse(6,0,3,3,0,0,6.3);g.fill();
+      g.strokeStyle='rgba(200,170,120,.35)';g.lineWidth=.5;g.beginPath();g.moveTo(-9,-1);g.lineTo(3,-1);g.moveTo(-9,1);g.lineTo(3,1);g.stroke();g.fillStyle='#000';g.beginPath();g.arc(7,-2,.8,0,6.3);g.arc(7,2,.8,0,6.3);g.fill()}),
+    spring:sprite('c_spring',12,8,g=>{g.strokeStyle='#5e6b86';g.lineWidth=.5;g.beginPath();g.moveTo(3,-.5);g.lineTo(5.5,-2.5);g.moveTo(3,.5);g.lineTo(5.5,2.5);g.stroke();const gr=g.createLinearGradient(0,-2,0,2);gr.addColorStop(0,'#a9b6d3');gr.addColorStop(1,'#5b6884');g.fillStyle=gr;g.beginPath();g.ellipse(-.5,0,3.6,1.6,0,0,6.3);g.fill();g.strokeStyle='#4a5670';g.beginPath();g.moveTo(-4,0);g.lineTo(-5.5,-.8);g.moveTo(-4,0);g.lineTo(-5.5,.8);g.stroke()}),
+    termite:sprite('c_term',16,10,g=>{g.strokeStyle='#b89a6a';g.lineWidth=.6;for(let i=-1;i<=1;i++)[-1,1].forEach(s=>{g.beginPath();g.moveTo(i*2,s*1.5);g.lineTo(i*2.6,s*4)});g.stroke();g.fillStyle='#f3e6c6';g.beginPath();g.ellipse(-3,0,4,2.4,0,0,6.3);g.fill();g.beginPath();g.ellipse(1,0,1.8,1.7,0,0,6.3);g.fill();g.fillStyle='#b5702b';g.beginPath();g.ellipse(4.2,0,2.1,1.9,0,0,6.3);g.fill();g.fillStyle='rgba(180,140,90,.5)';for(let i=0;i<3;i++)g.fillRect(-5.5+i*1.6,-2,.5,4)}),
+    twig:sprite('c_twig',52,22,g=>{g.fillStyle='rgba(20,30,10,.3)';g.beginPath();g.ellipse(2,4,23,7,0,0,6.3);g.fill();const gr=g.createLinearGradient(0,-7,0,7);gr.addColorStop(0,'#8a6a46');gr.addColorStop(.5,'#5d432a');gr.addColorStop(1,'#3b2a19');g.fillStyle=gr;g.beginPath();g.moveTo(-23,-4);g.lineTo(20,-6);g.quadraticCurveTo(25,0,20,6);g.lineTo(-22,5);g.quadraticCurveTo(-26,0,-23,-4);g.fill();
+      g.strokeStyle='rgba(30,18,8,.55)';g.lineWidth=.7;for(let i=0;i<7;i++){g.beginPath();g.moveTo(-20+i*6,-5);g.quadraticCurveTo(-18+i*6,0,-20+i*6+2,5);g.stroke()}g.fillStyle='#e8dcc0';g.beginPath();g.ellipse(21,0,3.2,5,0,0,6.3);g.fill();g.strokeStyle='#9c8358';g.beginPath();g.ellipse(21,0,1.8,3,0,0,6.3);g.stroke();
+      g.fillStyle='rgba(20,10,4,.75)';[[-12,-1],[-2,1.5],[8,-1.5],[14,2]].forEach(h=>{g.beginPath();g.ellipse(h[0],h[1],1.6,1.1,0,0,6.3);g.fill()});g.fillStyle='rgba(120,170,80,.55)';g.beginPath();g.ellipse(-8,-4,4,1.6,0,0,6.3);g.fill()}),
+    pit:sprite('c_pit',96,96,g=>{const gr=g.createRadialGradient(0,0,3,0,0,44);gr.addColorStop(0,'#3d2a15');gr.addColorStop(.25,'#8a6b44');gr.addColorStop(.7,'#d4b886');gr.addColorStop(.9,'#e2cb9c');gr.addColorStop(1,'rgba(226,203,156,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,45,0,6.3);g.fill();
+      g.strokeStyle='rgba(90,62,30,.35)';g.lineWidth=.8;for(let r=8;r<40;r+=5){g.beginPath();for(let a=0;a<6.3;a+=.25){const rr=r+Math.sin(a*5+r)*1.2;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;if(!a)g.moveTo(x,y);else g.lineTo(x,y)}g.closePath();g.stroke()}
+      const r=mulberry(41);for(let i=0;i<40;i++){const a=r()*6.28,d=36+r()*8;g.fillStyle=r()<.5?'#a88c62':'#efdcb2';g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,.8+r()*1.4,0,6.3);g.fill()}}),
+    plant:sprite('c_plant',40,40,g=>{g.fillStyle='rgba(15,30,8,.3)';g.beginPath();g.ellipse(2,3,13,7,0,0,6.3);g.fill();g.strokeStyle='#3f7d2c';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(0,4);g.quadraticCurveTo(-2,-6,1,-15);g.stroke();
+      [[1,-15,-.6],[0,-6,2.4],[-1,0,-2.6],[0,-10,.8]].forEach(l=>{g.save();g.translate(l[0],l[1]);g.rotate(l[2]);const lg=g.createLinearGradient(0,-4,0,4);lg.addColorStop(0,'#8fd060');lg.addColorStop(1,'#3f8a2c');g.fillStyle=lg;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(6,-5,12,0);g.quadraticCurveTo(6,5,0,0);g.fill();g.strokeStyle='rgba(30,70,20,.6)';g.lineWidth=.5;g.beginPath();g.moveTo(0,0);g.lineTo(11,0);g.stroke();g.restore()})})
+  };
+}
+function drawCritStatic(x0,y0,x1,y1){
+  const S=critSprites();
+  for(const s of G.slime){const tx=s.x/T|0,ty=s.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||!explored[ty*N+tx])continue;ctx.fillStyle='rgba(225,240,255,'+Math.min(.28,s.t/70*.3)+')';ctx.beginPath();ctx.ellipse(s.x,s.y,3.5,2.4,0,0,6.3);ctx.fill()}
+  for(const c of G.crit){const tx=c.x/T|0,ty=c.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||!explored[ty*N+tx])continue;
+    if(c.k==='antlion'){blit(S.pit,c.x,c.y,1);if(vis[ty*N+tx]<100&&c.st!==3){const op=Math.hypot(G.player.x-c.x,G.player.y-c.y)<2*T?.5+.4*Math.sin(G.time*14):.15;ctx.strokeStyle='#2a1a0c';ctx.lineWidth=1.8;ctx.lineCap='round';
+        [-1,1].forEach(s=>{ctx.beginPath();ctx.moveTo(c.x+s*2,c.y+1);ctx.quadraticCurveTo(c.x+s*(6+op*3),c.y-3,c.x+s*(2+op*2),c.y-7);ctx.stroke()});ctx.fillStyle='#5a4426';ctx.beginPath();ctx.ellipse(c.x,c.y+2,3,2.2,0,0,6.3);ctx.fill()}}
+    else if(c.k==='twig'){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.drawImage(S.twig,-26,-11,52,22);ctx.restore()}
+    else if(c.k==='aphid'){blit(S.plant,c.x,c.y-6,1);const sp=[[1,-14],[-1,-9],[1,-4],[-2,-12],[2,-8],[0,0]];
+      for(let i=0;i<c.n;i++){const q=sp[i];ctx.fillStyle='#b9e07a';ctx.beginPath();ctx.ellipse(c.x+q[0]+1,c.y-6+q[1],2,1.5,.4,0,6.3);ctx.fill();ctx.fillStyle='#e8ffc8';ctx.beginPath();ctx.arc(c.x+q[0]+.5,c.y-6.6+q[1],.6,0,6.3);ctx.fill()}
+      if(c.n>0&&c.honey<=0){const gl=.6+.4*Math.sin(G.time*4);ctx.fillStyle='rgba(255,190,60,'+gl+')';ctx.beginPath();ctx.arc(c.x+4,c.y-3,2.6,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,255,230,.9)';ctx.beginPath();ctx.arc(c.x+3.3,c.y-3.8,.9,0,6.3);ctx.fill()}}
+  }
+}
+function drawChain(c,col,dark,legLen,wide){
+  ctx.lineCap='round';const n=c.seg.length;
+  ctx.strokeStyle=dark;ctx.lineWidth=.9;ctx.beginPath();
+  for(let i=1;i<n-1;i++){const a=c.seg[i-1],b=c.seg[i+1],s=c.seg[i],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,sw=Math.sin(c.ph+i*.9)*1.6;
+    const pairs=c.k==='millipede'?2:1;for(let q=0;q<pairs;q++){const o=(q-.5)*1.4*(pairs-1);[-1,1].forEach(sd=>{ctx.moveTo(s.x+dx/d*o,s.y+dy/d*o);ctx.lineTo(s.x+nx*sd*legLen+dx/d*(sw*sd+o),s.y+ny*sd*legLen+dy/d*(sw*sd+o))})}}
+  ctx.stroke();
+  for(let i=n-1;i>=0;i--){const s=c.seg[i],w=wide*(i===0?1.05:1-i/n*.35);ctx.fillStyle=i%2?col:dark;ctx.beginPath();ctx.arc(s.x,s.y,w,0,6.3);ctx.fill()}
+  const h=c.seg[0],h2=c.seg[1],a=Math.atan2(h.y-h2.y,h.x-h2.x);ctx.strokeStyle=dark;ctx.lineWidth=.8;ctx.beginPath();[-1,1].forEach(sd=>{ctx.moveTo(h.x,h.y);ctx.lineTo(h.x+Math.cos(a+sd*.5)*9,h.y+Math.sin(a+sd*.5)*9)});ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<n;i+=2){const s=c.seg[i];ctx.beginPath();ctx.arc(s.x-wide*.3,s.y-wide*.35,wide*.35,0,6.3);ctx.fill()}
+}
+function drawCritMobile(x0,y0,x1,y1){
+  const S=critSprites();
+  for(const c of G.crit){const tx=c.x/T|0,ty=c.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>100||c.st===4)continue;
+    const shadow=(rx,ry)=>{ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(c.x+1.5,c.y+2.5,rx,ry,0,0,6.3);ctx.fill()};
+    switch(c.k){
+    case 'pillbug':if(c.st===1){shadow(6,4);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.roll||0);ctx.drawImage(S.ball,-7,-7,14,14);ctx.restore()}else{shadow(9,5);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+        ctx.strokeStyle='#3f424a';ctx.lineWidth=.6;ctx.beginPath();for(let i=-3;i<=3;i++){const sw=Math.sin(c.ph*3+i)*1.2;ctx.moveTo(i*2,5);ctx.lineTo(i*2+sw,7.5);ctx.moveTo(i*2,-5);ctx.lineTo(i*2-sw,-7.5)}ctx.stroke();ctx.drawImage(S.pill,-11,-8,22,16);ctx.restore()}break;
+    case 'snail':shadow(9,5);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);if(c.st===0){ctx.fillStyle='#c9b89c';ctx.beginPath();ctx.ellipse(1,0,10,3.4,0,0,6.3);ctx.fill();ctx.strokeStyle='#a89474';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(9,-1);ctx.lineTo(14,-4+Math.sin(c.ph)*.6);ctx.moveTo(9,1);ctx.lineTo(14,4);ctx.stroke();ctx.fillStyle='#2a2018';ctx.beginPath();ctx.arc(14,-4,1,0,6.3);ctx.arc(14,4,1,0,6.3);ctx.fill()}
+        ctx.drawImage(S.shell,-11,-9,18,18);ctx.restore();break;
+    case 'millipede':if(c.st===1){shadow(7,6);ctx.save();ctx.translate(c.x,c.y);ctx.strokeStyle='#3a2414';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();for(let a=0;a<11;a+=.3){const r=7-a*.55;if(r<1)break;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(!a)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.strokeStyle='rgba(200,140,80,.5)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore()}
+      else drawChain(c,'#6a4226','#2e1b0e',4.5,2.6);break;
+    case 'cricket':{const z=c.st===1?Math.sin(c.hop*Math.PI)*10:0;shadow(8,3.5);ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.a);const s=1+z*.012;ctx.scale(s,s);ctx.drawImage(S.cricket,-15,-11,30,22);ctx.restore();break}
+    case 'ladybug':{const fly=c.st===2,z=fly?8:0;shadow(6,4);ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.a);if(fly){ctx.fillStyle='rgba(230,235,255,.55)';const fl=Math.sin(c.ph)*.5;[-1,1].forEach(sd=>{ctx.beginPath();ctx.ellipse(-3,sd*7,7,3.2,sd*(.5+fl),0,6.3);ctx.fill()})}ctx.drawImage(S.ladybug,-8,-7,16,14);ctx.restore();break}
+    case 'springtail':{const z=c.st===1?Math.sin(c.jt*Math.PI)*14:0;ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(c.x,c.y+1.5,3,1.5,0,0,6.3);ctx.fill();ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.st===1?c.jt*12:c.a);ctx.drawImage(S.spring,-6,-4,12,8);ctx.restore();break}
+    case 'termite':shadow(5,2.5);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.drawImage(S.termite,-8,-5,16,10);ctx.restore();break;
+    case 'centipede':ctx.fillStyle='rgba(0,0,0,.18)';for(const s of c.seg){ctx.beginPath();ctx.arc(s.x+2,s.y+3,4,0,6.3);ctx.fill()}drawChain(c,'#d8542a','#5a1a0c',8,3.6);
+      if(c.st===1){ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#ff4a3d';ctx.fillText('!',c.x,c.y-14)}else if(c.st===3){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('💤',c.x,c.y-14)}break;
+    }
+  }
+}
+function journalLine(){const got=CRIT_KINDS.filter(k=>G.seen['c_'+k]);return'<p><small>'+tr('journal',got.length,CRIT_KINDS.length)+(got.length?': '+got.map(k=>tr('n_'+k)).join(' · '):'')+'</small></p>'}
 function frame(ts){
   if(!running)return;
   const raw=ts-lastT,dt=Math.min(.05,raw/1000||0);lastT=ts;
