@@ -213,6 +213,7 @@ function newGame(seed,save){
     if(save.ug){const u=atob(save.ug);for(let i=0;i<UW*UH;i++)G.ug[i]=u.charCodeAt(i)}
     const b=atob(save.explored);for(let i=0;i<N*N;i++)explored[i]=(b.charCodeAt(i>>3)>>(i&7))&1;
     G.wasNight=isNight();
+    G.calOff=save.cal!==undefined?save.cal:-Math.floor((dayNum()-1)/18)*18;
   }
   G.crit=genCritters(seed);G.slime=[];
   // สัตว์ที่ถูกล่าไปแล้วจะหายไป 3 วัน (เก็บในเซฟ) แล้วตัวใหม่ค่อยย้ายเข้ามาแทน
@@ -232,7 +233,7 @@ function newGame(seed,save){
 function saveGame(){
   if(!G||G.dead)return; let s='';
   for(let i=0;i<N*N;i+=8){let b=0;for(let k=0;k<8;k++)b|=explored[i+k]<<k;s+=String.fromCharCode(b)}
-  const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:G.soldiers.length,gone:G.gone,role:G.role,nurses:G.nurses,solMode:G.solMode,rv:rvSave(),
+  const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:G.soldiers.length,gone:G.gone,role:G.role,nurses:G.nurses,solMode:G.solMode,rv:rvSave(),cal:G.calOff||0,
     larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),maxAnts:G.maxAnts||0,shelf:(G.shelf||[]).map(it=>SHELF_CODE[it.t]+it.v).join(''),ug:btoa(String.fromCharCode.apply(null,G.ug))};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}
 }
@@ -245,7 +246,7 @@ function nightF(){const p=G.time%CYCLE;if(p<DAY_LEN-8)return p<8&&G.time>CYCLE?1
 const visionR=()=>(5.5+G.up.eye)-nightF()*(2+G.up.eye*.5)+(onHigh()?1.5:0);
 const maxHp=()=>3+G.up.heart+(G.role==='s'?2:0);
 const antCount=()=>G.workers.length+G.soldiers.length+(G.nurses||0)+1;
-const upkeep=()=>1+Math.ceil((G.workers.length+G.soldiers.length+(G.nurses||0))/2);
+const upkeep=()=>{const u=1+Math.ceil((G.workers.length+G.soldiers.length+(G.nurses||0))/2);return isWinter()?Math.ceil(u/2):u};
 const guardCount=()=>G.solMode===1?0:G.solMode===2?G.soldiers.length:Math.ceil(G.soldiers.length/2);
 const PROTEIN={bug:1,termite:1,springtail:1,meat:1},SOLDIER_P=3;   // ตัวอ่อนที่กินเนื้อครบ 3 แต้ม โตเป็นมดทหาร
 const terrSpeed=t=>t===DIRT?1.2:t===LEAF?.7:t===CLOTH?1.15:t===STONE?.6:t===LOG?.9:1;
@@ -281,6 +282,15 @@ const L={th:{
   role_h:'บทบาทของคุณ',role_w:'มดงาน',role_s:'มดทหาร',role_dw:'แบกอาหารได้ กัดเบา · สลับได้เมื่อรังมีมดทหาร',role_ds:'กัดแรง 3 เท่า หัวใจ +2 แต่แบกอาหารไม่ได้',role_to_s:'เป็นมดทหาร',role_to_w:'เป็นมดงาน',
   nurse_h:'🍼 มดพี่เลี้ยง',nurse_d:'เปลี่ยนมดงานเป็นพี่เลี้ยง คอยหยิบอาหารจากคลังไปป้อนตัวอ่อนเอง (ไม่แตะเนื้อ และเหลืออาหารไว้พอสำหรับคืนนี้)',
   sol_fight:'🛡 มดทหารไล่{0}ไปแล้ว!',sol_lost:'🛡 มดทหารไล่{0}ไปได้ แต่ตัวเองไม่รอดจากการต่อสู้',
+  seas0:'ฤดูใบไม้ผลิ',seas1:'ฤดูร้อน',seas2:'ฤดูใบไม้ร่วง',seas3:'ฤดูหนาว',cal_year:'ปีที่ {0}',cal_p0:'ต้นเดือน',cal_p1:'กลางเดือน',cal_p2:'ปลายเดือน',
+  cal_m:'มกราคม,กุมภาพันธ์,มีนาคม,เมษายน,พฤษภาคม,มิถุนายน,กรกฎาคม,สิงหาคม,กันยายน,ตุลาคม,พฤศจิกายน,ธันวาคม',
+  cal_winter:'อีก {0} วันถึงฤดูหนาว',cal_spring:'อีก {0} วันถึงฤดูใบไม้ผลิ',cal_need:'ก่อนหนาวคลังควรมีราว {0}',
+  seas_in1:'🌻 เข้าฤดูร้อนแล้ว! อาหารในสวนเยอะที่สุดของปี แต่มดเหลืองก็ออกมาหาอาหารมากขึ้น',
+  seas_in2:'🍂 เข้าฤดูใบไม้ร่วง เมล็ดพืชร่วงเยอะ แต่อาหารจะน้อยลงทุกวัน · อีก 9 วันถึงฤดูหนาว เริ่มตุนอาหารและขยายห้องคลังได้แล้ว',
+  seas_in3:'❄️ ฤดูหนาวมาแล้ว! หิมะกลบอาหารในสวนไปเกือบหมด มดกินน้อยลงครึ่งหนึ่ง แมงมุมกับมดเหลืองจำศีล · อยู่ข้างนอกนานจะหนาวจนเดินช้า ลงรังไปผิงตัวได้',
+  aut_warn:'🍂 อีก {0} วันถึงฤดูหนาว · คลังควรมีอาหารราว {1} ถึงจะพอตลอดฤดู',win_left:'❄️ ฤดูหนาวเหลืออีก {0} วัน อดทนไว้!',
+  cold_warn:'🥶 หนาวจนขาแข็ง เดินช้าลงแล้ว ลงรังไปผิงตัวสักครู่',
+  new_year:'🎉 ผ่านฤดูหนาวมาได้! ขึ้นปีที่ {0} แล้ว ใบไม้ผลิกลับมา · ราชินีมอบมดทหารให้ 1 ตัวเป็นรางวัล',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · ถ้ากล้าพอ เดินขึ้นไปบนปากรูเพื่อขโมยเสบียงของมันได้ (กลางคืนยามมองเห็นได้ใกล้ลง)',
@@ -346,6 +356,15 @@ const L={th:{
   role_h:'Your role',role_w:'Worker',role_s:'Soldier',role_dw:'Can carry food, weak bite · switch when the nest has a soldier',role_ds:'Bites 3× harder, +2 hearts, but cannot carry food',role_to_s:'Be a soldier',role_to_w:'Be a worker',
   nurse_h:'🍼 Nurse ants',nurse_d:'Turn a worker into a nurse that carries food from the pantry to the larvae by itself (never meat, and it leaves enough for tonight)',
   sol_fight:'🛡 A soldier drove off the {0}!',sol_lost:'🛡 A soldier drove off the {0} but did not survive the fight.',
+  seas0:'Spring',seas1:'Summer',seas2:'Autumn',seas3:'Winter',cal_year:'year {0}',cal_p0:'early ',cal_p1:'mid ',cal_p2:'late ',
+  cal_m:'January,February,March,April,May,June,July,August,September,October,November,December',
+  cal_winter:'{0} days until winter',cal_spring:'{0} days until spring',cal_need:'aim for about {0} in the pantry before winter',
+  seas_in1:'🌻 Summer is here! The garden has the most food of the year, but the yellow ants send out more foragers too.',
+  seas_in2:'🍂 Autumn. Lots of seeds are falling, but there is less food every day · Winter comes in 9 days: start stocking up and dig a bigger pantry.',
+  seas_in3:'❄️ Winter has come! Snow has buried most of the food in the garden. Ants eat half as much; spiders and yellow ants are dormant · Stay out too long and the cold slows you down; warm up in the nest.',
+  aut_warn:'🍂 {0} days until winter · you will want about {1} food in the pantry to last the season.',win_left:'❄️ {0} more days of winter. Hang in there!',
+  cold_warn:'🥶 Your legs are stiff with cold and you are slowing down. Go and warm up in the nest.',
+  new_year:'🎉 You made it through winter! Year {0} begins and spring is back · The queen gives you a soldier as a reward.',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · If you dare, step on the hole to steal their supplies (guards see less far at night).',
@@ -510,7 +529,7 @@ setInterval(musicTick,70);
 // ===================== กติกาในรัง =====================
 function feedLarvae(v,first,type){
   const order=[];if(first!=null)order.push(first);for(let k=0;k<G.slots;k++)if(k!==first)order.push(k);
-  for(const k of order){const l=G.larvae[k];if(!l||v<=0)break;if(l.st!==0)continue;const u=Math.min(v,LARVA_NEED-l.g);l.g+=u;v-=u;if(PROTEIN[type])l.p=(l.p||0)+u;if(l.g>=LARVA_NEED){l.st=1;l.t=PUPA_TIME;l.sol=(l.p||0)>=SOLDIER_P}}
+  for(const k of order){const l=G.larvae[k];if(!l||v<=0)break;if(l.st!==0)continue;const u=Math.min(v,LARVA_NEED-l.g);l.g+=u;v-=u;if(PROTEIN[type])l.p=(l.p||0)+u;if(l.g>=LARVA_NEED){l.st=1;l.t=pupaTime();l.sol=(l.p||0)>=SOLDIER_P}}
   return v;
 }
 // ของในห้องคลังเก็บเป็นรายการจริง {t:ชนิด, v:แต้ม} ผลรวม v เท่ากับ G.storage เสมอ
@@ -617,7 +636,7 @@ const UPG=[
 function shelfLine(){syncShelf();const E={crumb:'🍞',seed:'🌰',sugar:'🧊',bug:'🪲',candy:'🍬',honey:'💧',springtail:'🦗',termite:'🐛',meat:'🍖'},n={};for(const it of G.shelf)n[it.t]=(n[it.t]||0)+1;
   const parts=Object.keys(E).filter(t=>n[t]).map(t=>E[t]+' '+tr('f_'+t)+' ×'+n[t]);return parts.length?'<p><small>'+tr('shelf')+': '+parts.join(' · ')+'</small></p>':''}
 function renderPanel(){
-  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),antCount(),upkeep(),G.slots)+'</p>'+shelfLine()+journalLine()+soldierLine()+rvLine()+'<p><small>'+tr('p_tip')+'</small></p>';
+  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),antCount(),upkeep(),G.slots)+'</p>'+calLine()+shelfLine()+journalLine()+soldierLine()+rvLine()+'<p><small>'+tr('p_tip')+'</small></p>';
   UPG.forEach((u,i)=>{const lv=u.lvl(),full=lv>=u.max,c=u.cost();
     h+='<div class="row"><div><b>'+tr(u.k+'_n')+'</b> <span>('+lv+'/'+u.max+')</span><small>'+tr(u.k+'_d')+'</small></div><button data-u="'+i+'" '+(full||G.storage<c?'disabled':'')+'>'+(full?tr('maxed'):'📦 '+c)+'</button></div>'});
   h+=jobRows();
@@ -805,7 +824,7 @@ function updatePlayer(dt){
   const p=G.player,inp=getInput(),ix=inp[0],iy=inp[1],m=inp[2];
   const tx=p.x/T|0,ty=p.y/T|0,ti=ty*N+tx;
   if(!G.seen.climb&&(terrain[ti]===STONE||terrain[ti]===LOG)){G.seen.climb=1;toast(tr('climb'),6000)}
-  let sp=104*terrSpeed(terrain[ti])*(G.pMul||1);if(p.carry)sp*=Math.min(1,FOOD[p.carry].spd+G.up.jaw*.1);
+  let sp=104*terrSpeed(terrain[ti])*(G.pMul||1)*coldMul();if(p.carry)sp*=Math.min(1,FOOD[p.carry].spd+G.up.jaw*.1);
   p.moving=m>.12;
   if(p.moving){p.dust=(p.dust||0)+dt;if(p.dust>.13){p.dust=0;const tt=terrain[ti];if(tt!==CLOTH)puff(p.x-Math.cos(p.a)*11,p.y-Math.sin(p.a)*11,1,tt===DIRT?'rgba(230,205,160,.7)':tt===LEAF?'rgba(200,150,80,.6)':'rgba(190,230,150,.5)',16,.45,2.2)}
     p.stepT=(p.stepT||0)+dt*(sp/104);if(p.stepT>.17){p.stepT=0;const tt=terrain[ti];sfx('step',tt===DIRT?1:tt===LEAF?2:tt===CLOTH?3:0)}
@@ -865,7 +884,9 @@ function updateSpiders(dt){
   const p=G.player,night=nightF()>.5,ptx=p.x/T|0,pty=p.y/T|0,pi=pty*N+ptx;
   const hidden=G.under||terrain[pi]===LEAF||dist[pi]<=4||p.inv>0;
   const aggro=(night?5.4:3.8)*T,leash=(night?11:7)*T;
+  const winS=isWinter();
   for(const s of G.spiders){
+    if(winS&&s.st!==1&&!(s.rage>0)){s.st=3;s.t=Math.max(s.t||0,2)}
     const dp=Math.hypot(p.x-s.x,p.y-s.y),dh=Math.hypot(s.hx-s.x,s.hy-s.y);
     if(s.rage>0)s.rage-=dt;
     const hid=G.under||p.inv>0||dist[pi]<=4||(hidden&&!(s.rage>0)); // โดนกัดแล้วรู้ตำแหน่ง ใบไม้ซ่อนไม่ได้
@@ -887,6 +908,43 @@ function updateSpiders(dt){
       G.workers.splice(k,1);s.st=3;s.t=25;s.eatCd=6;toast(tr('ate'));sfx('chomp');break}}
   }
 }
+// ===================== ฤดูกาล =====================
+// 1 วันในเกม = 10 วันจริง, 1 เดือน = 3 วันในเกม, 1 ฤดู = 9 วันในเกม, 1 ปี = 36 วัน เริ่มที่ต้นเดือนมีนาคม (ใบไม้ผลิ)
+// G.calOff เลื่อนปฏิทินสำหรับเซฟเก่า เพื่อไม่ให้โหลดมาแล้วเจอฤดูหนาวทันที
+const SEAS_LEN=9,YEAR_LEN=36,SEAS_ICON=['🌸','🌻','🍂','❄️'];
+const calDay=()=>Math.max(0,dayNum()-1+(G.calOff||0));
+const seasonAt=d=>((Math.max(0,d-1+(G.calOff||0))%YEAR_LEN)/SEAS_LEN)|0;
+const season=()=>((calDay()%YEAR_LEN)/SEAS_LEN)|0,seasDay=()=>calDay()%SEAS_LEN,yearNum=()=>(calDay()/YEAR_LEN|0)+1,isWinter=()=>season()===3;
+const pupaTime=()=>season()===0?10:PUPA_TIME;
+const seasFood=()=>{const s=season();return s===0?7:s===1?9:s===2?7-(seasDay()>>1):2};
+const winterNeed=()=>Math.ceil((1+Math.ceil((G.workers.length+G.soldiers.length+(G.nurses||0))/2))/2)*SEAS_LEN;
+const coldMul=()=>1-.45*Math.max(0,((G.cold||0)-.3)/.7);
+function calText(){const c=calDay()%YEAR_LEN,m=(c/3|0);return tr('cal_p'+c%3)+tr('cal_m').split(',')[(m+2)%12]}
+function calLine(){const s=season(),left=SEAS_LEN-seasDay()+(s<3?(2-s)*SEAS_LEN:0);
+  return'<p><small>'+SEAS_ICON[s]+' <b>'+tr('seas'+s)+'</b> '+tr('cal_year',yearNum())+' · '+calText()+' · '+tr(s===3?'cal_spring':'cal_winter',left)+(s===2?' · '+tr('cal_need',winterNeed()):'')+'</small></p>'}
+function seasDawn(){
+  const s=season(),sd=seasDay();
+  if(sd===0&&calDay()>0){
+    if(s===0){toast(tr('new_year',yearNum()),10000);sfx('win');if(G.workers.length+G.soldiers.length+(G.nurses||0)<MAX_WORKERS)G.soldiers.push(mkSoldier())}
+    else{toast(tr('seas_in'+s),10000);sfx('discover');if(s===3)G.foods=G.foods.filter(f=>f.type==='meat'||Math.random()<.3)}}
+  else if(s===2&&(sd===3||sd===6||sd===8))toast(tr('aut_warn',SEAS_LEN-sd,winterNeed()),8000);
+  else if(s===3&&(sd===3||sd===6))toast(tr('win_left',SEAS_LEN-sd),6000);
+  for(const c of G.crit)if(c.k==='aphid')c.n=s===3?0:s===0?8:6;
+}
+function updateCold(dt){
+  if(isWinter()&&!G.under){G.cold=Math.min(1,(G.cold||0)+dt/(isNight()?45:90));if(G.cold>.5)note(tr('cold_warn'),45)}
+  else G.cold=Math.max(0,(G.cold||0)-dt/(G.under?5:12))}
+const SEAS_TINT=[[0,0,0,0],[255,225,110,.06],[214,150,40,.2],[236,244,255,.4]];
+function seasTint(x,y,w,h){
+  const s=season(),sd=seasDay(),f=sd===0&&calDay()>0?Math.min(1,(G.time%CYCLE)/DAY_LEN*1.4):1;
+  const put=(k,a)=>{const c=SEAS_TINT[k];a*=c[3]*(k===2?.4+.6*(k===s?sd/8:1):1);if(a>.004){ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';ctx.fillRect(x,y,w,h)}};
+  if(f<1)put((s+3)%4,1-f);put(s,f)}
+function drawSnow(nf){
+  if(!isWinter())return;const t=G.time,k=seasDay()===0?Math.min(1,(t%CYCLE)/40):1;ctx.fillStyle='#fff';
+  for(let i=0;i<46;i++){const sp=.045+(i%5)*.012,x=(((i*.137+Math.sin(t*.5+i)*.025+t*.012-G.camX*.0006)%1)+1)%1*W,y=(((i*.091+t*sp-G.camY*.0006)%1)+1)%1*H;
+    ctx.globalAlpha=k*(.55+.35*Math.sin(i))*(1-nf*.4);ctx.beginPath();ctx.arc(x,y,1.3+(i%4)*.55,0,6.3);ctx.fill()}
+  ctx.globalAlpha=1;
+  const c=G.cold||0;if(c>.25){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(200,230,255,0)');g.addColorStop(1,'rgba(200,230,255,'+((c-.25)*.6)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
 // ===================== รังมดเหลือง (รังคู่แข่ง) =====================
 // มดเหลืองมีรังของตัวเองบนแผนที่ ออกมาเดินแถวไปขนอาหารกองที่ใกล้รังมันที่สุด แย่งอาหารกับมดงานของเรา
 // มียามเฝ้ารัง มีมดทหารคุ้มกันแถว และทุก 3 วัน (วันที่ 4, 7, 10, ...) จะยกพลมาปล้นคลังของเรา
@@ -921,7 +979,7 @@ function rvScale(){const v=G.rv;if(!v||!G.rvOld)return;v.ants=Math.min(rvCapA(),
 function rvSave(){const v=G.rv;return v?{food:v.food,ants:v.ants,sols:v.sols,grow:v.grow,born:v.born,dead:v.dead,raidDay:v.raidDay,gen:v.gen}:undefined}
 function mkRival(sol,st){const v=G.rv;return{rv:1,k:sol?'ysol':'yant',sol,x:v.x+(Math.random()-.5)*16,y:v.y+(Math.random()-.5)*16,tx:v.tx,ty:v.ty,nx:v.tx,ny:v.ty,px:v.tx,py:v.ty,st,carry:null,loot:0,raid:0,
   a:Math.random()*6,ph:Math.random()*6,wait:0,ang:0,tg:null,cd:0,hitCd:0,t:0,gx:v.x,gy:v.y,lunge:0}}
-function rvNextRaid(){const v=G.rv;let d=Math.max(4,dayNum());while((d-4)%3!==0||d===v.raidDay)d++;return d}
+function rvNextRaid(){const v=G.rv;let d=Math.max(4,dayNum());while((d-4)%3!==0||d===v.raidDay||seasonAt(d)===3)d++;return d}
 function rvPickTarget(){
   const v=G.rv,lim=Math.min(70,24+dayNum()*4);let best=null,bs=1e9;
   for(const f of G.foods){if(f.n<=0)continue;const i=(f.y|0)*N+(f.x|0),d=rdist[i];if(d>lim||dist[i]<9||terrain[i]===CLOTH)continue;const s=d+Math.random()*5;if(s<bs){bs=s;best=f}}
@@ -948,7 +1006,7 @@ function rvKilled(o){
 const rvCapA=()=>Math.min(12,5+(dayNum()>>1)),rvCapS=()=>Math.min(5,1+(dayNum()/3|0));
 function rvGrow(){const v=G.rv,day=dayNum();
   while(v.grow>=16){v.grow-=16;v.born++;if(day>=3&&v.born%3===0&&v.sols<rvCapS())v.sols++;else if(v.ants<rvCapA())v.ants++}}
-function rvDusk(){const v=G.rv;if(!v||v.dead)return;const eat=Math.ceil((v.ants+v.sols)/2);if(v.food>=eat)v.food-=eat;else{v.food=0;if(v.ants>2)v.ants--}}
+function rvDusk(){const v=G.rv;if(!v||v.dead)return;const eat=Math.ceil((v.ants+v.sols)/(isWinter()?4:2));if(v.food>=eat)v.food-=eat;else{v.food=0;if(v.ants>2)v.ants--}}
 function rvDawn(){const v=G.rv;if(!v)return;const day=dayNum();
   if(v.dead){if(day-v.dead>=6){v.dead=0;v.gen++;v.ants=Math.min(rvCapA(),4+(antCount()/4|0)+v.gen);v.sols=Math.min(rvCapS(),1+(G.soldiers.length>>1)+(v.gen>>1));v.food=6;v.grow=0;v.raidDay=day;if(G.seen.rvnest)toast(tr('rv_back'),8000)}return}
   if(v.ants<3)v.ants++;if(day>=3&&v.sols<1)v.sols=1;if(day>=7&&v.sols<2)v.sols=2}
@@ -970,7 +1028,7 @@ function rvThink(r){
     if(rdist[i]===65535){r.gone=1;return}
     if(rdist[i]<=1){
       if(r.carry){const val=r.loot||FOOD[r.carry].val;v.food=Math.min(40,v.food+1);v.grow+=val;r.carry=null;r.loot=0;rvGrow()}
-      if(r.raid||isNight()||!v.tgt){r.gone=1;return}
+      if(r.raid||isNight()||isWinter()||!v.tgt){r.gone=1;return}
       r.st=R_OUT;r.wait=9+Math.random()*7;return}
     rvStep(r,rdist);return}
   if(r.st===R_RAID){
@@ -982,7 +1040,7 @@ function rvThink(r){
       r.st=R_BACK;r.wait=.5;return}
     if(!rvStep(r,dist))r.st=R_BACK;return}
   const t=v.tgt;
-  if(!t||t.n<=0||isNight()||rfd[i]===65535){r.st=R_BACK;return}
+  if(!t||t.n<=0||isNight()||isWinter()||rfd[i]===65535){r.st=R_BACK;return}
   if(rfd[i]<=1){if(r.sol){r.wait=2+Math.random()*3}else{t.n--;r.carry=t.type;r.loot=0;r.wait=.5}r.st=R_BACK;return}
   if(!rvStep(r,rfd))r.st=R_BACK}
 function rvChase(r,dt){
@@ -1007,7 +1065,7 @@ function updateRivals(dt){
     let nW=0,nG=0,nS=0;for(const r of L){if(!r.sol)nW++;else{nS++;if(r.st===R_GUARD)nG++}}
     if(nS<v.sols&&nG<2){const r=mkRival(true,R_GUARD);L.push(r)}
     else if(v.alarmT>0&&!G.under){if(nW<v.ants&&nW<6){const r=mkRival(false,R_OUT);L.push(r);rvAnger(r,'p',8)}}
-    else if(!night&&v.tgt){if(nW<v.ants&&nW<Math.min(4,2+(day>>1)))L.push(mkRival(false,R_OUT));else if(nS<v.sols&&nS-nG<2&&nW>0)L.push(mkRival(true,R_OUT))}}
+    else if(!night&&v.tgt&&!isWinter()){if(nW<v.ants&&nW<Math.min(4,2+(day>>1))+(season()===1?1:0))L.push(mkRival(false,R_OUT));else if(nS<v.sols&&nS-nG<2&&nW>0)L.push(mkRival(true,R_OUT))}}
   // ผู้เล่นเข้าใกล้ / ขโมยเสบียงที่ปากรู
   if(!G.under){const d=Math.hypot(p.x-v.x,p.y-v.y);
     if(!G.seen.rvnest&&d<5*T&&vis[v.ty*N+v.tx]<110){G.seen.rvnest=1;toast(tr('rv_found'),10000);sfx('discover')}
@@ -1017,7 +1075,7 @@ function updateRivals(dt){
         if(!G.seen.rvsteal){G.seen.rvsteal=1;toast(tr('rv_steal'),7000)}}
       else note(tr('rv_empty'),12)}}
   // ยกพลมาปล้นคลัง
-  if(!night&&ph>35&&day>=4&&(day-4)%3===0&&v.raidDay!==day){v.raidDay=day;rvRaidStart()}
+  if(!night&&ph>35&&day>=4&&(day-4)%3===0&&v.raidDay!==day&&!isWinter()){v.raidDay=day;rvRaidStart()}
   const pLeaf=terrain[(p.y/T|0)*N+(p.x/T|0)]===LEAF;
   for(let n=L.length-1;n>=0;n--){const r=L[n];
     if(n>=L.length)continue;
@@ -1084,7 +1142,7 @@ function spawnFood(n){
   for(let k=0;k<n;k++)for(let tr=0;tr<200;tr++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0),i=y*N+x,d=dist[i];
     if(d<10||d===65535||vis[i]<200&&explored[i]&&Math.hypot(x-G.player.x/T,y-G.player.y/T)<9)continue;
     const r=rng(),type=d<28?(r<.5?'crumb':r<.8?'seed':'sugar'):(r<.3?'seed':r<.55?'sugar':r<.85?'bug':'candy');
-    G.foods.push({x:x+.5,y:y+.5,type,n:3+(rng()*5|0)});break}
+    G.foods.push({x:x+.5,y:y+.5,type:season()===2&&rng()<.4?'seed':type,n:3+(rng()*5|0)});break}
 }
 function update(dt){
   G.time+=dt; const night=isNight();
@@ -1094,7 +1152,7 @@ function update(dt){
     else{useStore(G.storage);if(G.workers.length>0){G.workers.pop();toast(tr('starve_w'),5000);sfx('starve')}else{toast(tr('starve'),5000);sfx('starve')}}
     sfx('dusk');rvDusk();
   }
-  if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(7);G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');critDawn();rvDawn();saveGame()}
+  if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(seasFood());G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');critDawn();seasDawn();rvDawn();saveGame()}
   G.wasNight=night;
   if(G.under)updateUnder(dt);else updatePlayer(dt);
   updateWorkers(dt);updateNurses(dt);updateSpiders(dt);updateCritters(dt);updateSoldiers(dt);updateRivals(dt);
@@ -1102,7 +1160,7 @@ function update(dt){
   G.pherT+=dt;if(G.pherT>.5){G.pherT=0;for(let i=0;i<N*N;i++){const v=pher[i];if(v>0)pher[i]=v<.04?0:v*.9945}}
   G.saveT+=dt;if(G.saveT>20){G.saveT=0;saveGame()}
   G.maxAnts=Math.max(G.maxAnts||0,antCount());
-  updateFight(dt);
+  updateFight(dt);updateCold(dt);
   G.fade=Math.max(0,G.fade-dt*.8);updateFx(dt);ambient(dt);
   const p=G.player,nd=G.under?0:Math.hypot(p.x/T-NC-.5,p.y/T-NC-.5);
   $('btnNest').style.display=G.under||nd<4.2?'block':'none';
@@ -1158,7 +1216,7 @@ function drawHud(){
   let s='';for(let i=0;i<maxHp();i++)s+=i<p.hp?'❤️':'🖤';ctx.fillText(s,x+10,y+20);
   ctx.font='600 17px system-ui,"Thonburi",sans-serif';ctx.fillStyle='#fff4d6';
   const ph=G.time%CYCLE,night=ph>=DAY_LEN;
-  ctx.textAlign='right';ctx.fillText((night?'🌙':'☀️')+' '+tr('day',dayNum()),x+w-10,y+20);
+  ctx.textAlign='right';ctx.fillText(SEAS_ICON[season()]+' '+(night?'🌙':'☀️')+' '+tr('day',dayNum()),x+w-10,y+20);
   const bw=w-20,fr=night?(ph-DAY_LEN)/NIGHT_LEN:ph/DAY_LEN;ctx.fillStyle='rgba(255,255,255,.2)';rrect(x+10,y+35,bw,5,2.5);ctx.fillStyle=night?'#8fa8ff':'#ffd84a';rrect(x+10,y+35,Math.max(5,bw*fr),5,2.5);
   ctx.textAlign='left';ctx.fillStyle=G.storage<upkeep()?'#ff9d8a':'#fff4d6';
   ctx.fillText('🐜 '+antCount()+(G.soldiers.length?' 🛡'+G.soldiers.length:'')+'   📦 '+G.storage+'/'+cap()+' ('+tr('tonight',upkeep())+')',x+10,y+59);ctx.fillStyle='#fff4d6';ctx.fillText(tr('larvae'),x+10,y+87);
@@ -1645,7 +1703,7 @@ function drawFx(){
 function drawMotes(nf){
   const t=G.time,fly=glowSprite('fly','rgba(255,255,210,1)','rgba(190,255,90,.55)');
   for(const m of motes){const x=((m.x+t*.006*m.s+Math.sin(t*.3+m.p)*.02-G.camX*.0004)%1+1)%1*W,y=((m.y+Math.cos(t*.25+m.p)*.03-t*.004*m.s-G.camY*.0004)%1+1)%1*H;
-    if(nf>.5){const a=.35+.65*Math.max(0,Math.sin(t*1.8+m.p*3));ctx.globalAlpha=a*nf;ctx.drawImage(fly,x-14,y-14,28,28)}
+    if(nf>.5){if(isWinter())continue;const a=.35+.65*Math.max(0,Math.sin(t*1.8+m.p*3));ctx.globalAlpha=a*nf;ctx.drawImage(fly,x-14,y-14,28,28)}
     else{ctx.globalAlpha=.28*(1-nf);ctx.fillStyle='#fffbd6';ctx.beginPath();ctx.arc(x,y,1.2+m.s*.6,0,6.3);ctx.fill()}}
   ctx.globalAlpha=1;
 }
@@ -1696,7 +1754,7 @@ function windAt(x,y,t){return Math.sin(t*1.3+x*.011+y*.007)*.55+Math.pow(Math.ma
 const ambLeaves=[],flutter=[],AMB_LC=['#c98a3a','#a8672c','#d9a64a','#b5522a','#7d8f32'],BF_C=['#f6d24a','#fffaf0','#f08a3c','#8fc6ff','#e98fd0'];let cloudC=null;
 function drawAmbient(t,x0,y0,x1,y1){
   ctx.lineCap='round';
-  for(let pass=0;pass<2;pass++){ctx.strokeStyle=pass?'#8fd060':'#3f8a2c';ctx.lineWidth=pass?.9:1.1;ctx.beginPath();
+  for(let pass=0;pass<2;pass++){ctx.strokeStyle=[['#3f8a2c','#8fd060'],['#3f8a2c','#9bd85e'],['#8a7f2c','#d6c25a'],['#7f9aa0','#f2f8ff']][season()][pass];ctx.lineWidth=pass?.9:1.1;ctx.beginPath();
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*N+x;if(terrain[i]!==GRASS||vis[i]>200)continue;const h=ah(x,y),w=windAt(x*T,y*T,t);
       for(let k=0;k<2;k++){const bx=x*T+((h>>(k*5))&31),by=y*T+((h>>(k*5+15))&31);
         for(let j=pass;j<3;j+=2){const hg=6+((h>>(k*3+j))&3)*1.4,sp=(j-1)*2.2,ln=w*4.2+Math.sin(t*3.1+(h&1023)*.01+j)*.5;
@@ -1709,7 +1767,7 @@ function drawAmbient(t,x0,y0,x1,y1){
 function drawAmbientTop(dt,t,x0,y0,x1,y1){
   dt=Math.min(dt||0,.1);const nf=nightF(),L=x0*T,R=(x1+1)*T,U=y0*T,D=(y1+1)*T;
   // ใบไม้ปลิวลงมาตามลม แล้วนอนพื้นสักพักก่อนจางหาย
-  if(ambLeaves.length<7&&Math.random()<dt*.9)ambLeaves.push({x:L+Math.random()*(R-L),y:U+Math.random()*(D-U),z:35+Math.random()*35,vz:-(6+Math.random()*5),r:Math.random()*6.28,s:Math.random()*6.28,c:AMB_LC[Math.random()*5|0],l:0,lt:0,len:5+Math.random()*2.5});
+  if(ambLeaves.length<[7,5,20,0][season()]&&Math.random()<dt*(season()===2?3.2:.9))ambLeaves.push({x:L+Math.random()*(R-L),y:U+Math.random()*(D-U),z:35+Math.random()*35,vz:-(6+Math.random()*5),r:Math.random()*6.28,s:Math.random()*6.28,c:AMB_LC[Math.random()*5|0],l:0,lt:0,len:5+Math.random()*2.5});
   for(let i=ambLeaves.length-1;i>=0;i--){const a=ambLeaves[i];a.l+=dt;
     if(a.z>0){const w=windAt(a.x,a.y,t);a.x+=(12+w*22)*dt;a.y+=(4+Math.sin(a.l*2+a.s)*10)*dt;a.z+=a.vz*dt;a.s+=dt*(3+w*2);a.r+=dt*Math.sin(a.l*1.7+a.s)*1.5}else{a.z=0;a.lt+=dt}
     if(a.lt>3||a.x<L-200||a.x>R+200||a.y<U-200||a.y>D+200){ambLeaves.splice(i,1);continue}
@@ -1717,7 +1775,7 @@ function drawAmbientTop(dt,t,x0,y0,x1,y1){
     ctx.globalAlpha=fade;ctx.save();ctx.translate(a.x,a.y-a.z);ctx.rotate(a.r);ctx.scale(1,a.z>0?.3+.7*Math.abs(Math.cos(a.s)):1);leafShape(ctx,0,0,a.len,a.len*.45,0,a.c);ctx.restore()}
   ctx.globalAlpha=1;
   // ผีเสื้อบินผ่านตอนกลางวัน
-  if(nf<.4&&flutter.length<2&&Math.random()<dt*.12){const e=Math.random()<.5;flutter.push({x:e?L-40:L+Math.random()*(R-L),y:e?U+Math.random()*(D-U):U-40,a:e?Math.random()-.5:1.57+Math.random()-.5,ph:Math.random()*6,c:BF_C[Math.random()*5|0],t:0,z:18+Math.random()*10})}
+  if(nf<.4&&season()<2&&flutter.length<2&&Math.random()<dt*.12){const e=Math.random()<.5;flutter.push({x:e?L-40:L+Math.random()*(R-L),y:e?U+Math.random()*(D-U):U-40,a:e?Math.random()-.5:1.57+Math.random()-.5,ph:Math.random()*6,c:BF_C[Math.random()*5|0],t:0,z:18+Math.random()*10})}
   for(let i=flutter.length-1;i>=0;i--){const b=flutter[i];b.t+=dt;b.ph+=dt*(16+Math.sin(b.t*1.3)*4);b.a+=Math.sin(b.t*.9+b.ph*.05)*dt*1.4;const sp=38+Math.sin(b.ph*.5)*10;b.x+=Math.cos(b.a)*sp*dt;b.y+=Math.sin(b.a)*sp*dt;
     if(b.t>4&&(b.x<L-120||b.x>R+120||b.y<U-120||b.y>D+120)){flutter.splice(i,1);continue}
     const z=b.z+Math.sin(b.ph*.5)*4,f=.2+.8*Math.abs(Math.sin(b.ph));
@@ -1744,6 +1802,7 @@ function render(dt){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0c100a';ctx.fillRect(0,0,W,H);
   ctx.setTransform(DPR*SCALE,0,0,DPR*SCALE,-G.camX*DPR*SCALE,-G.camY*DPR*SCALE);
   drawChunks('s',Math.max(0,G.camX/T|0),Math.max(0,G.camY/T|0),Math.min(N-1,(G.camX+vw)/T|0),Math.min(N-1,(G.camY+vh)/T|0),'#5a9a3e');
+  seasTint(G.camX,G.camY,vw,vh);
   // ประกายน้ำ
   ctx.fillStyle='rgba(255,255,255,.4)';
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*N+x;if(terrain[i]!==WATER||vis[i]>200)continue;const h=hashv[i],o=Math.sin(t*1.4+h)*6;ctx.globalAlpha=.25+.25*Math.sin(t*2+h*.7);ctx.fillRect(x*T+7+o,y*T+7+(h&15),9,1.4);ctx.fillRect(x*T+16-o,y*T+20+(h&7),6,1.2);
@@ -1774,7 +1833,7 @@ function render(dt){
   const warm=ph>DAY_LEN-35&&ph<DAY_LEN?(ph-(DAY_LEN-35))/35*(1-nf):(ph<12&&t>CYCLE?(1-ph/12)*.6:0);
   drawClouds(nf);if(warm>0){ctx.fillStyle='rgba(255,130,40,'+(warm*.2)+')';ctx.fillRect(0,0,W,H)}
   if(nf>0){const g=ctx.createRadialGradient(sx,sy,40,sx,sy,Math.max(W,H)*.6);g.addColorStop(0,'rgba(20,30,90,'+(nf*.16)+')');g.addColorStop(1,'rgba(6,10,44,'+(nf*.62)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-  drawMotes(nf);
+  drawMotes(nf);drawSnow(nf);
   const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,10,0,.4)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(G.fade>0){ctx.fillStyle='rgba(0,0,0,'+G.fade+')';ctx.fillRect(0,0,W,H)}
   drawMini(dt);drawHud();
@@ -1808,7 +1867,7 @@ function comeBack(){
 }
 function critDawn(){
   comeBack();
-  for(const c of G.crit){if(c.k==='aphid')c.n=6;if(c.k==='centipede'){c.st=4;c.x=c.hx;c.y=c.hy}}
+  for(const c of G.crit){if(c.k==='centipede'){c.st=4;c.x=c.hx;c.y=c.hy}}
   const rng=Math.random;
   for(const tw of G.crit.filter(c=>c.k==='twig')){let n=G.crit.filter(c=>c.k==='termite'&&c.home===tw).length;while(n++<5)G.crit.push({k:'termite',x:tw.hx+(rng()-.5)*40,y:tw.hy+(rng()-.5)*40,hx:tw.hx,hy:tw.hy,a:rng()*6,st:0,t:0,ph:0,cd:0,home:tw})}
   const sp=G.crit.filter(c=>c.k==='springtail').length,leaf=[];if(sp<15){for(let i=0;i<400&&leaf.length<15-sp;i++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0);if(terrain[y*N+x]===LEAF&&dist[y*N+x]>8&&dist[y*N+x]<65535)leaf.push([x,y])}
@@ -1825,7 +1884,7 @@ function critHidden(){const p=G.player,pi=(p.y/T|0)*N+(p.x/T|0);return G.under||
 function updateCritters(dt){
   const p=G.player,out=!G.under,night=nightF()>.5,hidden=critHidden();let pMul=1;
   for(let i=G.slime.length-1;i>=0;i--){const s=G.slime[i];s.t-=dt;if(s.t<=0)G.slime.splice(i,1);else if(out&&Math.abs(s.x-p.x)<10&&Math.abs(s.y-p.y)<10)pMul=Math.min(pMul,.55)}
-  if(night&&G.time%CYCLE>DAY_LEN+12&&G.raidDay!==dayNum()&&dayNum()>=3){G.raidDay=dayNum();let best=null,bd=1e9;
+  if(night&&G.time%CYCLE>DAY_LEN+12&&G.raidDay!==dayNum()&&dayNum()>=3&&!isWinter()){G.raidDay=dayNum();let best=null,bd=1e9;
     for(const c of G.crit)if(c.k==='centipede'&&c.st===0){const d=dist[(c.y/T|0)*N+(c.x/T|0)];if(d<bd){bd=d;best=c}}
     if(best){best.st=5;best.wt=undefined;best.hf=new Uint16Array(N*N);bfsField(best.hf,best.x/T|0,best.y/T|0);toast(tr('raid_warn'),7000);sfx('alert')}}
   for(let i=G.crit.length-1;i>=0;i--){
@@ -1882,7 +1941,7 @@ function updateCritters(dt){
         if(d<.45*T){if(w.pit!==i){w.pit=i;if(Math.random()<.3){G.workers.splice(k,1);c.st=3;c.t=40;note(tr('ate_al'),20);sfx('chomp');break}}}else if(w.pit===i&&d>R)w.pit=-1}
       break}
     case 'centipede':{
-      if(!night){if(c.st!==4&&Math.hypot(c.x-c.hx,c.y-c.hy)<T){c.st=4}else if(c.st!==4){c.a=Math.atan2(c.hy-c.y,c.hx-c.x);moveEnt(c,Math.cos(c.a)*60*dt,Math.sin(c.a)*60*dt,6);chainFollow(c,CGAP)}break}
+      if(!night||(isWinter()&&c.st!==5&&c.st!==6)){if(c.st!==4&&Math.hypot(c.x-c.hx,c.y-c.hy)<T){c.st=4}else if(c.st!==4){c.a=Math.atan2(c.hy-c.y,c.hx-c.x);moveEnt(c,Math.cos(c.a)*60*dt,Math.sin(c.a)*60*dt,6);chainFollow(c,CGAP)}break}
       if(c.st===4){c.st=0;c.x=c.hx;c.y=c.hy;for(const s of c.seg){s.x=c.x;s.y=c.y}}
       if(c.st===6){c.ph+=dt*14;const tx=c.x/T|0,ty=c.y/T|0,f=c.hf,dn=f?f[ty*N+tx]:65535;
         if(dn<=1){c.st=3;c.t=40;c.hf=null;break}

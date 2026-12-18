@@ -14,6 +14,7 @@ An ant colony game for iPad and desktop. Runs in the browser, nothing to install
 - ในรัง ดันดินค้างไว้เพื่อขุดขยายห้อง · Inside, push against soil to dig bigger rooms
 - รอยกลิ่นสีม่วงพามดงานไปขนอาหารต่อ · Your purple scent trail leads workers to the food
 - ระวังแมงมุม ซ่อนตัวในกองใบไม้ได้ · Watch out for spiders; hide in leaf piles
+- มีสี่ฤดู ฤดูละ 9 วันในเกม (1 วันในเกม = 10 วัน) ตุนอาหารให้พอก่อนฤดูหนาว · Four seasons of 9 game days each (one game day = 10 days); stock the pantry before winter
 - มดเหลืองจากอีกรังออกมาแย่งอาหาร และยกพลมาปล้นคลังทุก 3 วัน (เริ่มวันที่ 4) สู้ ขโมยเสบียงคืน หรือไล่ให้หมดรังก็ได้ · Yellow ants from a rival nest compete for food and raid your pantry every third day (from day 4); fight them, steal their supplies, or drive the whole nest out
 
 ปุ่มภาษา เสียง และดนตรีอยู่ที่หน้าแรกและในเมนูรัง
