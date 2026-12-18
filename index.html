@@ -304,6 +304,11 @@ const L={th:{
   big_need:'ต้องใช้มด {1} ตัวช่วยกันลาก (ตอนนี้มี {0}) · กด 📣 เรียกมดงาน',big_home:'🎉 ลาก{0}ถึงรังแล้ว! แตกเป็น {1} ชิ้น มดงานกำลังขนเข้าคลัง',
   big_candy:'ลูกอมเม็ดใหญ่',big_bug:'ซากด้วงตัวใหญ่',big_seed:'ลูกโอ๊ก',big_cater:'ซากหนอนผีเสื้อ',big_bee:'ซากผึ้ง',big_hopper:'ซากตั๊กแตน',big_cicada:'ซากจักจั่น',big_dfly:'ซากแมลงปอ',
   big_see:'พบ{0}! ต้องใช้มด {1} ตัวช่วยกันลาก ได้อาหาร {2} ชิ้น',
+  n_frog:'กบ',n_lizard:'กิ้งก่า',w_frog:'กบ',w_lizard:'กิ้งก่า',tough:'กัดไม่เข้า!',tough_hint:'หนังหนา มดงานกัดไม่เข้า! ต้องพามดทหารมา เล่นเป็นมดทหาร หรือกด 📣 เรียกพวกมารุม',
+  fact_frog:'🐸 พบกบ! มันนั่งนิ่งรออยู่ริมน้ำ แล้วตวัดลิ้นเหนียวจับแมลงในพริบตา · เห็นเครื่องหมาย ! ให้รีบวิ่งหนีให้พ้นระยะลิ้น · ตัวใหญ่เกินจะสู้ตัวเดียว ต้องให้มดทหารช่วยกันไล่',
+  fact_lizard:'🦎 พบกิ้งก่า! วิ่งเร็วกว่าเรา ออกล่าตอนกลางวัน กลางคืนนอนหลับ · หลบในกองใบไม้จะรอด · ถ้าโดนมดทหารรุมกัดมากๆ มันจะสลัดหางทิ้งแล้วหนี',
+  frog_gone:'💦 กบกระโดดหนีลงน้ำไปแล้ว! ริมน้ำตรงนี้ปลอดภัยไปอีกหลายวัน',lizard_gone:'🦎 กิ้งก่าสลัดหางทิ้งแล้วหนีไป! หางที่ยังดิ้นอยู่เป็นเนื้อ 3 ชิ้น ขนกลับรังได้',
+  ate_frog:'🐸 กบตวัดลิ้นกินมดงานของเราไป 1 ตัว!',ate_lizard:'🦎 กิ้งก่ากินมดงานของเราไป 1 ตัว!',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · เดินลงปากรูเพื่อบุกเข้าไปข้างในได้ พามดทหารตามไปด้วยจะปลอดภัยกว่า',
@@ -389,6 +394,11 @@ const L={th:{
   big_need:'It takes {1} ants to haul this (now {0}) · press 📣 to call workers',big_home:'🎉 The {0} is home! It broke into {1} pieces and the workers are carrying them in.',
   big_candy:'giant candy',big_bug:'big beetle',big_seed:'acorn',big_cater:'dead caterpillar',big_bee:'dead bee',big_hopper:'dead grasshopper',big_cicada:'dead cicada',big_dfly:'dead dragonfly',
   big_see:'A {0}! It takes {1} ants to haul and gives {2} pieces of food.',
+  n_frog:'Frog',n_lizard:'Lizard',w_frog:'frog',w_lizard:'lizard',tough:'Too tough!',tough_hint:'Its skin is too thick for a worker to bite! Bring soldiers, play as a soldier, or press 📣 to call the others.',
+  fact_frog:'🐸 A frog! It sits still by the water, then flicks out a sticky tongue in a blink · When you see the ! run out of tongue range · Too big to fight alone: get soldiers to drive it off.',
+  fact_lizard:'🦎 A lizard! It is faster than you, hunts by day and sleeps at night · Hide in leaf litter to be safe · If soldiers bite it enough it drops its tail and runs.',
+  frog_gone:'💦 The frog jumped back into the water! This bank is safe for a few days.',lizard_gone:'🦎 The lizard dropped its tail and ran! The wriggling tail is 3 pieces of meat to carry home.',
+  ate_frog:'🐸 A frog snapped up one of our workers!',ate_lizard:'🦎 A lizard ate one of our workers!',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · Walk into the hole to go inside. It is safer with soldiers following you.',
@@ -585,7 +595,7 @@ function hatch(l){
 // ===================== มดทหาร =====================
 // ตัวเลขคู่ (0,2,..) เฝ้ารัง  ตัวเลขคี่ (1,3,..) เดินตามคุ้มกันเรา
 function mkSoldier(){return{x:(NC+.5)*T+(Math.random()-.5)*60,y:(NC+2.5)*T+(Math.random()-.5)*40,a:Math.random()*6,ph:0,t:0,gx:(NC+.5)*T,gy:(NC+3)*T,hp:SOL_HP,atk:null,hitCd:0,hurtCd:1.2,heal:0,lunge:0}}
-const SOL_HP=5,isPred=o=>!o.k||o.k==='centipede'||!!o.rv;
+const SOL_HP=5,isPred=o=>!o.k||o.k==='centipede'||o.k==='frog'||o.k==='lizard'||!!o.rv,isTough=o=>o.k==='frog'||o.k==='lizard';
 const predAwake=o=>o.rv?true:o.k?(o.st===0||o.st===1||o.st===5):o.st!==3;
 function updateSoldiers(dt){
   const p=G.player,nx=(NC+.5)*T,ny=(NC+.5)*T;
@@ -687,7 +697,7 @@ function dropFood(){
   if(p.carryV){G.foods.push({x,y,type:'crumb',n:p.carryV});p.carryV=0}else if(f)f.n++;else G.foods.push({x,y,type:p.carry,n:1}); p.carry=null;p.pickCd=1.2;sfx('drop');
 }
 // ===================== การต่อสู้ =====================
-const FOE_HP={spider:16,centipede:18,antlion:8,millipede:5,snail:5,pillbug:4,cricket:3,ladybug:2,yant:3,ysol:12},FOE_MEAT={spider:5,centipede:5,antlion:3,millipede:2,snail:2,pillbug:1,cricket:2,ladybug:1};
+const FOE_HP={spider:16,centipede:18,antlion:8,millipede:5,snail:5,pillbug:4,cricket:3,ladybug:2,yant:3,ysol:12,frog:40,lizard:44},FOE_MEAT={spider:5,centipede:5,antlion:3,millipede:2,snail:2,pillbug:1,cricket:2,ladybug:1};
 const foeKind=o=>o.k||'spider',foeName=o=>o.k?tr('n_'+o.k):tr('w_spider');
 function eachFoe(fn){for(const s of G.spiders)fn(s);for(const r of G.rivals)fn(r);for(const c of G.crit)if(FOE_HP[c.k]&&c.st!==4)fn(c)}
 function nearFoe(x,y,r){let best=null,bd=r;eachFoe(o=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;best=o}});return best}
@@ -695,6 +705,7 @@ function foeAlive(o){return o&&(o.rv?G.rivals.includes(o):o.k?G.crit.includes(o)
 function damage(o,n,byPlayer,src){
   const k=foeKind(o);
   if((k==='pillbug'||k==='snail')&&o.st===1&&Math.random()<.5){floatText(o.x,o.y-14,tr('clang'),'#dfe6f0');sfx('thud');return}
+  if(isTough(o)&&byPlayer&&G.role!=='s'){floatText(o.x,o.y-20,tr('tough'),'#dfe6f0');sfx('thud');note(tr('tough_hint'),14);return}   // หนังหนา: มดงานกัดไม่เข้า ต้องมดทหารหรือเรียกพวก
   if(o.hp===undefined)o.hp=FOE_HP[k];o.hp-=n;o.hpT=G.time;o.hitT=.18;
   floatText(o.x+(Math.random()-.5)*10,o.y-16,'-'+n,'#ffd0c0');puff(o.x,o.y,7,'#fff',110,.35,1.8);puff(o.x,o.y,4,'#d9584a',70,.5,2);sfx('bite');
   // สัตว์ตอบโต้ตามนิสัย
@@ -709,6 +720,10 @@ function damage(o,n,byPlayer,src){
 }
 function killFoe(o){
   if(o.rv){rvKilled(o);return}
+  if(isTough(o)){   // ไล่ไปได้ ไม่ตาย: กบโดดลงน้ำ กิ้งก่าสลัดหางทิ้ง (หางเป็นเนื้อ) แล้วหายไป 3 วัน
+    G.crit.splice(G.crit.indexOf(o),1);if(o.id!=null&&G.tplC[o.id])G.gone.c[o.id]=dayNum();if(G.tgt===o)G.tgt=null;
+    if(o.k==='lizard'){G.foods.push({x:o.x/T,y:o.y/T,type:'meat',n:3});puff(o.x,o.y,22,'#fff2c8',160,.8,3);sfx('hatch')}else{puff(o.x,o.y,30,'#9fd8f0',190,.9,3.2);sfx('hop')}
+    toast(tr(o.k+'_gone'),7000);return}
   const k=foeKind(o),n=FOE_MEAT[k],name=foeName(o);
   if(o.k)G.crit.splice(G.crit.indexOf(o),1);else G.spiders.splice(G.spiders.indexOf(o),1);
   if(o.id!=null&&(o.k?G.tplC[o.id]:G.tplS[o.id]))G.gone[o.k?'c':'s'][o.id]=dayNum();
@@ -740,7 +755,7 @@ function updateFight(dt){
 function drawFight(){
   const p=G.player;
   if(G.ring>0){const k=1-G.ring;ctx.strokeStyle='rgba(255,90,70,'+(G.ring*.8)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,20+k*9*T,0,6.3);ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,10+k*5*T,0,6.3);ctx.stroke()}
-  const o=G.tgt;if(o){const R=o.k==='centipede'?30:foeKind(o)==='spider'?24:15;ctx.strokeStyle='rgba(255,80,60,'+(.6+.3*Math.sin(G.time*8))+')';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.lineDashOffset=-G.time*20;ctx.beginPath();ctx.arc(o.x,o.y,R,0,6.3);ctx.stroke();ctx.setLineDash([])}
+  const o=G.tgt;if(o){const R=o.k==='centipede'?30:isTough(o)?34:foeKind(o)==='spider'?24:15;ctx.strokeStyle='rgba(255,80,60,'+(.6+.3*Math.sin(G.time*8))+')';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.lineDashOffset=-G.time*20;ctx.beginPath();ctx.arc(o.x,o.y,R,0,6.3);ctx.stroke();ctx.setLineDash([])}
   if(p.lunge>0&&o){const a=p.a,k=p.lunge/.2;ctx.strokeStyle='rgba(255,255,255,'+k+')';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.arc(o.x-Math.cos(a)*4,o.y-Math.sin(a)*4,11,a-1.1,a+1.1);ctx.stroke()}
   eachFoe(o=>{const mx=FOE_HP[foeKind(o)];if(o.hp===undefined||o.hp>=mx)return;const ti=(o.y/T|0)*N+(o.x/T|0);if(vis[ti]>110)return;
     const w=mx>=10?34:24,x=o.x-w/2,y=o.y-(mx>=10?30:20),f=Math.max(0,o.hp/mx);ctx.fillStyle='rgba(20,10,5,.75)';ctx.fillRect(x-1.5,y-1.5,w+3,6);ctx.fillStyle=f>.5?'#7ed957':f>.25?'#ffc23a':'#ff5a45';ctx.fillRect(x,y,w*f,3);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,y,w*f,1)});
@@ -2136,9 +2151,9 @@ function render(dt){
   drawMini(dt);drawHud();
 }
 // ===================== สัตว์อื่นๆ ในสวน =====================
-const CRIT_KINDS=['pillbug','snail','millipede','cricket','aphid','ladybug','springtail','termite','antlion','centipede'];
+const CRIT_KINDS=['pillbug','snail','millipede','cricket','aphid','ladybug','springtail','termite','antlion','centipede','frog','lizard'];
 function genCritters(seed){
-  const rng=mulberry((seed^0x5bd1e995)>>>0),out=[],used=new Set();
+  let rng=mulberry((seed^0x5bd1e995)>>>0);const out=[],used=new Set();
   const pick=(ok,dmin,dmax)=>{for(let n=0;n<3000;n++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0),i=y*N+x,d=dist[i];
       if(d<dmin||d>dmax||d===65535||used.has(i)||!ok(x,y,terrain[i]))continue;used.add(i);return[x,y]}return null};
   const near=(x,y,t,r)=>{for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++)if(tAt(xx,yy)===t)return true;return false};
@@ -2154,6 +2169,10 @@ function genCritters(seed){
   for(let i=0;i<4;i++){const tw=mk('twig',pick((x,y,t)=>t===GRASS||t===DIRT,15,400),{a:rng()*3.14});if(!tw)continue;tw.col=out.length;for(let j=0;j<5;j++)mk('termite',[tw.hx/T|0,tw.hy/T|0],{x:tw.hx+(rng()-.5)*40,y:tw.hy+(rng()-.5)*40,home:tw})}
   for(let i=0;i<5;i++)mk('antlion',pick((x,y,t)=>t===DIRT,13,400));
   for(let i=0;i<3;i++)mk('centipede',pick((x,y,t)=>open(t)&&near(x,y,STONE,1),22,400)||pick((x,y,t)=>t===LEAF,22,400),{st:4});
+  {const r0=rng,r2=mulberry((seed^0x2f6b1d37)>>>0);rng=r2;
+    for(let i=0;i<3;i++)mk('frog',pick((x,y,t)=>open(t)&&near(x,y,WATER,1),15,400),{t:2+r2()*4});
+    for(let i=0;i<2;i++){const c=mk('lizard',pick((x,y,t)=>open(t)&&near(x,y,STONE,1),18,400));if(c){c.seg=[];for(let q=0;q<8;q++)c.seg.push({x:c.x-q*LGAP,y:c.y})}}
+    rng=r0}
   for(const c of out)if(c.k==='millipede'||c.k==='centipede'){const L=c.k==='millipede'?11:18;c.seg=[];for(let s=0;s<L;s++)c.seg.push({x:c.x-s*3,y:c.y})}
   return out;
 }
@@ -2174,6 +2193,7 @@ function wander(c,dt,sp,R){
   c.t-=dt;if(c.t<=0){c.t=.8+Math.random()*2.2;c.a+=(Math.random()-.5)*2.4;if(Math.hypot(c.x-c.hx,c.y-c.hy)>R)c.a=Math.atan2(c.hy-c.y,c.hx-c.x)}
   const ox=c.x,oy=c.y;moveEnt(c,Math.cos(c.a)*sp*dt,Math.sin(c.a)*sp*dt,5);if(Math.abs(c.x-ox)+Math.abs(c.y-oy)<sp*dt*.3)c.a+=1.6+Math.random();c.ph+=dt*sp*.25;
 }
+const LGAP=12;     // ระยะห่างข้อกระดูกสันหลังของกิ้งก่า
 const CGAP=6.2;   // ระยะห่างปล้องของตะขาบ
 function chainFollow(c,gap){c.seg[0].x=c.x;c.seg[0].y=c.y;for(let i=1;i<c.seg.length;i++){const a=c.seg[i-1],b=c.seg[i],d=Math.hypot(b.x-a.x,b.y-a.y)||1;if(d>gap){b.x=a.x+(b.x-a.x)/d*gap;b.y=a.y+(b.y-a.y)/d*gap}}}
 function discover(c){const k=c.k==='twig'?'termite':c.k;if(G.seen['c_'+k]||G.time-(G.factT||-99)<6)return;G.factT=G.time;G.seen['c_'+k]=1;toast(tr('fact_'+k),9000);sfx('discover')}
@@ -2237,6 +2257,39 @@ function updateCritters(dt){
       if(c.st===0)for(let k=G.workers.length-1;k>=0;k--){const w=G.workers[k],d=Math.hypot(w.x-c.x,w.y-c.y);
         if(d<.45*T){if(w.pit!==i){w.pit=i;if(Math.random()<.3){G.workers.splice(k,1);c.st=3;c.t=40;note(tr('ate_al'),20);sfx('chomp');break}}}else if(w.pit===i&&d>R)w.pit=-1}
       break}
+    case 'frog':{
+      if(isWinter()){c.st=4;break}if(c.st===4)c.st=0;
+      c.cd=Math.max(0,c.cd-dt);c.tt=Math.max(0,(c.tt||0)-dt);
+      if(c.hop>0){c.hop=Math.max(0,c.hop-dt*2.2);const k=1-c.hop;c.x=c.fx+(c.gx-c.fx)*k;c.y=c.fy+(c.gy-c.fy)*k;break}
+      if(c.st===5){c.t-=dt;if(c.t<=0){c.st=0;c.t=2}break}
+      if(c.st===1){c.t-=dt;const tg=c.tg==='p'?p:c.tg,ok=c.tg==='p'?out&&!hidden:G.workers.includes(tg);
+        if(ok)c.a=Math.atan2(tg.y-c.y,tg.x-c.x);
+        if(c.t<=0){c.st=0;c.cd=2.5;c.t=3;c.tt=.28;
+          if(ok&&Math.hypot(tg.x-c.x,tg.y-c.y)<3.9*T){c.tx2=tg.x;c.ty2=tg.y;sfx('catch');
+            if(c.tg==='p'){if(!hurt(c.x,c.y,'frog')&&p.inv>1.5){const d=Math.hypot(p.x-c.x,p.y-c.y)||1;p.kx=(c.x-p.x)/d*240;p.ky=(c.y-p.y)/d*240}c.cd=3.5}
+            else{G.workers.splice(G.workers.indexOf(tg),1);c.st=5;c.t=25;note(tr('ate_frog'),20);sfx('chomp')}}
+          else{c.tx2=c.x+Math.cos(c.a)*3.4*T;c.ty2=c.y+Math.sin(c.a)*3.4*T}}
+        break}
+      if(c.cd<=0){let tg=null,bd=3.2*T;if(out&&!hidden&&dp<bd){bd=dp;tg='p'}for(const w of G.workers){const d=Math.hypot(w.x-c.x,w.y-c.y);if(d<bd){bd=d;tg=w}}
+        if(tg){c.st=1;c.tg=tg;c.t=.6;if(vis[(c.y/T|0)*N+(c.x/T|0)]<100)sfx('alert');break}}
+      c.t-=dt;if(c.t<=0){c.t=5+Math.random()*5;for(let q=0;q<6;q++){const an=Math.random()*6.28,R=(1+Math.random()*1.6)*T,x=c.hx+Math.cos(an)*R,y=c.hy+Math.sin(an)*R,tt=tAt(x/T|0,y/T|0);
+          if(tt===GRASS||tt===DIRT||tt===LEAF){c.fx=c.x;c.fy=c.y;c.gx=x;c.gy=y;c.hop=1;c.a=Math.atan2(y-c.y,x-c.x);if(vis[(c.y/T|0)*N+(c.x/T|0)]<100)sfx('hop');break}}}
+      break}
+    case 'lizard':{
+      if(isWinter()){c.st=4;break}if(c.st===4)c.st=0;
+      c.cd=Math.max(0,c.cd-dt);
+      if(night){if(c.st!==5)c.st=3;else{c.t-=dt;if(c.t<=0)c.st=3}chainFollow(c,LGAP);break}
+      if(c.st===3)c.st=0;
+      if(c.st===5){c.t-=dt;if(c.t<=0)c.st=0;chainFollow(c,LGAP);break}
+      if(c.st===1){const tg=c.tg==='p'?p:c.tg,ok=c.tg==='p'?out&&!hidden:G.workers.includes(tg);c.t-=dt;
+        if(!ok||c.t<=0){c.st=0;c.cd=4;c.t=1}
+        else{const dx=tg.x-c.x,dy=tg.y-c.y,d=Math.hypot(dx,dy)||1;c.a=Math.atan2(dy,dx);moveEnt(c,dx/d*132*dt,dy/d*132*dt,7);c.ph+=dt*24;
+          if(d<.8*T){if(c.tg==='p'){hurt(c.x,c.y,'lizard');c.st=0;c.cd=3.5;c.t=1}else{G.workers.splice(G.workers.indexOf(tg),1);c.st=5;c.t=30;note(tr('ate_lizard'),20);sfx('chomp')}}}
+        chainFollow(c,LGAP);break}
+      if(c.cd<=0){let tg=null,bd=4.5*T;if(out&&!hidden&&dp<bd){bd=dp;tg='p'}for(const w of G.workers){const d=Math.hypot(w.x-c.x,w.y-c.y);if(d<3.5*T&&d<bd){bd=d;tg=w}}
+        if(tg){c.st=1;c.tg=tg;c.t=2.4;if(vis[(c.y/T|0)*N+(c.x/T|0)]<100)sfx('alert');chainFollow(c,LGAP);break}}
+      c.bt=(c.bt||0)-dt;if(c.bt<-3.5)c.bt=2+Math.random()*3;if(c.bt>0)wander(c,dt,34,6*T);
+      chainFollow(c,LGAP);break}
     case 'centipede':{
       if(!night||(isWinter()&&c.st!==5&&c.st!==6)){if(c.st!==4&&Math.hypot(c.x-c.hx,c.y-c.hy)<T){c.st=4}else if(c.st!==4){c.a=Math.atan2(c.hy-c.y,c.hx-c.x);moveEnt(c,Math.cos(c.a)*60*dt,Math.sin(c.a)*60*dt,6);chainFollow(c,CGAP)}break}
       if(c.st===4){c.st=0;c.x=c.hx;c.y=c.hy;for(const s of c.seg){s.x=c.x;s.y=c.y}}
@@ -2372,6 +2425,43 @@ function drawCritMobile(x0,y0,x1,y1){
     case 'ladybug':{const fly=c.st===2,z=fly?8:0;shadow(6,4);ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.a);if(fly){ctx.fillStyle='rgba(230,235,255,.55)';const fl=Math.sin(c.ph)*.5;[-1,1].forEach(sd=>{ctx.beginPath();ctx.ellipse(-3,sd*7,7,3.2,sd*(.5+fl),0,6.3);ctx.fill()})}ctx.drawImage(S.ladybug,-8,-7,16,14);ctx.restore();break}
     case 'springtail':{const z=c.st===1?Math.sin(c.jt*Math.PI)*14:0;ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(c.x,c.y+1.5,3,1.5,0,0,6.3);ctx.fill();ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.st===1?c.jt*12:c.a);ctx.drawImage(S.spring,-6,-4,12,8);ctx.restore();break}
     case 'termite':shadow(5,2.5);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.drawImage(S.termite,-8,-5,16,10);ctx.restore();break;
+    case 'frog':{const z=c.hop>0?Math.sin(c.hop*Math.PI)*16:0,full=c.st===5;shadow(29,17);
+      if(c.tt>0){const mx=c.x+Math.cos(c.a)*32,my=c.y+Math.sin(c.a)*32-z,k=Math.sin((1-c.tt/.28)*Math.PI),ex=mx+(c.tx2-mx)*k,ey=my+(c.ty2-my)*k;ctx.lineCap='round';ctx.strokeStyle='#7a2a3c';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(ex,ey);ctx.stroke();ctx.strokeStyle='#f28aa4';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ff9fb6';ctx.beginPath();ctx.arc(ex,ey,4,0,6.3);ctx.fill()}
+      ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.a);{const s=1.8*(1+z*.012);ctx.scale(s,s)}ctx.lineCap='round';ctx.lineJoin='round';
+      const ext=c.hop>0?Math.sin(c.hop*Math.PI):0;
+      for(let sd=-1;sd<=1;sd+=2){ctx.fillStyle='#3d7a2a';ctx.strokeStyle='#234a16';ctx.lineWidth=1;
+        ctx.beginPath();ctx.ellipse(-9-ext*6,sd*12,10+ext*3,5.2,sd*(.55-ext*.4),0,6.3);ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.ellipse(-13-ext*13,sd*(17-ext*3),8,3.4,sd*(-.5+ext*.5),0,6.3);ctx.fill();ctx.stroke();
+        ctx.strokeStyle='#3d7a2a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(9,sd*8);ctx.lineTo(15,sd*14);ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();for(let q=-1;q<=1;q++){ctx.moveTo(15,sd*14);ctx.lineTo(19+q,sd*(15+q*2.2))}ctx.stroke()}
+      {const g=ctx.createRadialGradient(-2,-4,2,0,0,17);g.addColorStop(0,'#9be060');g.addColorStop(.7,'#5aa838');g.addColorStop(1,'#2f6a22');ctx.fillStyle='#1f4212';ctx.beginPath();ctx.ellipse(0,0,16,full?14.5:12.5,0,0,6.3);ctx.fill();ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,15,full?13.5:11.5,0,0,6.3);ctx.fill()}
+      ctx.fillStyle='rgba(30,70,20,.55)';[[-6,-4,2.6],[-2,5,2.2],[4,-6,1.8],[-10,3,1.8],[5,4,1.5]].forEach(q=>{ctx.beginPath();ctx.arc(q[0],q[1],q[2],0,6.3);ctx.fill()});
+      ctx.strokeStyle='rgba(215,240,150,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(8,0);ctx.stroke();
+      ctx.fillStyle='#1f4212';ctx.beginPath();ctx.ellipse(12,0,9.5,10.5,0,0,6.3);ctx.fill();ctx.fillStyle='#6cbc42';ctx.beginPath();ctx.ellipse(12,0,8.6,9.6,0,0,6.3);ctx.fill();
+      {const pu=1+Math.sin(c.ph+G.time*4)*.12;ctx.fillStyle='rgba(235,245,190,.55)';ctx.beginPath();ctx.ellipse(18,0,2.6*pu,6*pu,0,0,6.3);ctx.fill()}
+      for(let sd=-1;sd<=1;sd+=2){ctx.fillStyle='#1f4212';ctx.beginPath();ctx.arc(13,sd*7.4,5,0,6.3);ctx.fill();ctx.fillStyle=c.st===1?'#ffd23a':'#d6e24a';ctx.beginPath();ctx.arc(13,sd*7.4,4,0,6.3);ctx.fill();
+        if(full){ctx.strokeStyle='#14240c';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(10.5,sd*7.4);ctx.lineTo(15.5,sd*7.4);ctx.stroke()}else{ctx.fillStyle='#10180a';ctx.beginPath();ctx.ellipse(13.6,sd*7.4,1.5,2.8,0,0,6.3);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(12,sd*7.4-1.4,.9,0,6.3);ctx.fill()}}
+      ctx.restore();
+      if(c.st===1){ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(40,8,4,.85)';ctx.strokeText('!',c.x,c.y-34);ctx.fillStyle='#ff4a3d';ctx.fillText('!',c.x,c.y-34)}else if(full){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('😋',c.x,c.y-34)}
+      break}
+    case 'lizard':{const sg=c.seg,n=sg.length,asleep=c.st===3,dir=i=>{const a=sg[Math.max(0,i-1)],b=sg[Math.min(n-1,i+1)];return Math.atan2(a.y-b.y,a.x-b.x)};
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<n;i++){const q=sg[i];ctx.beginPath();ctx.arc(q.x+3,q.y+5,i<4?10.5:9-i*.9,0,6.3);ctx.fill()}
+      for(let pass=0;pass<2;pass++){ctx.strokeStyle=pass?'#93a552':'#3a4418';
+        for(let i=n-1;i>=4;i--){ctx.lineWidth=(pass?0:2.4)+Math.max(1.6,13.5-(i-3)*2.9);ctx.beginPath();ctx.moveTo(sg[i].x,sg[i].y);ctx.lineTo(sg[i-1].x,sg[i-1].y);ctx.stroke()}}
+      for(let pass=0;pass<2;pass++){ctx.strokeStyle=pass?'#93a552':'#3a4418';ctx.lineWidth=pass?4:6.4;ctx.beginPath();
+        [1,3].forEach((i,li)=>{const q=sg[i],a=dir(i),cx=Math.cos(a),cy=Math.sin(a);for(let sd=-1;sd<=1;sd+=2){const sw=asleep?0:Math.sin(c.ph+li*3.14+(sd>0?0:3.14))*4,kx=q.x-cy*sd*15+cx*sw,ky=q.y+cx*sd*15+cy*sw,fx=kx+cx*(li?-5:6)-cy*sd*4,fy=ky+cy*(li?-5:6)+cx*sd*4;
+          ctx.moveTo(q.x,q.y);ctx.lineTo(kx,ky);ctx.lineTo(fx,fy)}});ctx.stroke()}
+      for(let pass=0;pass<2;pass++){ctx.strokeStyle=pass?'#93a552':'#3a4418';ctx.lineWidth=pass?16:19;ctx.beginPath();ctx.moveTo(sg[0].x,sg[0].y);for(let i=1;i<=3;i++)ctx.lineTo(sg[i].x,sg[i].y);ctx.stroke()}
+      ctx.strokeStyle='rgba(58,68,24,.7)';ctx.lineWidth=2;for(let i=1;i<=6;i++){const q=sg[Math.min(n-1,i)],a=dir(i),w=i<4?7:Math.max(1.2,6-(i-3)*1.6);ctx.beginPath();ctx.moveTo(q.x+Math.sin(a)*w,q.y-Math.cos(a)*w);ctx.lineTo(q.x-Math.sin(a)*w,q.y+Math.cos(a)*w);ctx.stroke()}
+      ctx.fillStyle='#d9c36a';for(let i=0;i<=3;i++){const q=sg[i],b=sg[Math.min(n-1,i+1)];for(let k=0;k<2;k++){const x=q.x+(b.x-q.x)*k*.5,y=q.y+(b.y-q.y)*k*.5;ctx.beginPath();ctx.arc(x,y,1.3,0,6.3);ctx.fill()}}
+      {const h=sg[0],a=c.a;ctx.save();ctx.translate(h.x,h.y);ctx.rotate(a);ctx.scale(1.4,1.4);
+        if(c.st===1){const fl=Math.abs(Math.sin(G.time*14));ctx.strokeStyle='#e0506a';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(20+fl*4,-1.6);ctx.moveTo(15,0);ctx.lineTo(20+fl*4,1.6);ctx.stroke()}
+        ctx.fillStyle='#3a4418';ctx.beginPath();ctx.moveTo(-4,-7.8);ctx.quadraticCurveTo(10,-8.5,18,0);ctx.quadraticCurveTo(10,8.5,-4,7.8);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#a3b55e';ctx.beginPath();ctx.moveTo(-4,-6.6);ctx.quadraticCurveTo(9,-7.2,16.4,0);ctx.quadraticCurveTo(9,7.2,-4,6.6);ctx.closePath();ctx.fill();
+        for(let sd=-1;sd<=1;sd+=2){ctx.fillStyle='#2a300f';ctx.beginPath();ctx.arc(5,sd*5.2,2.6,0,6.3);ctx.fill();if(asleep){ctx.strokeStyle='#a3b55e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(3.4,sd*5.2);ctx.lineTo(6.6,sd*5.2);ctx.stroke()}else{ctx.fillStyle=c.st===1?'#ffb03a':'#e8d24a';ctx.beginPath();ctx.arc(5.3,sd*5.2,1.6,0,6.3);ctx.fill();ctx.fillStyle='#10140a';ctx.beginPath();ctx.arc(5.8,sd*5.2,.8,0,6.3);ctx.fill()}}
+        ctx.restore()}
+      if(c.st===1){ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(40,8,4,.85)';ctx.strokeText('!',c.x,c.y-20);ctx.fillStyle='#ff4a3d';ctx.fillText('!',c.x,c.y-20)}else if(asleep){ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('💤',c.x,c.y-20)}else if(c.st===5){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('😋',c.x,c.y-20)}
+      break}
     case 'centipede':drawCentipede(c);
       if(c.st===1||c.st===5){ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(40,8,4,.85)';ctx.strokeText('!',c.x,c.y-20);ctx.fillStyle='#ff4a3d';ctx.fillText('!',c.x,c.y-20)}else if(c.st===3){ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('💤',c.x,c.y-20)}break;
     }
