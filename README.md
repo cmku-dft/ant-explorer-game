@@ -14,6 +14,7 @@ An ant colony game for iPad and desktop. Runs in the browser, nothing to install
 - ในรัง ดันดินค้างไว้เพื่อขุดขยายห้อง · Inside, push against soil to dig bigger rooms
 - รอยกลิ่นสีม่วงพามดงานไปขนอาหารต่อ · Your purple scent trail leads workers to the food
 - ระวังแมงมุม ซ่อนตัวในกองใบไม้ได้ · Watch out for spiders; hide in leaf piles
+- มดเหลืองจากอีกรังออกมาแย่งอาหาร และยกพลมาปล้นคลังทุก 3 วัน (เริ่มวันที่ 4) สู้ ขโมยเสบียงคืน หรือไล่ให้หมดรังก็ได้ · Yellow ants from a rival nest compete for food and raid your pantry every third day (from day 4); fight them, steal their supplies, or drive the whole nest out
 
 ปุ่มภาษา เสียง และดนตรีอยู่ที่หน้าแรกและในเมนูรัง
 Language, sound and music switches are on the title screen and in the nest menu.
