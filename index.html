@@ -305,11 +305,12 @@ const L={th:{
   big_candy:'ลูกอมเม็ดใหญ่',big_bug:'ซากด้วงตัวใหญ่',big_seed:'ลูกโอ๊ก',big_cater:'ซากหนอนผีเสื้อ',big_bee:'ซากผึ้ง',big_hopper:'ซากตั๊กแตน',big_cicada:'ซากจักจั่น',big_dfly:'ซากแมลงปอ',
   big_see:'พบ{0}! ต้องใช้มด {1} ตัวช่วยกันลาก ได้อาหาร {2} ชิ้น',
   n_frog:'กบ',n_lizard:'กิ้งก่า',w_frog:'กบ',w_lizard:'กิ้งก่า',tough:'กัดไม่เข้า!',tough_hint:'หนังหนา มดงานกัดไม่เข้า! ต้องพามดทหารมา เล่นเป็นมดทหาร หรือกด 📣 เรียกพวกมารุม',
-  fact_frog:'🐸 พบกบ! มันนั่งนิ่งรออยู่ริมน้ำ แล้วตวัดลิ้นเหนียวจับแมลงในพริบตา · เห็นเครื่องหมาย ! ให้รีบวิ่งหนีให้พ้นระยะลิ้น · ตัวใหญ่เกินจะสู้ตัวเดียว ต้องให้มดทหารช่วยกันไล่',
-  fact_lizard:'🦎 พบกิ้งก่า! วิ่งเร็วกว่าเรา ออกล่าตอนกลางวัน กลางคืนนอนหลับ · หลบในกองใบไม้จะรอด · ถ้าโดนมดทหารรุมกัดมากๆ มันจะสลัดหางทิ้งแล้วหนี',
-  frog_gone:'💦 กบกระโดดหนีลงน้ำไปแล้ว! ริมน้ำตรงนี้ปลอดภัยไปอีกหลายวัน',lizard_gone:'🦎 กิ้งก่าสลัดหางทิ้งแล้วหนีไป! หางที่ยังดิ้นอยู่เป็นเนื้อ 3 ชิ้น ขนกลับรังได้',
+  fact_frog:'🐸 พบกบ! มันนั่งนิ่งรออยู่ริมน้ำ แล้วตวัดลิ้นเหนียวจับแมลงในพริบตา · เห็นเครื่องหมาย ! ให้รีบวิ่งหนีให้พ้นระยะลิ้น · มดรุมน้อยมันจะหนีลงน้ำ ต้องรุมให้ครบ 5 ตัวถึงจะจัดการได้และได้เนื้อ',
+  fact_lizard:'🦎 พบกิ้งก่า! วิ่งเร็วกว่าเรา ออกล่าตอนกลางวัน กลางคืนนอนหลับ · หลบในกองใบไม้จะรอด · มดรุมน้อยมันจะสลัดหางทิ้งแล้วหนี ต้องรุมให้ครบ 5 ตัวถึงจะจัดการได้',
+  frog_gone:'💦 กบหนีลงน้ำไปได้! มดรุมอยู่แค่ {0} ตัว จับไม่อยู่ · พรุ่งนี้มันจะกลับมา ถ้ารุมครบ {1} ตัวมันจะหนีไม่ได้ และเราจะได้เนื้อ',lizard_gone:'🦎 กิ้งก่าสลัดหางทิ้งแล้วหนีไปได้! มดรุมอยู่แค่ {0} ตัว · ได้หาง 3 ชิ้น พรุ่งนี้มันจะกลับมา ถ้ารุมครบ {1} ตัวมันจะหนีไม่ได้',
   ate_frog:'🐸 กบตวัดลิ้นกินมดงานของเราไป 1 ตัว!',ate_lizard:'🦎 กิ้งก่ากินมดงานของเราไป 1 ตัว!',
   full_short:'เต็ม',
+  pin_ok:'🔒 มดรุมครบแล้ว {0}หนีไม่ได้! สู้ต่อให้จบ',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · เดินลงปากรูเพื่อบุกเข้าไปข้างในได้ พามดทหารตามไปด้วยจะปลอดภัยกว่า',
@@ -396,11 +397,12 @@ const L={th:{
   big_candy:'giant candy',big_bug:'big beetle',big_seed:'acorn',big_cater:'dead caterpillar',big_bee:'dead bee',big_hopper:'dead grasshopper',big_cicada:'dead cicada',big_dfly:'dead dragonfly',
   big_see:'A {0}! It takes {1} ants to haul and gives {2} pieces of food.',
   n_frog:'Frog',n_lizard:'Lizard',w_frog:'frog',w_lizard:'lizard',tough:'Too tough!',tough_hint:'Its skin is too thick for a worker to bite! Bring soldiers, play as a soldier, or press 📣 to call the others.',
-  fact_frog:'🐸 A frog! It sits still by the water, then flicks out a sticky tongue in a blink · When you see the ! run out of tongue range · Too big to fight alone: get soldiers to drive it off.',
-  fact_lizard:'🦎 A lizard! It is faster than you, hunts by day and sleeps at night · Hide in leaf litter to be safe · If soldiers bite it enough it drops its tail and runs.',
-  frog_gone:'💦 The frog jumped back into the water! This bank is safe for a few days.',lizard_gone:'🦎 The lizard dropped its tail and ran! The wriggling tail is 3 pieces of meat to carry home.',
+  fact_frog:'🐸 A frog! It sits still by the water, then flicks out a sticky tongue in a blink · When you see the ! run out of tongue range · With few ants on it, it escapes into the water; with 5 on it you can bring it down and get meat.',
+  fact_lizard:'🦎 A lizard! It is faster than you, hunts by day and sleeps at night · Hide in leaf litter to be safe · With few ants on it, it drops its tail and runs; with 5 on it you can bring it down.',
+  frog_gone:'💦 The frog got away into the water! Only {0} ants were on it · It will be back tomorrow. With {1} ants on it, it cannot escape and you get meat.',lizard_gone:'🦎 The lizard dropped its tail and got away! Only {0} ants were on it · You get the tail (3 pieces). It will be back tomorrow. With {1} ants on it, it cannot escape.',
   ate_frog:'🐸 A frog snapped up one of our workers!',ate_lizard:'🦎 A lizard ate one of our workers!',
   full_short:'full',
+  pin_ok:'🔒 Enough ants are on it. The {0} cannot get away! Finish the fight.',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · Walk into the hole to go inside. It is safer with soldiers following you.',
@@ -703,7 +705,7 @@ function dropFood(){
   if(p.carryV){G.foods.push({x,y,type:'crumb',n:p.carryV});p.carryV=0}else if(f)f.n++;else G.foods.push({x,y,type:p.carry,n:1}); p.carry=null;p.pickCd=1.2;sfx('drop');
 }
 // ===================== การต่อสู้ =====================
-const FOE_HP={spider:16,centipede:18,antlion:8,millipede:5,snail:5,pillbug:4,cricket:3,ladybug:2,yant:3,ysol:12,frog:40,lizard:44},FOE_MEAT={spider:5,centipede:5,antlion:3,millipede:2,snail:2,pillbug:1,cricket:2,ladybug:1};
+const FOE_HP={spider:16,centipede:18,antlion:8,millipede:5,snail:5,pillbug:4,cricket:3,ladybug:2,yant:3,ysol:12,frog:64,lizard:68},FOE_MEAT={spider:5,centipede:5,antlion:3,millipede:2,snail:2,pillbug:1,cricket:2,ladybug:1,frog:6,lizard:6};
 const foeKind=o=>o.k||'spider',foeName=o=>o.k?tr('n_'+o.k):tr('w_spider');
 function eachFoe(fn){for(const s of G.spiders)fn(s);for(const r of G.rivals)fn(r);for(const c of G.crit)if(FOE_HP[c.k]&&c.st!==4)fn(c)}
 function nearFoe(x,y,r){let best=null,bd=r;eachFoe(o=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;best=o}});return best}
@@ -722,14 +724,19 @@ function damage(o,n,byPlayer,src){
   else if(k==='cricket'){o.a=Math.atan2(o.y-G.player.y,o.x-G.player.x)+(Math.random()-.5);o.st=1;o.hop=0;o.cd=1.4}
   else if(k==='ladybug'){if(o.hp>0){o.st=2;o.t=1.2;o.a=Math.random()*6.28}}
   else if(o.rv){const tg=byPlayer?'p':src;if(tg){rvAnger(o,tg,8);rvAlarm(o.x,o.y,3,tg,6)}}
+  if(isTough(o)&&!o.pinned&&o.hp>0&&o.hp<=FOE_HP[k]/2){const n=holders(o);if(n>=TOUGH_K){o.pinned=1;toast(tr('pin_ok',foeName(o)),6000);sfx('alert')}else{toughFlee(o,n);return}}
   if(o.hp<=0)killFoe(o);
 }
+// สัตว์ตัวใหญ่ (กบ กิ้งก่า): พอเลือดเหลือครึ่งจะพยายามหนี ถ้ามดรุมอยู่ไม่ถึง TOUGH_K ตัวมันหนีได้ (หายไป 1 วัน ไม่ได้เนื้อ กิ้งก่าทิ้งหางไว้)
+// ถ้ารุมครบ มันหนีไม่ได้ (o.pinned) สู้ต่อจนจัดการได้ และได้เนื้อก้อนใหญ่
+const TOUGH_K=5;
+function holders(o){let n=0;for(const s of G.soldiers)if(s.atk===o&&!s.inRv)n++;for(const w of G.workers)if(w.atk===o)n++;if(G.role==='s'&&!G.under&&Math.hypot(G.player.x-o.x,G.player.y-o.y)<2*T)n++;return n}
+function toughFlee(o,n){
+  G.crit.splice(G.crit.indexOf(o),1);if(o.id!=null&&G.tplC[o.id])G.gone.c[o.id]=dayNum()-2;if(G.tgt===o)G.tgt=null;
+  if(o.k==='lizard'){G.foods.push({x:o.x/T,y:o.y/T,type:'meat',n:3});puff(o.x,o.y,22,'#fff2c8',160,.8,3);sfx('hatch')}else{puff(o.x,o.y,30,'#9fd8f0',190,.9,3.2);sfx('hop')}
+  toast(tr(o.k+'_gone',n,TOUGH_K),8000)}
 function killFoe(o){
   if(o.rv){rvKilled(o);return}
-  if(isTough(o)){   // ไล่ไปได้ ไม่ตาย: กบโดดลงน้ำ กิ้งก่าสลัดหางทิ้ง (หางเป็นเนื้อ) แล้วหายไป 3 วัน
-    G.crit.splice(G.crit.indexOf(o),1);if(o.id!=null&&G.tplC[o.id])G.gone.c[o.id]=dayNum();if(G.tgt===o)G.tgt=null;
-    if(o.k==='lizard'){G.foods.push({x:o.x/T,y:o.y/T,type:'meat',n:3});puff(o.x,o.y,22,'#fff2c8',160,.8,3);sfx('hatch')}else{puff(o.x,o.y,30,'#9fd8f0',190,.9,3.2);sfx('hop')}
-    toast(tr(o.k+'_gone'),7000);return}
   const k=foeKind(o),n=FOE_MEAT[k],name=foeName(o);
   if(o.k)G.crit.splice(G.crit.indexOf(o),1);else G.spiders.splice(G.spiders.indexOf(o),1);
   if(o.id!=null&&(o.k?G.tplC[o.id]:G.tplS[o.id]))G.gone[o.k?'c':'s'][o.id]=dayNum();
@@ -2417,6 +2424,7 @@ function drawChain(c,col,dark,legLen,wide){
   ctx.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<n;i+=2){const s=c.seg[i];ctx.beginPath();ctx.arc(s.x-wide*.3,s.y-wide*.35,wide*.35,0,6.3);ctx.fill()}
 }
 // ---------- กบและกิ้งก่า (วาดละเอียด มองจากด้านบน) ----------
+function toughLabel(c,dy){if(c.hp===undefined||c.hp>=FOE_HP[c.k])return;const n=holders(c),txt=c.pinned?'🔒 '+n:'🐜 '+n+'/'+TOUGH_K;ctx.font='700 10px system-ui,"Thonburi",sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(40,22,8,.85)';ctx.strokeText(txt,c.x,c.y+dy);ctx.fillStyle=c.pinned||n>=TOUGH_K?'#b8ff8a':'#ffe9a8';ctx.fillText(txt,c.x,c.y+dy)}
 function drawFrog(c){
   const z=c.hop>0?Math.sin(c.hop*Math.PI)*16:0,full=c.st===5,aim=c.st===1,ext=c.hop>0?Math.sin(c.hop*Math.PI):0,t=G.time;
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(c.x+3,c.y+6,30-z*.4,18-z*.3,0,0,6.3);ctx.fill();
@@ -2478,6 +2486,7 @@ function drawFrog(c){
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(11.8,sd*7.2-1.5,.95,0,6.3);ctx.fill();
       ctx.strokeStyle='rgba(25,60,18,.9)';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(12.6,sd*7.2,4.7,Math.PI*.62,Math.PI*1.38);ctx.stroke()}}
   ctx.restore();
+  toughLabel(c,-48);
   if(aim){ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(40,8,4,.85)';ctx.strokeText('!',c.x,c.y-36);ctx.fillStyle='#ff4a3d';ctx.fillText('!',c.x,c.y-36)}else if(full){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('😋',c.x,c.y-36)}
 }
 function drawLizard(c){
@@ -2526,7 +2535,8 @@ function drawLizard(c){
       else{ctx.fillStyle=hunt?'#ffb03a':'#e8d24a';ctx.beginPath();ctx.arc(6.2,sd*5,2.1,0,6.3);ctx.fill();ctx.fillStyle='#10140a';ctx.beginPath();ctx.arc(6.7,sd*5,1.05,0,6.3);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(5.6,sd*5-.8,.5,0,6.3);ctx.fill();
         ctx.strokeStyle=PALE;ctx.lineWidth=.6;ctx.beginPath();ctx.arc(6,sd*5,2.9,Math.PI*.7,Math.PI*1.3);ctx.stroke()}}
     ctx.restore()}
-  if(hunt){ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(40,8,4,.85)';ctx.strokeText('!',c.x,c.y-24);ctx.fillStyle='#ff4a3d';ctx.fillText('!',c.x,c.y-24)}else if(asleep){ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('💤',c.x,c.y-24)}else if(c.st===5){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('😋',c.x,c.y-24)}
+  toughLabel(c,-40);
+  if(hunt){ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(40,8,4,.85)';ctx.strokeText('!',c.x+16,c.y-24);ctx.fillStyle='#ff4a3d';ctx.fillText('!',c.x,c.y-24)}else if(asleep){ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('💤',c.x,c.y-24)}else if(c.st===5){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('😋',c.x,c.y-24)}
 }
 function drawCritMobile(x0,y0,x1,y1){
   const S=critSprites();
