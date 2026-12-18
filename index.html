@@ -292,8 +292,8 @@ const L={th:{
   rv_kill:'💪 จัดการมดเหลืองได้ 1 ตัว รังมันมีมดน้อยลง · ถ้าไล่ได้หมดรัง รังจะร้าง',
   rv_win:'🏆 รังมดเหลืองแตกแล้ว! ราชินีมดเหลืองย้ายหนีไป ทิ้งลูกอมไว้ที่รังร้าง',rv_back:'🟡 มีราชินีมดเหลืองตัวใหม่มาตั้งรังที่รังร้างแล้ว',
   p_rv:'🟡 รังมดเหลือง: มด <b>{0}</b> ตัว · เสบียง {1} · จะยกพลมาปล้นวันที่ <b>{2}</b>',p_rv_dead:'🟡 รังมดเหลือง: ร้างอยู่ (อีกหลายวันอาจมีราชินีตัวใหม่มา)',
-  raid_warn:'⚠️ ตะขาบกำลังมุ่งหน้ามาที่รัง!',raid_won:'🛡 มดทหารเฝ้ารังขับไล่ตะขาบไปได้! รังปลอดภัย',
-  raid_lost:'💥 ตะขาบบุกรัง! ไม่มีมดทหารเฝ้า เสียมดงาน 1 ตัวและอาหารในคลัง',raid_food:'💥 ตะขาบบุกรัง! ไม่มีมดทหารเฝ้า เสียอาหารในคลัง',
+  raid_warn:'⚠️ ตะขาบกำลังมุ่งหน้ามาที่รัง! ดูลูกศร 🐛 · กัดมันให้เจ็บครึ่งตัวมันจะหนี หรือให้มดทหารเฝ้ารัง',raid_here:'⚠️ ตะขาบมาถึงปากรูแล้ว! รีบขึ้นไปช่วยไล่',raid_won:'🛡 ไล่ตะขาบไปได้แล้ว! รังปลอดภัย',
+  raid_lost:'💥 ตะขาบมุดเข้ารังได้! เสียมดงาน 1 ตัวและอาหารในคลัง · คืนหน้าให้มดทหารเฝ้ารังไว้',raid_food:'💥 ตะขาบมุดเข้ารังได้! เสียอาหารในคลัง · คืนหน้าให้มดทหารเฝ้ารังไว้',
   p_sol:'🛡 มดทหาร <b>{0}</b> ตัว · สั่งได้ด้วยปุ่ม 🛡 มุมล่างซ้าย (แบ่งครึ่ง / ตามเรา / เฝ้ารัง) · ป้อนเนื้อให้ตัวอ่อน 3 แต้มเพื่อให้เป็นมดทหาร',
   fact_queen:'👋 นี่คือราชินี แม่ของมดทุกตัวในรัง เธอสลัดปีกทิ้งหลังบินผสมพันธุ์ แล้ววางไข่ไปตลอดชีวิต มดงานคอยป้อนอาหารและคาบไข่ไปห้องตัวอ่อน',
   fact_pillbug:'🦐 พบตัวกะปิ! มันไม่ใช่แมลง แต่เป็นญาติของกุ้ง ชอบที่ชื้นใต้ก้อนหิน ถูกแตะจะม้วนตัวกลม (ดันให้กลิ้งได้)',
@@ -357,8 +357,8 @@ const L={th:{
   rv_kill:'💪 One yellow ant down. Their nest is smaller now · Clear them all out and the nest is abandoned.',
   rv_win:'🏆 The yellow ant nest has fallen! Their queen moved away and left candy at the empty nest.',rv_back:'🟡 A new yellow queen has settled in the empty nest.',
   p_rv:'🟡 Yellow ant nest: <b>{0}</b> ants · supplies {1} · next raid on day <b>{2}</b>',p_rv_dead:'🟡 Yellow ant nest: empty (a new queen may come in a few days)',
-  raid_warn:'⚠️ A centipede is heading for the nest!',raid_won:'🛡 Your nest guards drove the centipede away! The nest is safe.',
-  raid_lost:'💥 A centipede raided the nest! No soldiers on guard: you lost a worker and some stored food.',raid_food:'💥 A centipede raided the nest! No soldiers on guard: you lost some stored food.',
+  raid_warn:'⚠️ A centipede is heading for the nest! Follow the 🐛 arrow · Bite it down to half health and it runs, or keep soldiers on guard.',raid_here:'⚠️ The centipede is at the nest hole! Go up and help drive it off.',raid_won:'🛡 The centipede has been driven off! The nest is safe.',
+  raid_lost:'💥 The centipede got into the nest! You lost a worker and some stored food · Keep soldiers on guard next night.',raid_food:'💥 The centipede got into the nest! You lost some stored food · Keep soldiers on guard next night.',
   p_sol:'🛡 Soldiers: <b>{0}</b> · order them with the 🛡 button, bottom left (split / follow / guard) · feed a larva 3 points of meat to raise a soldier',
   fact_queen:'👋 This is the queen, mother of every ant in the nest. She shed her wings after her mating flight and lays eggs for the rest of her life. Workers feed her and carry the eggs to the nursery.',
   fact_pillbug:'🦐 Found a pill bug! It is not an insect but a relative of shrimp. It likes damp spots under stones and rolls into a ball when touched (you can push it).',
@@ -553,6 +553,7 @@ function updateSoldiers(dt){
     if(s.atk&&(!foeAlive(s.atk)||(s.atk.k==='centipede'&&(s.atk.st===6||s.atk.st===4))))s.atk=null;
     if(!s.atk){let bd=2.6*T;eachFoe(o=>{if(!isPred(o)||!predAwake(o))return;const d=Math.hypot(o.x-s.x,o.y-s.y);if(d<bd){bd=d;s.atk=o}});
       if(!s.atk&&escort&&G.fightT>0&&foeAlive(G.lastFoe)&&Math.hypot(G.lastFoe.x-s.x,G.lastFoe.y-s.y)<9*T)s.atk=G.lastFoe;
+      if(!s.atk&&!escort)for(const c of G.crit)if(c.k==='centipede'&&c.st===5&&Math.hypot(c.x-nx,c.y-ny)<7*T)s.atk=c;
       if(!s.atk&&!escort){let bd=1e9;for(const r of G.rivals){if(Math.hypot(r.x-nx,r.y-ny)>7*T)continue;const d=Math.hypot(r.x-s.x,r.y-s.y);if(d<bd){bd=d;s.atk=r}}}
       if(s.atk){s.hitCd=.3;s.hurtCd=1.2}}
     if(s.atk){const o=s.atk,ax=escort?p.x:nx,ay=escort?p.y:ny;
@@ -654,7 +655,7 @@ function damage(o,n,byPlayer,src){
   floatText(o.x+(Math.random()-.5)*10,o.y-16,'-'+n,'#ffd0c0');puff(o.x,o.y,7,'#fff',110,.35,1.8);puff(o.x,o.y,4,'#d9584a',70,.5,2);sfx('bite');
   // สัตว์ตอบโต้ตามนิสัย
   if(k==='spider'){if(o.st!==1&&vis[(o.y/T|0)*N+(o.x/T|0)]<100)sfx('alert');o.st=1;if(byPlayer)o.rage=6;else if(src){o.tg=src;o.tgT=3}}
-  else if(k==='centipede'){if(o.st===0)o.st=1;else if(o.st===3)o.t-=3}
+  else if(k==='centipede'){if(o.st===0)o.st=1;else if(o.st===3)o.t-=3;else if(o.st===5&&o.hp>0&&o.hp<=FOE_HP.centipede/2){o.st=6;o.wt=undefined;toast(tr('raid_won'),7000);sfx('hatch');puff(o.x,o.y,20,'#fff2c8',140,.7,3)}}
   else if(k==='pillbug'||k==='snail'){if(o.st===0){o.st=1;o.t=6}}
   else if(k==='millipede'){if(o.st===0){o.st=1;o.t=6;sfx('stink');puff(o.x,o.y,16,'rgba(170,200,90,.7)',90,.9,4);if(byPlayer){const p=G.player,d=Math.hypot(p.x-o.x,p.y-o.y)||1;p.kx=(p.x-o.x)/d*200;p.ky=(p.y-o.y)/d*200}}}
   else if(k==='cricket'){o.a=Math.atan2(o.y-G.player.y,o.x-G.player.x)+(Math.random()-.5);o.st=1;o.hop=0;o.cd=1.4}
@@ -1072,7 +1073,9 @@ function hudArrow(wx,wy,icon,bg){
   ctx.save();ctx.translate(ax,ay);ctx.fillStyle=bg;ctx.beginPath();ctx.arc(0,0,21,0,6.3);ctx.fill();ctx.font='20px system-ui';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';ctx.fillText(icon,0,7);
   ctx.rotate(a);ctx.fillStyle='#ffb3a6';ctx.beginPath();ctx.moveTo(34,0);ctx.lineTo(24,-8);ctx.lineTo(24,8);ctx.fill();ctx.restore()}
 function drawRaidHud(){
-  const v=G.rv;if(!v||!v.raid||G.under)return;let sx=0,sy=0,n=0;for(const r of G.rivals)if(r.raid){sx+=r.x;sy+=r.y;n++}
+  if(G.under)return;
+  for(const c of G.crit)if(c.k==='centipede'&&c.st===5)hudArrow(c.x,c.y,'🐛','rgba(150,30,20,'+(.7+.2*Math.sin(G.time*6))+')');
+  const v=G.rv;if(!v||!v.raid)return;let sx=0,sy=0,n=0;for(const r of G.rivals)if(r.raid){sx+=r.x;sy+=r.y;n++}
   if(n)hudArrow(sx/n,sy/n,'⚔️','rgba(150,30,20,'+(.7+.2*Math.sin(G.time*6))+')')}
 function rvLine(){const v=G.rv;if(!v||!(G.seen.yant||G.seen.rvnest))return'';
   return'<p><small>'+(v.dead?tr('p_rv_dead'):tr('p_rv',v.ants+v.sols,G.seen.rvnest?v.food:'?',rvNextRaid()))+'</small></p>'}
@@ -1143,6 +1146,7 @@ function drawMini(dt){
   const k=s/N;ctx.fillStyle='#ffe14a';for(const f of G.foods)if(f.n>0&&explored[(f.y|0)*N+(f.x|0)])ctx.fillRect(x+f.x*k-1.5,y+f.y*k-1.5,3,3);
   ctx.fillStyle='#5b3a1c';ctx.fillRect(x+NC*k-3,y+NC*k-3,7,7);
   const rv=G.rv;if(rv&&explored[rv.ty*N+rv.tx]){ctx.fillStyle='#3a2606';ctx.fillRect(x+rv.tx*k-3.5,y+rv.ty*k-3.5,8,8);ctx.fillStyle=rv.dead?'#8f8a78':'#ffcf24';ctx.fillRect(x+rv.tx*k-2.5,y+rv.ty*k-2.5,6,6)}
+  if((G.time*4|0)&1){ctx.fillStyle='#ff3b2b';for(const c of G.crit)if(c.k==='centipede'&&c.st===5)ctx.fillRect(x+c.x/T*k-2.5,y+c.y/T*k-2.5,5,5)}
   if(rv&&rv.raid&&((G.time*4|0)&1)){ctx.fillStyle='#ff3b2b';for(const r of G.rivals)if(r.raid)ctx.fillRect(x+r.x/T*k-1.5,y+r.y/T*k-1.5,3.5,3.5)}
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+G.player.x/T*k,y+G.player.y/T*k,3.2,0,6.3);ctx.fill();ctx.fillStyle='#d2281f';ctx.beginPath();ctx.arc(x+G.player.x/T*k,y+G.player.y/T*k,2,0,6.3);ctx.fill();
 }
@@ -1776,7 +1780,7 @@ function updateCritters(dt){
   for(let i=G.slime.length-1;i>=0;i--){const s=G.slime[i];s.t-=dt;if(s.t<=0)G.slime.splice(i,1);else if(out&&Math.abs(s.x-p.x)<10&&Math.abs(s.y-p.y)<10)pMul=Math.min(pMul,.55)}
   if(night&&G.time%CYCLE>DAY_LEN+12&&G.raidDay!==dayNum()&&dayNum()>=3){G.raidDay=dayNum();let best=null,bd=1e9;
     for(const c of G.crit)if(c.k==='centipede'&&c.st===0){const d=dist[(c.y/T|0)*N+(c.x/T|0)];if(d<bd){bd=d;best=c}}
-    if(best){best.st=5;toast(tr('raid_warn'),7000);sfx('alert')}}
+    if(best){best.st=5;best.wt=undefined;toast(tr('raid_warn'),7000);sfx('alert')}}
   for(let i=G.crit.length-1;i>=0;i--){
     const c=G.crit[i],dp=out?Math.hypot(p.x-c.x,p.y-c.y):1e9,touch=dp<.55*T;
     if(out&&dp<5*T){const ti=(c.y/T|0)*N+(c.x/T|0);if(vis[ti]<90&&c.st!==4)discover(c)}
@@ -1835,10 +1839,13 @@ function updateCritters(dt){
       if(c.st===4){c.st=0;c.x=c.hx;c.y=c.hy;for(const s of c.seg){s.x=c.x;s.y=c.y}}
       if(c.st===6){c.ph+=dt*14;const d=Math.hypot(c.hx-c.x,c.hy-c.y)||1;c.a=Math.atan2(c.hy-c.y,c.hx-c.x);c.x+=(c.hx-c.x)/d*85*dt;c.y+=(c.hy-c.y)/d*85*dt;chainFollow(c,4.2);if(d<T){c.st=3;c.t=40}break}
       if(c.st===5){c.ph+=dt*14;const tx=c.x/T|0,ty=c.y/T|0,dn=dist[ty*N+tx];
-        if(dn<=3||dn===65535){const guards=guardCount();
-          if(guards>0){toast(tr('raid_won'),7000);sfx('hatch');puff(c.x,c.y,20,'#fff2c8',140,.7,3)}
-          else{const lost=G.workers.length>2;if(lost)G.workers.pop();useStore(Math.min(4,G.storage));toast(tr(lost?'raid_lost':'raid_food'),8000);sfx('chomp')}
-          c.st=6;break}
+        if(dn<=1||dn===65535){
+          if(c.wt===undefined){c.wt=5;if(G.under){toast(tr('raid_here'),6000);sfx('alert')}}
+          c.wt-=dt;c.a+=Math.sin(G.time*9)*dt*3;c.x+=Math.cos(G.time*7)*dt*14;c.y+=Math.sin(G.time*6)*dt*14;chainFollow(c,4.2);
+          c.cd=(c.cd||0)-dt;if(c.cd<=0){c.cd=.3;puff(c.x+Math.cos(c.a)*10,c.y+Math.sin(c.a)*10,3,'rgba(150,110,70,.8)',90,.5,2.4)}
+          if(!hidden&&dp<.6*T)hurt(c.x,c.y,'centipede');
+          if(c.wt<=0){const lost=G.workers.length>2;if(lost)G.workers.pop();useStore(Math.min(4,G.storage));toast(tr(lost?'raid_lost':'raid_food'),8000);sfx('chomp');c.st=6;c.wt=undefined}
+          break}
         let bx=tx,by=ty,bdn=dn;for(let k=0;k<8;k++){if(!canStep(tx,ty,DX[k],DY[k]))continue;const dd=dist[(ty+DY[k])*N+tx+DX[k]];if(dd<bdn){bdn=dd;bx=tx+DX[k];by=ty+DY[k]}}
         const gx=(bx+.5)*T,gy=(by+.5)*T,d=Math.hypot(gx-c.x,gy-c.y)||1;c.a=Math.atan2(gy-c.y,gx-c.x);c.x+=(gx-c.x)/d*64*dt;c.y+=(gy-c.y)/d*64*dt;chainFollow(c,4.2);
         if(!hidden&&dp<.6*T)hurt(c.x,c.y,'centipede');break}
@@ -1910,7 +1917,7 @@ function drawChain(c,col,dark,legLen,wide){
 }
 function drawCritMobile(x0,y0,x1,y1){
   const S=critSprites();
-  for(const c of G.crit){const tx=c.x/T|0,ty=c.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>100||c.st===4)continue;
+  for(const c of G.crit){const tx=c.x/T|0,ty=c.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||(vis[ty*N+tx]>100&&!(c.k==='centipede'&&c.st===5))||c.st===4)continue;
     const shadow=(rx,ry)=>{ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(c.x+1.5,c.y+2.5,rx,ry,0,0,6.3);ctx.fill()};
     switch(c.k){
     case 'pillbug':if(c.st===1){shadow(6,4);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.roll||0);ctx.drawImage(S.ball,-7,-7,14,14);ctx.restore()}else{shadow(9,5);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
