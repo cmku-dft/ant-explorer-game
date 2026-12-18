@@ -967,7 +967,9 @@ function updateSpiders(dt){
 // ปุ่ม 📣 ตอนยืนข้างกองอาหาร: มดงานที่ว่างเดินมาหยิบคนละชิ้นแล้วขนกลับรัง (สถานะ CALL เดินตามสนามระยะทาง h.f ไปหากอง)
 // อาหารชิ้นใหญ่ (G.bigs): ต้องมีมดเกาะครบ BIG[type].k ตัว (เรายืนใกล้ๆ นับเป็น 1) ถึงจะถูกลากตาม dist กลับรัง ถึงรังแล้วแตกเป็นกองธรรมดา
 const CALL=4,HAUL=5,BIG={candy:{k:3,n:5},bug:{k:4,n:5},seed:{k:3,n:6},   // p = ชนิดของชิ้นที่แตกออกมา (ซากแมลงทุกแบบแตกเป็น 'ซากแมลง' ซึ่งเป็นโปรตีน)
-  cater:{k:3,n:4,p:'bug'},bee:{k:3,n:4,p:'bug'},hopper:{k:4,n:6,p:'bug'},cicada:{k:4,n:6,p:'bug'},dfly:{k:5,n:7,p:'bug'}},BIG_KEYS=Object.keys(BIG);
+  cater:{k:3,n:4,p:'bug'},bee:{k:3,n:4,p:'bug'},hopper:{k:4,n:6,p:'bug'},cicada:{k:4,n:6,p:'bug'},dfly:{k:5,n:7,p:'bug'}},BIG_KEYS=Object.keys(BIG),
+  BIG_R={candy:[17,17],seed:[18,15],bug:[23,19],cater:[36,9],bee:[30,13],hopper:[38,11],cicada:[30,15],dfly:[34,16]};   // ครึ่งแกนยาว/สั้นของชิ้นอาหาร (หัวอยู่ทาง +x) ใช้วางมดรอบขอบ
+const bigRot=b=>b.rot===undefined?(b.rot=((b.tx*7+b.ty*13)%628)/100):b.rot;
 const bigCrew=b=>G.workers.filter(w=>w.st===HAUL&&w.cv===b&&!w.atk);
 function haulTarget(){
   const p=G.player;let b=null,bd=1.8*T;for(const g of G.bigs){const d=Math.hypot(g.x-p.x,g.y-p.y);if(d<bd){bd=d;b=g}}
@@ -985,7 +987,7 @@ function callAny(){if(G.under)return;if(G.fightT>0&&G.callCd<=0&&foeAlive(G.last
 function workerCall(w){
   const h=w.call;if(!h||w.carry||(h.big?!G.bigs.includes(h.t):h.t.n<=0)){w.call=null;w.st=BACK;return}
   const d=h.f[w.ty*N+w.tx];if(d===65535){w.call=null;w.st=BACK;return}
-  if(d<=1){w.call=null;if(h.big){w.st=HAUL;w.cv=h.t}else{h.t.n--;w.carry=h.t.type;w.st=BACK;w.wait=.4}return}
+  if(d<=1){w.call=null;if(h.big){w.st=HAUL;w.cv=h.t;w.han=undefined;w.off=0}else{h.t.n--;w.carry=h.t.type;w.st=BACK;w.wait=.4}return}
   let bx=-1,by=-1,bs=1e9;for(let k=0;k<8;k++){if(!canStep(w.tx,w.ty,DX[k],DY[k]))continue;const x=w.tx+DX[k],y=w.ty+DY[k],v=h.f[y*N+x];if(v===65535)continue;const s=v+Math.random()*.6+((x===w.px&&y===w.py)?1.5:0);if(s<bs){bs=s;bx=x;by=y}}
   if(bx<0){w.call=null;w.st=BACK;return}w.px=w.tx;w.py=w.ty;w.nx=bx;w.ny=by}
 function spawnBig(near){
@@ -1001,7 +1003,9 @@ function updateBigs(dt){
   for(let n=G.bigs.length-1;n>=0;n--){const b=G.bigs[n],K=BIG[b.type].k,crew=bigCrew(b),near=!G.under&&!p.carry&&Math.hypot(p.x-b.x,p.y-b.y)<1.4*T,tot=crew.length+(near?1:0);
     b.tot=tot;let moving=false;
     if(!G.seen.big&&!G.under&&vis[b.ty*N+b.tx]<60&&G.time-(G.factT||-99)>6){G.seen.big=1;G.factT=G.time;toast(tr('fact_big',K),12000);sfx('discover')}
-    if(crew.length&&tot>=K){b.idle=0;
+    if(!(crew.length&&tot>=K))b.go=false;
+    if(crew.length&&tot>=K){b.idle=0;if(!b.go){b.go=true;b.tug=1.5}
+      if(b.tug>0){b.tug-=dt}else{
       if(b.nx===b.tx&&b.ny===b.ty){const i=b.ty*N+b.tx;
         if(dist[i]<=2){   // ถึงรัง: แตกเป็นกองธรรมดา ลูกเรือหยิบคนละชิ้น ที่เหลือเรียกมดงานมาขน
           const f={x:NC+.5+(Math.random()-.5),y:NC+2.3,type:BIG[b.type].p||b.type,n:BIG[b.type].n};G.foods.push(f);G.bigs.splice(n,1);
@@ -1010,14 +1014,31 @@ function updateBigs(dt){
           puff(b.x,b.y,24,'#fff2c8',150,.8,3);toast(tr('big_home',tr('big_'+b.type),BIG[b.type].n),8000);sfx('bonus');continue}
         let bx=b.tx,by=b.ty,bd=dist[i];for(let k=0;k<8;k++){if(!canStep(b.tx,b.ty,DX[k],DY[k]))continue;const d=dist[(b.ty+DY[k])*N+b.tx+DX[k]];if(d<bd){bd=d;bx=b.tx+DX[k];by=b.ty+DY[k]}}
         b.nx=bx;b.ny=by}
-      const gx=(b.nx+.5)*T,gy=(b.ny+.5)*T,dx=gx-b.x,dy=gy-b.y,d=Math.hypot(dx,dy),sp=Math.min(34,18+(tot-K)*5)*terrSpeed(terrain[b.ty*N+b.tx])*dt;
+      const gx=(b.nx+.5)*T,gy=(b.ny+.5)*T,dx=gx-b.x,dy=gy-b.y,d=Math.hypot(dx,dy),sp=Math.min(34,18+(tot-K)*5)*terrSpeed(terrain[b.ty*N+b.tx])*dt*(.78+.34*Math.sin(G.time*3.2));
       if(d<=sp){b.x=gx;b.y=gy;b.tx=b.nx;b.ty=b.ny}else{b.x+=dx/d*sp;b.y+=dy/d*sp;b.dir=Math.atan2(dy,dx)}
-      moving=true}
+      moving=true}}
     else{if(crew.length){b.idle+=dt;if(b.idle>45){for(const w of crew){w.st=BACK;w.cv=null}b.idle=0}}
       if(near)note(tr('big_need',tot,K),10)}
     if(near&&!b.named&&G.seen.big){b.named=1;toast(tr('big_see',tr('big_'+b.type),K,BIG[b.type].n),5000)}
     b.mv=moving;
-    crew.forEach((w,k)=>{const R=BIG[b.type].p?1.35:1,an=k/crew.length*6.283+.6,x=b.x+Math.cos(an)*25*R,y=b.y+Math.sin(an)*21*R;w.x=x;w.y=y;w.a=moving?b.dir+Math.sin(G.time*5+k)*.25:an+Math.PI;if(moving)w.ph+=dt*14;
+    // --- ท่าทางแบบมดจริง (ศึกษาจากงานวิจัยการขนของร่วมกันของมด): มดทุกตัวหันหน้าเข้าหาชิ้นอาหารและใช้กรามงับขอบไว้
+    //     ตัวที่อยู่ด้านหน้าเดินถอยหลังดึง ตัวด้านหลังเดินหน้ายกท้ายให้ลอยลดแรงเสียดทาน (มดดันไม่ได้ ได้แต่ดึงกับยก)
+    //     ก่อนออกตัวจะยื้อกันไปมาครู่หนึ่ง ระหว่างทางมีมดปล่อยแล้ววนไปเกาะจุดใหม่ และเส้นทางส่ายเล็กน้อย
+    const tug=b.tug>0&&b.go,R=BIG_R[b.type]||[20,16],nc=crew.length,rot=bigRot(b),t=G.time;
+    if(moving){let da=b.dir-b.rot;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;b.rot+=da*Math.min(1,dt*1.1);b.sh=(b.sh||0)+dt*.06;
+      b.swT=(b.swT===undefined?5:b.swT)-dt;if(b.swT<=0&&nc>1){b.swT=5+Math.random()*5;crew[Math.random()*nc|0].off=1.4}
+      b.dT=(b.dT||0)-dt;if(b.dT<=0){b.dT=.22;puff(b.x-Math.cos(b.dir)*R[0]*.8,b.y-Math.sin(b.dir)*R[0]*.8+3,1,'rgba(205,185,145,.55)',18,.5,2.2)}}
+    const px=-Math.sin(b.dir),py=Math.cos(b.dir);
+    b.jx=tug?Math.sin(t*23)*1.6:moving?px*Math.sin(t*1.7)*2.6:0;b.jy=tug?Math.cos(t*19)*1.3:moving?py*Math.sin(t*1.7)*2.6:0;b.tugging=tug;
+    const cr=Math.cos(b.rot),sr=Math.sin(b.rot);
+    crew.forEach((w,k)=>{const ta=k/nc*6.283+(b.sh||0)+.45;
+      if(w.han===undefined)w.han=Math.atan2(w.y-b.y,w.x-b.x)-b.rot;
+      let da=ta-w.han;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;const st=Math.max(-dt*2.2,Math.min(dt*2.2,da));w.han+=st;w.off=Math.max(0,(w.off||0)-dt);
+      const ca=Math.cos(w.han),sa=Math.sin(w.han),nl=Math.hypot(ca/R[0],sa/R[1])||1,nx=ca/R[0]/nl,ny=sa/R[1]/nl,front=Math.cos(w.han+b.rot-b.dir),
+        strain=tug?1.6+Math.sin(t*16+k*2.1)*1.7:moving?(front>0?1.3+Math.sin(t*9+k*1.7)*1.4:.3+Math.sin(t*6+k)*.3):0,
+        gap=7.4+strain+(w.off>0?Math.sin(w.off/1.4*Math.PI)*10:0),lx=R[0]*ca+nx*gap,ly=R[1]*sa+ny*gap;
+      w.x=b.x+b.jx+lx*cr-ly*sr;w.y=b.y+b.jy+lx*sr+ly*cr;w.a=Math.atan2(-(nx*sr+ny*cr),-(nx*cr-ny*sr));w.grip=w.off<=0;
+      if(moving||tug||Math.abs(st)>1e-4||w.off>0)w.ph+=dt*(tug?20:moving&&front>0?17:12);
       w.tx=w.nx=w.px=b.x/T|0;w.ty=w.ny=w.py=b.y/T|0})}
 }
 // ซากแมลงแบบต่างๆ (มองจากด้านบน นอนตาย ตาเป็นกากบาท)
@@ -1056,12 +1077,17 @@ function carcassSprite(type){return sprite('car_'+type,130,130,g=>{
     el(0,0,10,6.5,0,'#2a7a5a','#12402e');el(-3,0,3,5,0,'rgba(240,230,120,.7)');
     el(13,0,6.5,7.5,0,'#3a6a8a','#1c3448');el(15,-4.5,4.2,4.2,0,'#7fd0e8','#1c3448');el(15,4.5,4.2,4.2,0,'#7fd0e8','#1c3448');X(15,-4.5,1.6);X(15,4.5,1.6)}
 })}
+function drawGrips(){
+  ctx.lineCap='round';ctx.strokeStyle='#241206';ctx.lineWidth=1.25;ctx.beginPath();
+  for(const w of G.workers){if(w.st!==HAUL||w.atk||!w.grip||vis[w.ty*N+w.tx]>100)continue;const c=Math.cos(w.a),s=Math.sin(w.a),hx=w.x+c*8.4,hy=w.y+s*8.4,op=1.9+Math.sin(G.time*10+w.x)*.25;
+    ctx.moveTo(hx-s*op,hy+c*op);ctx.lineTo(hx+c*3.8-s*.5,hy+s*3.8+c*.5);ctx.moveTo(hx+s*op,hy-c*op);ctx.lineTo(hx+c*3.8+s*.5,hy+s*3.8-c*.5)}
+  ctx.stroke()}
 function drawBigs(x0,y0,x1,y1){
   for(const b of G.bigs){const tx=b.x/T|0,ty=b.y/T|0;if(tx<x0-1||tx>x1+1||ty<y0-1||ty>y1+1||!explored[ty*N+tx])continue;
-    const wob=b.mv?Math.sin(G.time*9)*1.2:0,K=BIG[b.type].k;
-    ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(b.x+2,b.y+5,BIG[b.type].p?26:15,BIG[b.type].p?12:8,0,0,6.3);ctx.fill();
-    if(BIG[b.type].p)blit(carcassSprite(b.type),b.x,b.y+wob,1);else blit(foodSprite(b.type,1),b.x,b.y+wob,2.7);
-    if(vis[ty*N+tx]<110){const txt='🐜 '+(b.tot||0)+'/'+K;ctx.font='700 10px system-ui,"Thonburi",sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(40,22,8,.85)';ctx.strokeText(txt,b.x,b.y-(BIG[b.type].p?30:22));ctx.fillStyle=(b.tot||0)>=K?'#b8ff8a':'#ffe9a8';ctx.fillText(txt,b.x,b.y-(BIG[b.type].p?30:22))}}
+    const K=BIG[b.type].k,R=BIG_R[b.type]||[20,16],rot=bigRot(b),lift=b.mv?1.6+Math.sin(G.time*8)*.7:b.tugging?.6:0,jx=b.jx||0,jy=b.jy||0;
+    ctx.save();ctx.translate(b.x+jx+2+lift,b.y+jy+5+lift*1.6);ctx.rotate(rot);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,R[0]+2,R[1]*.85+1,0,0,6.3);ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(b.x+jx,b.y+jy-lift);ctx.rotate(rot);if(BIG[b.type].p)blit(carcassSprite(b.type),0,0,1);else blit(foodSprite(b.type,1),0,0,2.7);ctx.restore();
+    if(vis[ty*N+tx]<110){const txt='🐜 '+(b.tot||0)+'/'+K;ctx.font='700 10px system-ui,"Thonburi",sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(40,22,8,.85)';ctx.strokeText(txt,b.x,b.y-R[0]-12);ctx.fillStyle=(b.tot||0)>=K?'#b8ff8a':'#ffe9a8';ctx.fillText(txt,b.x,b.y-R[0]-12)}}
 }
 // ===================== ฤดูกาล =====================
 // 1 วันในเกม = 10 วันจริง, 1 เดือน = 3 วันในเกม, 1 ฤดู = 9 วันในเกม, 1 ปี = 36 วัน เริ่มที่ต้นเดือนมีนาคม (ใบไม้ผลิ)
@@ -2145,6 +2171,7 @@ function render(dt){
   drawCritMobile(x0,y0,x1,y1);
   for(const s of G.spiders){const tx=s.x/T|0,ty=s.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>90)continue;drawSpider(s)}
   for(const w of G.workers){if(w.tx<x0||w.tx>x1||w.ty<y0||w.ty>y1||vis[w.ty*N+w.tx]>100)continue;{const L=w.lunge>0?Math.sin(w.lunge/.2*Math.PI)*7:0;drawAnt(w.x+Math.cos(w.a)*L,w.y+Math.sin(w.a)*L,w.a,w.atk?.78:.72,w.yel?'#b98a2e':'#5a3420',w.atk?w.ph+G.time*20:w.ph,w.carry)}}
+  drawGrips();
   for(const sd of G.soldiers){const tx=sd.x/T|0,ty=sd.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>100)continue;const L=sd.lunge>0?Math.sin(sd.lunge/.2*Math.PI)*8:0;drawSoldier(sd.x+Math.cos(sd.a)*L,sd.y+Math.sin(sd.a)*L,sd.a,sd.atk?sd.ph+G.time*18:sd.ph);
     if(sd.hp<SOL_HP){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(sd.x-13,sd.y-22,26,4);ctx.fillStyle='#6fd06a';ctx.fillRect(sd.x-12,sd.y-21,24*sd.hp/SOL_HP,2)}}
   drawRivals(x0,y0,x1,y1);
