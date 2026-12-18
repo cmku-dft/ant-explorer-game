@@ -205,7 +205,7 @@ function newGame(seed,save){
   const g=generate(seed);
   G={seed,time:0,storage:4,slots:2,larvae:[],workers:[],soldiers:[],foods:g.foods,spiders:g.spiders,picnic:g.picnic,
      up:{jaw:0,eye:0,heart:0},feed:false,won:false,seen:{},fade:0,wasNight:false,saveT:0,pherT:0,
-     rivals:[],rv:null,adopt:[],rvIn:false,rvI:null,under:false,ug:genUnder(seed,save&&!save.ug?save.slots-2:0),mode:U_TUN,digT:0,digI:-1,enterCd:0,nurs:[],stores:[],uants:[],notes:{},
+     rivals:[],rv:null,bigs:[],adopt:[],rvIn:false,rvI:null,under:false,ug:genUnder(seed,save&&!save.ug?save.slots-2:0),mode:U_TUN,digT:0,digI:-1,enterCd:0,nurs:[],stores:[],uants:[],notes:{},
      player:{x:(NC+.5)*T,y:(NC+2.6)*T,a:-Math.PI/2,carry:null,hp:3,inv:0,ph:0,pickCd:0,kx:0,ky:0,moving:false}};
   let nw=2;
   if(save){
@@ -228,13 +228,14 @@ function newGame(seed,save){
   for(let i=0;i<nw;i++)G.workers.push(mkWorker());
   for(let i=0;i<(save&&save.soldiers||0);i++)G.soldiers.push(mkSoldier());
   G.player.hp=maxHp();rvScale();if(save){for(let i=0;i<(save.yel||0)&&i<G.workers.length;i++)G.workers[i].yel=1;G.adopt=Array(save.adopt||0).fill(5)}
+  if(save&&save.bigs){for(const q of save.bigs)if(BIG[q[2]])G.bigs.push({type:q[2],x:(q[0]+.5)*T,y:(q[1]+.5)*T,tx:q[0],ty:q[1],nx:q[0],ny:q[1],dir:0,idle:0,tot:0})}else spawnBig(true);
   for(let i=0;i<N*N;i++){const o=i*4;fogImg.data[o]=12;fogImg.data[o+1]=16;fogImg.data[o+2]=10;fogImg.data[o+3]=explored[i]?100:255}
   fctx.putImageData(fogImg,0,0); mapTimer=0;
 }
 function saveGame(){
   if(!G||G.dead)return; let s='';
   for(let i=0;i<N*N;i+=8){let b=0;for(let k=0;k<8;k++)b|=explored[i+k]<<k;s+=String.fromCharCode(b)}
-  const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:G.soldiers.length,gone:G.gone,role:G.role,nurses:G.nurses,solMode:G.solMode,rv:rvSave(),cal:G.calOff||0,yel:G.workers.filter(w=>w.yel).length,adopt:G.adopt.length,
+  const d={v:1,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:G.soldiers.length,gone:G.gone,role:G.role,nurses:G.nurses,solMode:G.solMode,rv:rvSave(),cal:G.calOff||0,yel:G.workers.filter(w=>w.yel).length,adopt:G.adopt.length,bigs:G.bigs.map(b=>[b.tx,b.ty,b.type]),
     larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),maxAnts:G.maxAnts||0,shelf:(G.shelf||[]).map(it=>SHELF_CODE[it.t]+it.v).join(''),ug:btoa(String.fromCharCode.apply(null,G.ug))};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}
 }
@@ -297,6 +298,12 @@ const L={th:{
   rv_pupa:'🥚 ได้ดักแด้มดเหลือง! แบกกลับไปลงรังของเรา พี่เลี้ยงจะดูแลจนฟักเป็นมดงานของเรา (มดบางชนิดในธรรมชาติทำแบบนี้จริงๆ)',
   rv_q_guard:'🛡 องครักษ์ยังปกป้องราชินีอยู่ ต้องจัดการองครักษ์ให้หมดก่อน',rv_q_open:'👑 องครักษ์หมดแล้ว! กัดราชินีจนเลือดเหลือครึ่งหนึ่ง นางจะหนี',
   adopt_in:'🥚 ส่งดักแด้มดเหลืองให้พี่เลี้ยงแล้ว อีกสักครู่จะฟัก',adopt_out:'🐜 ดักแด้มดเหลืองฟักแล้ว! ได้มดงานตัวสีเหลืองมาช่วยงานรังเรา 1 ตัว',f_ypupa:'ดักแด้มดเหลือง',
+  call_haul:'เรียก<br>มาขน',haul_ok:'📣 มดงาน {0} ตัวกำลังมาช่วยขน',haul_none:'ไม่มีมดงานว่างอยู่ใกล้พอ',
+  haul_hint:'📣 ยืนข้างกองอาหารแล้วกดปุ่ม เรียกมาขน (หรือปุ่ม C) มดงานที่ว่างจะมาช่วยขนกลับรัง',
+  fact_big:'🍬 อาหารชิ้นใหญ่! ตัวเดียวลากไม่ไหว ต้องใช้มด {0} ตัวช่วยกัน · ยืนข้างๆ แล้วกด 📣 เรียกมดงานมา พอครบจำนวนพวกมันจะลากกลับรังเอง (เรายืนใกล้ๆ นับเป็นแรงงาน 1 ตัว) คอยคุ้มกันขบวนด้วย',
+  big_need:'ต้องใช้มด {1} ตัวช่วยกันลาก (ตอนนี้มี {0}) · กด 📣 เรียกมดงาน',big_home:'🎉 ลาก{0}ถึงรังแล้ว! แตกเป็น {1} ชิ้น มดงานกำลังขนเข้าคลัง',
+  big_candy:'ลูกอมเม็ดใหญ่',big_bug:'ซากด้วงตัวใหญ่',big_seed:'ลูกโอ๊ก',big_cater:'ซากหนอนผีเสื้อ',big_bee:'ซากผึ้ง',big_hopper:'ซากตั๊กแตน',big_cicada:'ซากจักจั่น',big_dfly:'ซากแมลงปอ',
+  big_see:'พบ{0}! ต้องใช้มด {1} ตัวช่วยกันลาก ได้อาหาร {2} ชิ้น',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · เดินลงปากรูเพื่อบุกเข้าไปข้างในได้ พามดทหารตามไปด้วยจะปลอดภัยกว่า',
@@ -376,6 +383,12 @@ const L={th:{
   rv_pupa:'🥚 A yellow ant pupa! Carry it down into your own nest and the nurses will raise it as one of your workers (some real ants do exactly this).',
   rv_q_guard:'🛡 The royal guards are still protecting the queen. Deal with all of them first.',rv_q_open:'👑 No guards left! Bite the queen down to half health and she will flee.',
   adopt_in:'🥚 The nurses have taken the yellow pupa. It will hatch soon.',adopt_out:'🐜 The yellow pupa has hatched! A yellow worker now works for your nest.',f_ypupa:'a yellow ant pupa',
+  call_haul:'Call<br>carriers',haul_ok:'📣 {0} workers are coming to carry',haul_none:'No free workers close enough.',
+  haul_hint:'📣 Stand by a food pile and press Call carriers (or the C key): free workers come and carry it home.',
+  fact_big:'🍬 A big piece of food! Too heavy for one ant: it takes {0} · Stand beside it and press 📣 to call workers. Once enough are on it they haul it home (you count as one while you stay close). Guard the convoy!',
+  big_need:'It takes {1} ants to haul this (now {0}) · press 📣 to call workers',big_home:'🎉 The {0} is home! It broke into {1} pieces and the workers are carrying them in.',
+  big_candy:'giant candy',big_bug:'big beetle',big_seed:'acorn',big_cater:'dead caterpillar',big_bee:'dead bee',big_hopper:'dead grasshopper',big_cicada:'dead cicada',big_dfly:'dead dragonfly',
+  big_see:'A {0}! It takes {1} ants to haul and gives {2} pieces of food.',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · Walk into the hole to go inside. It is safer with soldiers following you.',
@@ -886,8 +899,9 @@ function workerThink(w){
 function updateWorkers(dt){
   for(const w of G.workers){
     if(w.atk){workerAttack(w,dt);continue}
+    if(w.st===HAUL){if(G.bigs.includes(w.cv))continue;w.st=BACK;w.cv=null}
     if(w.wait>0){w.wait-=dt;continue}
-    if(w.nx===w.tx&&w.ny===w.ty){workerThink(w);if(w.nx===w.tx&&w.ny===w.ty)continue}
+    if(w.nx===w.tx&&w.ny===w.ty){if(w.st===CALL)workerCall(w);else workerThink(w);if(w.nx===w.tx&&w.ny===w.ty)continue}
     const gx=(w.nx+.5)*T,gy=(w.ny+.5)*T,dx=gx-w.x,dy=gy-w.y,d=Math.hypot(dx,dy);
     const sp=(w.carry?72:86)*terrSpeed(terrain[w.ty*N+w.tx])*dt;
     if(d<=sp){w.x=gx;w.y=gy;w.tx=w.nx;w.ty=w.ny}else{w.x+=dx/d*sp;w.y+=dy/d*sp;const ta=Math.atan2(dy,dx);let da=ta-w.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;w.a+=da*Math.min(1,dt*12);w.ph+=dt*13}
@@ -920,6 +934,106 @@ function updateSpiders(dt){
     if(s.st<2&&!(s.eatCd>0))for(let k=G.workers.length-1;k>=0;k--){const w=G.workers[k];if(Math.abs(w.x-s.x)<1.1*T&&Math.abs(w.y-s.y)<1.1*T){
       G.workers.splice(k,1);s.st=3;s.t=25;s.eatCd=6;toast(tr('ate'));sfx('chomp');break}}
   }
+}
+// ===================== เรียกมดงานมาขนอาหาร และอาหารชิ้นใหญ่ =====================
+// ปุ่ม 📣 ตอนยืนข้างกองอาหาร: มดงานที่ว่างเดินมาหยิบคนละชิ้นแล้วขนกลับรัง (สถานะ CALL เดินตามสนามระยะทาง h.f ไปหากอง)
+// อาหารชิ้นใหญ่ (G.bigs): ต้องมีมดเกาะครบ BIG[type].k ตัว (เรายืนใกล้ๆ นับเป็น 1) ถึงจะถูกลากตาม dist กลับรัง ถึงรังแล้วแตกเป็นกองธรรมดา
+const CALL=4,HAUL=5,BIG={candy:{k:3,n:5},bug:{k:4,n:5},seed:{k:3,n:6},   // p = ชนิดของชิ้นที่แตกออกมา (ซากแมลงทุกแบบแตกเป็น 'ซากแมลง' ซึ่งเป็นโปรตีน)
+  cater:{k:3,n:4,p:'bug'},bee:{k:3,n:4,p:'bug'},hopper:{k:4,n:6,p:'bug'},cicada:{k:4,n:6,p:'bug'},dfly:{k:5,n:7,p:'bug'}},BIG_KEYS=Object.keys(BIG);
+const bigCrew=b=>G.workers.filter(w=>w.st===HAUL&&w.cv===b&&!w.atk);
+function haulTarget(){
+  const p=G.player;let b=null,bd=1.8*T;for(const g of G.bigs){const d=Math.hypot(g.x-p.x,g.y-p.y);if(d<bd){bd=d;b=g}}
+  if(b)return{big:b};const f=foodNear(p.x/T,p.y/T,1.6);return f?{pile:f}:null}
+function sendHaul(t,big,want){
+  const tx=big?t.x/T|0:t.x|0,ty=big?t.y/T|0:t.y|0,h={t,big,f:new Uint16Array(N*N)};bfsField(h.f,tx,ty);
+  const c=G.workers.filter(w=>!w.atk&&!w.carry&&w.st!==HAUL&&w.st!==CALL&&h.f[w.ty*N+w.tx]<=55).sort((a,b)=>h.f[a.ty*N+a.tx]-h.f[b.ty*N+b.tx]).slice(0,Math.max(0,want));
+  for(const w of c){w.call=h;w.st=CALL;w.wait=Math.random()*.4;w.target=null}
+  return c.length}
+function callHaul(){
+  const p=G.player;if(G.under||(G.haulCd||0)>0)return;const tg=haulTarget();if(!tg)return;
+  const n=tg.big?sendHaul(tg.big,true,BIG[tg.big.type].k+1-bigCrew(tg.big).length-G.workers.filter(w=>w.st===CALL&&w.call&&w.call.t===tg.big).length):sendHaul(tg.pile,false,Math.min(5,tg.pile.n));
+  G.haulCd=n?5:2;G.ring=1;sfx('alert');toast(tr(n?'haul_ok':'haul_none',n),3500)}
+function callAny(){if(G.under)return;if(G.fightT>0&&G.callCd<=0&&foeAlive(G.lastFoe))callHelp();else callHaul()}
+function workerCall(w){
+  const h=w.call;if(!h||w.carry||(h.big?!G.bigs.includes(h.t):h.t.n<=0)){w.call=null;w.st=BACK;return}
+  const d=h.f[w.ty*N+w.tx];if(d===65535){w.call=null;w.st=BACK;return}
+  if(d<=1){w.call=null;if(h.big){w.st=HAUL;w.cv=h.t}else{h.t.n--;w.carry=h.t.type;w.st=BACK;w.wait=.4}return}
+  let bx=-1,by=-1,bs=1e9;for(let k=0;k<8;k++){if(!canStep(w.tx,w.ty,DX[k],DY[k]))continue;const x=w.tx+DX[k],y=w.ty+DY[k],v=h.f[y*N+x];if(v===65535)continue;const s=v+Math.random()*.6+((x===w.px&&y===w.py)?1.5:0);if(s<bs){bs=s;bx=x;by=y}}
+  if(bx<0){w.call=null;w.st=BACK;return}w.px=w.tx;w.py=w.ty;w.nx=bx;w.ny=by}
+function spawnBig(near){
+  const r=Math.random,ty=BIG_KEYS[r()*BIG_KEYS.length|0];
+  for(let n=0;n<600;n++){const x=4+(r()*(N-8)|0),y=4+(r()*(N-8)|0),i=y*N+x,d=dist[i],t=terrain[i];
+    if(d===65535||d<(near?13:16)||d>(near?22:44)||(t!==GRASS&&t!==DIRT))continue;
+    if(G.rv&&Math.hypot(x-G.rv.tx,y-G.rv.ty)<8)continue;if(G.bigs.some(b=>Math.hypot(b.tx-x,b.ty-y)<10))continue;
+    G.bigs.push({type:ty,x:(x+.5)*T,y:(y+.5)*T,tx:x,ty:y,nx:x,ny:y,dir:0,idle:0,tot:0});return}}
+function bigDawn(){if(!isWinter()&&G.bigs.length<2&&(G.bigs.length===0||Math.random()<.5))spawnBig(false)}
+function updateBigs(dt){
+  G.haulCd=Math.max(0,(G.haulCd||0)-dt);const p=G.player;
+  if(!G.under&&!G.seen.haul&&G.workers.length>0&&foodNear(p.x/T,p.y/T,1.6)){G.seen.haul=1;toast(tr('haul_hint'),8000)}
+  for(let n=G.bigs.length-1;n>=0;n--){const b=G.bigs[n],K=BIG[b.type].k,crew=bigCrew(b),near=!G.under&&!p.carry&&Math.hypot(p.x-b.x,p.y-b.y)<1.4*T,tot=crew.length+(near?1:0);
+    b.tot=tot;let moving=false;
+    if(!G.seen.big&&!G.under&&vis[b.ty*N+b.tx]<60&&G.time-(G.factT||-99)>6){G.seen.big=1;G.factT=G.time;toast(tr('fact_big',K),12000);sfx('discover')}
+    if(crew.length&&tot>=K){b.idle=0;
+      if(b.nx===b.tx&&b.ny===b.ty){const i=b.ty*N+b.tx;
+        if(dist[i]<=2){   // ถึงรัง: แตกเป็นกองธรรมดา ลูกเรือหยิบคนละชิ้น ที่เหลือเรียกมดงานมาขน
+          const f={x:NC+.5+(Math.random()-.5),y:NC+2.3,type:BIG[b.type].p||b.type,n:BIG[b.type].n};G.foods.push(f);G.bigs.splice(n,1);
+          for(const w of crew){w.cv=null;w.st=BACK;w.wait=.3;if(f.n>0){f.n--;w.carry=f.type}}
+          if(f.n>0)sendHaul(f,false,f.n);
+          puff(b.x,b.y,24,'#fff2c8',150,.8,3);toast(tr('big_home',tr('big_'+b.type),BIG[b.type].n),8000);sfx('bonus');continue}
+        let bx=b.tx,by=b.ty,bd=dist[i];for(let k=0;k<8;k++){if(!canStep(b.tx,b.ty,DX[k],DY[k]))continue;const d=dist[(b.ty+DY[k])*N+b.tx+DX[k]];if(d<bd){bd=d;bx=b.tx+DX[k];by=b.ty+DY[k]}}
+        b.nx=bx;b.ny=by}
+      const gx=(b.nx+.5)*T,gy=(b.ny+.5)*T,dx=gx-b.x,dy=gy-b.y,d=Math.hypot(dx,dy),sp=Math.min(34,18+(tot-K)*5)*terrSpeed(terrain[b.ty*N+b.tx])*dt;
+      if(d<=sp){b.x=gx;b.y=gy;b.tx=b.nx;b.ty=b.ny}else{b.x+=dx/d*sp;b.y+=dy/d*sp;b.dir=Math.atan2(dy,dx)}
+      moving=true}
+    else{if(crew.length){b.idle+=dt;if(b.idle>45){for(const w of crew){w.st=BACK;w.cv=null}b.idle=0}}
+      if(near)note(tr('big_need',tot,K),10)}
+    if(near&&!b.named&&G.seen.big){b.named=1;toast(tr('big_see',tr('big_'+b.type),K,BIG[b.type].n),5000)}
+    b.mv=moving;
+    crew.forEach((w,k)=>{const R=BIG[b.type].p?1.35:1,an=k/crew.length*6.283+.6,x=b.x+Math.cos(an)*25*R,y=b.y+Math.sin(an)*21*R;w.x=x;w.y=y;w.a=moving?b.dir+Math.sin(G.time*5+k)*.25:an+Math.PI;if(moving)w.ph+=dt*14;
+      w.tx=w.nx=w.px=b.x/T|0;w.ty=w.ny=w.py=b.y/T|0})}
+}
+// ซากแมลงแบบต่างๆ (มองจากด้านบน นอนตาย ตาเป็นกากบาท)
+function carcassSprite(type){return sprite('car_'+type,130,130,g=>{
+  g.lineCap='round';g.lineJoin='round';
+  const X=(x,y,s)=>{g.strokeStyle='#1c1208';g.lineWidth=1.3;g.beginPath();g.moveTo(x-s,y-s);g.lineTo(x+s,y+s);g.moveTo(x+s,y-s);g.lineTo(x-s,y+s);g.stroke()};
+  const el=(x,y,rx,ry,rot,fill,stroke)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,6.3);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}};
+  const wing=(x,y,rx,ry,rot)=>{el(x,y,rx,ry,rot,'rgba(235,245,255,.55)','rgba(90,110,130,.7)');g.strokeStyle='rgba(90,110,130,.45)';g.lineWidth=.6;g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.moveTo(-rx,0);g.lineTo(rx,0);for(let k=-2;k<=2;k++){g.moveTo(k*rx*.35,-ry*.8);g.lineTo(k*rx*.35+3,ry*.8)}g.stroke();g.restore()};
+  if(type==='cater'){
+    g.strokeStyle='#3d5a1c';g.lineWidth=1.4;g.beginPath();for(let i=0;i<8;i++){const x=-28+i*8,y=Math.sin(i*.8)*5;g.moveTo(x,y+5);g.lineTo(x-1.5,y+10);g.moveTo(x,y-5);g.lineTo(x-1.5,y-10)}g.stroke();
+    for(let i=0;i<8;i++){const x=-28+i*8,y=Math.sin(i*.8)*5;el(x,y,6.6,7,0,i%2?'#8fc446':'#a6d65a','#3d5a1c');el(x,y-2,1.6,1.6,0,'#f2e36a');el(x+1,y+3,1.2,1.2,0,'#2d4a12')}
+    el(36,Math.sin(6.4)*5+1,6.5,6.5,0,'#7a4a22','#3a2410');X(38,0,1.6);X(38,4.4,1.6)}
+  else if(type==='bee'){
+    wing(-6,-17,17,7,-.5);wing(-6,17,17,7,.5);
+    g.strokeStyle='#241808';g.lineWidth=1.5;g.beginPath();for(let k=-1;k<=1;k++){g.moveTo(8+k*5,6);g.lineTo(10+k*7,15);g.lineTo(14+k*7,17);g.moveTo(8+k*5,-6);g.lineTo(10+k*7,-15);g.lineTo(14+k*7,-17)}g.stroke();
+    el(-12,0,19,12,0,'#f2c230','#4a3408');g.save();g.beginPath();g.ellipse(-12,0,19,12,0,0,6.3);g.clip();g.fillStyle='#241808';for(let k=0;k<4;k++)g.fillRect(-28+k*9,-13,4.5,26);g.restore();
+    el(11,0,10,9.5,0,'#b9862a','#4a3408');g.fillStyle='rgba(255,236,170,.5)';for(let k=0;k<14;k++){g.beginPath();g.arc(11+Math.cos(k*1.7)*6.5,Math.sin(k*2.3)*6,1.1,0,6.3);g.fill()}
+    el(24,0,6.5,7,0,'#2e2010','#120a04');X(26,-3,1.5);X(26,3,1.5);g.strokeStyle='#241808';g.lineWidth=1.1;g.beginPath();g.moveTo(29,-3);g.quadraticCurveTo(36,-8,37,-3);g.moveTo(29,3);g.quadraticCurveTo(36,8,37,3);g.stroke();
+    g.fillStyle='#241808';g.beginPath();g.moveTo(-31,0);g.lineTo(-36,-1.5);g.lineTo(-36,1.5);g.fill()}
+  else if(type==='hopper'){
+    g.strokeStyle='#4f7a1e';g.lineWidth=4.2;g.beginPath();g.moveTo(-6,8);g.lineTo(-24,24);g.moveTo(-6,-8);g.lineTo(-24,-24);g.stroke();
+    g.lineWidth=1.8;g.beginPath();g.moveTo(-24,24);g.lineTo(-44,17);g.moveTo(-24,-24);g.lineTo(-44,-17);
+    for(let k=0;k<2;k++){g.moveTo(8+k*9,6);g.lineTo(11+k*11,17);g.moveTo(8+k*9,-6);g.lineTo(11+k*11,-17)}g.stroke();
+    el(-8,0,30,8.5,0,'#86b83c','#3d5a1c');el(-12,0,24,5,0,'#a9cf5e');g.strokeStyle='rgba(61,90,28,.6)';g.lineWidth=.8;g.beginPath();for(let k=0;k<6;k++){g.moveTo(-32+k*6,-6);g.lineTo(-31+k*6,6)}g.stroke();
+    el(16,0,9,9,0,'#74a632','#3d5a1c');el(28,0,7.5,8,0,'#8fc446','#3d5a1c');X(30,-3.6,1.6);X(30,3.6,1.6);
+    g.strokeStyle='#3d5a1c';g.lineWidth=1;g.beginPath();g.moveTo(33,-3);g.quadraticCurveTo(46,-12,52,-4);g.moveTo(33,3);g.quadraticCurveTo(46,12,52,6);g.stroke()}
+  else if(type==='cicada'){
+    wing(-12,-14,25,8.5,-.22);wing(-12,14,25,8.5,.22);
+    g.strokeStyle='#2a2216';g.lineWidth=1.5;g.beginPath();for(let k=-1;k<=1;k++){g.moveTo(12+k*5,7);g.lineTo(14+k*7,16);g.moveTo(12+k*5,-7);g.lineTo(14+k*7,-16)}g.stroke();
+    el(-10,0,20,10.5,0,'#5a4a30','#2a2216');g.strokeStyle='rgba(20,14,6,.6)';g.lineWidth=1;g.beginPath();for(let k=0;k<5;k++){g.moveTo(-26+k*6,-8);g.quadraticCurveTo(-23+k*6,0,-26+k*6,8)}g.stroke();
+    el(13,0,11,11.5,0,'#3f6a3a','#1e2a16');g.fillStyle='#d9b84a';g.beginPath();g.moveTo(8,-5);g.lineTo(16,0);g.lineTo(8,5);g.closePath();g.fill();
+    el(26,0,6,11,0,'#33402a','#1e2a16');el(27,-9,3.2,3.2,0,'#a8402e');el(27,9,3.2,3.2,0,'#a8402e');X(27,-9,1.4);X(27,9,1.4)}
+  else{ // แมลงปอ
+    wing(2,-22,9,24,.28);wing(2,22,9,24,-.28);wing(-10,-19,8,21,-.3);wing(-10,19,8,21,.3);
+    for(let i=0;i<9;i++)el(-14-i*5.2,0,3.4,2.6-i*.08,0,i%2?'#2f8fb8':'#56b7dc','#1c4f68');
+    el(0,0,10,6.5,0,'#2a7a5a','#12402e');el(-3,0,3,5,0,'rgba(240,230,120,.7)');
+    el(13,0,6.5,7.5,0,'#3a6a8a','#1c3448');el(15,-4.5,4.2,4.2,0,'#7fd0e8','#1c3448');el(15,4.5,4.2,4.2,0,'#7fd0e8','#1c3448');X(15,-4.5,1.6);X(15,4.5,1.6)}
+})}
+function drawBigs(x0,y0,x1,y1){
+  for(const b of G.bigs){const tx=b.x/T|0,ty=b.y/T|0;if(tx<x0-1||tx>x1+1||ty<y0-1||ty>y1+1||!explored[ty*N+tx])continue;
+    const wob=b.mv?Math.sin(G.time*9)*1.2:0,K=BIG[b.type].k;
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(b.x+2,b.y+5,BIG[b.type].p?26:15,BIG[b.type].p?12:8,0,0,6.3);ctx.fill();
+    if(BIG[b.type].p)blit(carcassSprite(b.type),b.x,b.y+wob,1);else blit(foodSprite(b.type,1),b.x,b.y+wob,2.7);
+    if(vis[ty*N+tx]<110){const txt='🐜 '+(b.tot||0)+'/'+K;ctx.font='700 10px system-ui,"Thonburi",sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(40,22,8,.85)';ctx.strokeText(txt,b.x,b.y-(BIG[b.type].p?30:22));ctx.fillStyle=(b.tot||0)>=K?'#b8ff8a':'#ffe9a8';ctx.fillText(txt,b.x,b.y-(BIG[b.type].p?30:22))}}
 }
 // ===================== ฤดูกาล =====================
 // 1 วันในเกม = 10 วันจริง, 1 เดือน = 3 วันในเกม, 1 ฤดู = 9 วันในเกม, 1 ปี = 36 วัน เริ่มที่ต้นเดือนมีนาคม (ใบไม้ผลิ)
@@ -1329,10 +1443,10 @@ function update(dt){
     else{useStore(G.storage);if(G.workers.length>0){G.workers.pop();toast(tr('starve_w'),5000);sfx('starve')}else{toast(tr('starve'),5000);sfx('starve')}}
     sfx('dusk');rvDusk();
   }
-  if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(seasFood());G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');critDawn();seasDawn();rvDawn();saveGame()}
+  if(!night&&G.wasNight){G.player.hp=maxHp();spawnFood(seasFood());G.foods=G.foods.filter(f=>f.n>0);toast(tr('dawn',dayNum()));sfx('dawn');critDawn();seasDawn();rvDawn();bigDawn();saveGame()}
   G.wasNight=night;
   if(G.rvIn)updateRvIn(dt);else if(G.under)updateUnder(dt);else updatePlayer(dt);
-  updateWorkers(dt);updateNurses(dt);updateSpiders(dt);updateCritters(dt);updateSoldiers(dt);updateRivals(dt);
+  updateWorkers(dt);updateBigs(dt);updateNurses(dt);updateSpiders(dt);updateCritters(dt);updateSoldiers(dt);updateRivals(dt);
   for(const l of G.larvae)if(l.st===1){l.t-=dt;if(l.t<=0)hatch(l)}
   for(let i=G.adopt.length-1;i>=0;i--){G.adopt[i]-=dt;if(G.adopt[i]<=0){G.adopt.splice(i,1);if(antCount()<MAX_WORKERS){const w=mkWorker();w.yel=1;G.workers.push(w);toast(tr('adopt_out'),7000);sfx('hatch')}}}
   G.pherT+=dt;if(G.pherT>.5){G.pherT=0;for(let i=0;i<N*N;i++){const v=pher[i];if(v>0)pher[i]=v<.04?0:v*.9945}}
@@ -1345,7 +1459,7 @@ function update(dt){
   $('btnNest').style.display=G.under||nd<4.2?'block':'none';
   const take=G.under&&!p.carry&&G.snear>=0,bd=$('btnDrop');
   const ba=$('btnAct'),act=G.under?canAct():!!G.tgt;ba.style.display=act?'block':'none';ba.style.background=G.under?'':'#c0392b';
-  const bc=$('btnCall'),cs=!G.under&&G.fightT>0&&G.callCd<=0&&foeAlive(G.lastFoe)&&G.workers.length>0;bc.style.display=cs?'block':'none';if(cs&&bc._k!==SET.lang){bc._k=SET.lang;bc.innerHTML='📣<br>'+tr('call')}
+  const bc=$('btnCall'),cs=!G.under&&G.fightT>0&&G.callCd<=0&&foeAlive(G.lastFoe)&&G.workers.length>0;const ht=!cs&&!G.under&&G.workers.length>0&&(G.haulCd||0)<=0&&!!haulTarget();bc.style.display=cs||ht?'block':'none';if(cs||ht){const k=(cs?'c':'h')+SET.lang;if(bc._k!==k){bc._k=k;bc.innerHTML='📣<br>'+tr(cs?'call':'call_haul');bc.style.background=cs?'':'#2e7d5b'}}
   const bs=$('btnSol'),ss=!G.under&&G.soldiers.length>0;bs.style.display=ss?'block':'none';if(ss){const k=SET.lang+G.solMode;if(bs._k!==k){bs._k=k;bs.textContent='🛡 '+tr('so_'+G.solMode)}}
   if(act&&!G.under){if(ba._k!=='bite'+SET.lang){ba._k='bite'+SET.lang;ba.innerHTML='🦷<br>'+tr('bite')}}
   else if(act){const k=G.mode===U_FILL?'a_fill':'a_paint';if(ba._k!==k+SET.lang){ba._k=k+SET.lang;ba.innerHTML=(G.mode===U_FILL?'🧱<br>':'')+tr(k)}}
@@ -1381,6 +1495,7 @@ function drawMini(dt){
   const s=Math.min(124,W*.2),x=W-s-12,y=12;
   ctx.fillStyle='rgba(10,14,8,.8)';ctx.fillRect(x-3,y-3,s+6,s+6);ctx.imageSmoothingEnabled=false;ctx.drawImage(mapC,x,y,s,s);ctx.imageSmoothingEnabled=true;
   const k=s/N;ctx.fillStyle='#ffe14a';for(const f of G.foods)if(f.n>0&&explored[(f.y|0)*N+(f.x|0)])ctx.fillRect(x+f.x*k-1.5,y+f.y*k-1.5,3,3);
+  ctx.fillStyle='#ff9a2e';for(const b of G.bigs)if(explored[b.ty*N+b.tx]){ctx.fillRect(x+b.x/T*k-3,y+b.y/T*k-3,6,6)}
   ctx.fillStyle='#5b3a1c';ctx.fillRect(x+NC*k-3,y+NC*k-3,7,7);
   const rv=G.rv;if(rv&&explored[rv.ty*N+rv.tx]){ctx.fillStyle='#3a2606';ctx.fillRect(x+rv.tx*k-3.5,y+rv.ty*k-3.5,8,8);ctx.fillStyle=rv.dead?'#8f8a78':'#ffcf24';ctx.fillRect(x+rv.tx*k-2.5,y+rv.ty*k-2.5,6,6)}
   if((G.time*4|0)&1){ctx.fillStyle='#ff3b2b';for(const c of G.crit)if(c.k==='centipede'&&c.st===5)ctx.fillRect(x+c.x/T*k-2.5,y+c.y/T*k-2.5,5,5)}
@@ -1998,6 +2113,7 @@ function render(dt){
   for(const s of G.spiders){const tx=s.hx/T|0,ty=s.hy/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||!explored[ty*N+tx])continue;blit(web,s.hx,s.hy,1)}
   drawCritStatic(x0,y0,x1,y1);
   for(const f of G.foods){if(f.n<=0)continue;const tx=f.x|0,ty=f.y|0;if(tx<x0||tx>x1||ty<y0||ty>y1||!explored[ty*N+tx])continue;drawFood(f.type,f.n,f.x*T,f.y*T,1)}
+  drawBigs(x0,y0,x1,y1);
   drawCritMobile(x0,y0,x1,y1);
   for(const s of G.spiders){const tx=s.x/T|0,ty=s.y/T|0;if(tx<x0||tx>x1||ty<y0||ty>y1||vis[ty*N+tx]>90)continue;drawSpider(s)}
   for(const w of G.workers){if(w.tx<x0||w.tx>x1||w.ty<y0||w.ty>y1||vis[w.ty*N+w.tx]>100)continue;{const L=w.lunge>0?Math.sin(w.lunge/.2*Math.PI)*7:0;drawAnt(w.x+Math.cos(w.a)*L,w.y+Math.sin(w.a)*L,w.a,w.atk?.78:.72,w.yel?'#b98a2e':'#5a3420',w.atk?w.ph+G.time*20:w.ph,w.carry)}}
@@ -2288,7 +2404,7 @@ $('btnContinue').onclick=()=>start(loadSave());
 $('btnNew').onclick=()=>start(null);
 $('btnDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;if(G.rvIn)rvDrop();else if(G.under){if(G.player.carry)feedChosen();else takeStock()}else dropFood()});
 $('btnAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running){if(G.rvIn)rvBite();else if(G.under)actTile();else bite()}});
-$('btnCall').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)callHelp()});
+$('btnCall').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)callAny()});
 $('btnSol').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)solOrder()});
 $('btnNest').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;sfx('click');pause();renderPanel();$('panel').style.display='flex'});
 cv.addEventListener('pointerdown',e=>{unlockAudio();if(!running||joy.id!==null)return;joy.id=e.pointerId;joy.bx=joy.x=e.clientX;joy.by=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
@@ -2308,7 +2424,7 @@ window.addEventListener('keydown',e=>{
   if(G.rvIn){if(e.code==='KeyF'||e.code==='KeyJ')rvBite();else if(e.code==='Space'){if(G.rvI.tgt&&!G.player.carry)rvBite();else rvDrop()}return}
   if(e.code==='Space'){if(G.under){if(G.player.carry)feedChosen();else takeStock()}else if(G.tgt&&!G.player.carry)bite();else dropFood()}
   else if(e.code==='KeyF'||e.code==='KeyJ'){if(!G.under)bite()}
-  else if(e.code==='KeyC'){if(!G.under)callHelp()}
+  else if(e.code==='KeyC'){if(!G.under)callAny()}
   else if(e.code==='KeyR'){if(!G.under)solOrder()}
   else if(e.code==='KeyE'){if(G.under)actTile()}});
 window.addEventListener('keyup',e=>{held.delete(e.code);if(e.key==='Meta'||e.key==='Control'||e.key==='Alt')held.clear()});
