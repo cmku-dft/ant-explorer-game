@@ -961,7 +961,7 @@ function workerCall(w){
   let bx=-1,by=-1,bs=1e9;for(let k=0;k<8;k++){if(!canStep(w.tx,w.ty,DX[k],DY[k]))continue;const x=w.tx+DX[k],y=w.ty+DY[k],v=h.f[y*N+x];if(v===65535)continue;const s=v+Math.random()*.6+((x===w.px&&y===w.py)?1.5:0);if(s<bs){bs=s;bx=x;by=y}}
   if(bx<0){w.call=null;w.st=BACK;return}w.px=w.tx;w.py=w.ty;w.nx=bx;w.ny=by}
 function spawnBig(near){
-  const r=Math.random,ty=BIG_KEYS[r()*BIG_KEYS.length|0];
+  const r=Math.random,ok=BIG_KEYS.filter(k=>BIG[k].k<=Math.max(3,G.workers.length+1)),ty=ok[r()*ok.length|0];   // รังเล็กจะไม่เจอชิ้นที่ลากไม่ไหว
   for(let n=0;n<600;n++){const x=4+(r()*(N-8)|0),y=4+(r()*(N-8)|0),i=y*N+x,d=dist[i],t=terrain[i];
     if(d===65535||d<(near?13:16)||d>(near?22:44)||(t!==GRASS&&t!==DIRT))continue;
     if(G.rv&&Math.hypot(x-G.rv.tx,y-G.rv.ty)<8)continue;if(G.bigs.some(b=>Math.hypot(b.tx-x,b.ty-y)<10))continue;
