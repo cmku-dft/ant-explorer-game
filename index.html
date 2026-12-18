@@ -309,6 +309,7 @@ const L={th:{
   fact_lizard:'🦎 พบกิ้งก่า! วิ่งเร็วกว่าเรา ออกล่าตอนกลางวัน กลางคืนนอนหลับ · หลบในกองใบไม้จะรอด · ถ้าโดนมดทหารรุมกัดมากๆ มันจะสลัดหางทิ้งแล้วหนี',
   frog_gone:'💦 กบกระโดดหนีลงน้ำไปแล้ว! ริมน้ำตรงนี้ปลอดภัยไปอีกหลายวัน',lizard_gone:'🦎 กิ้งก่าสลัดหางทิ้งแล้วหนีไป! หางที่ยังดิ้นอยู่เป็นเนื้อ 3 ชิ้น ขนกลับรังได้',
   ate_frog:'🐸 กบตวัดลิ้นกินมดงานของเราไป 1 ตัว!',ate_lizard:'🦎 กิ้งก่ากินมดงานของเราไป 1 ตัว!',
+  full_short:'เต็ม',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · เดินลงปากรูเพื่อบุกเข้าไปข้างในได้ พามดทหารตามไปด้วยจะปลอดภัยกว่า',
@@ -399,6 +400,7 @@ const L={th:{
   fact_lizard:'🦎 A lizard! It is faster than you, hunts by day and sleeps at night · Hide in leaf litter to be safe · If soldiers bite it enough it drops its tail and runs.',
   frog_gone:'💦 The frog jumped back into the water! This bank is safe for a few days.',lizard_gone:'🦎 The lizard dropped its tail and ran! The wriggling tail is 3 pieces of meat to carry home.',
   ate_frog:'🐸 A frog snapped up one of our workers!',ate_lizard:'🦎 A lizard ate one of our workers!',
+  full_short:'full',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · Walk into the hole to go inside. It is safer with soldiers following you.',
@@ -581,8 +583,12 @@ function useStore(n){syncShelf();n=Math.min(n,G.storage);G.storage-=n;while(n>0&
 function note(msg,gap){const t=G.notes[msg]||-99;if(G.time-t<(gap||7))return;G.notes[msg]=G.time;toast(msg)}
 function deliver(type,toLarvae,byPlayer,k){
   let v=FOOD[type].val;if(byPlayer&&G.player.carryV){v=G.player.carryV;G.player.carryV=0}
+  const s0=G.storage;
   if(toLarvae){const left=feedLarvae(v,k,type);if(byPlayer&&PROTEIN[type]&&!G.seen.solHint){G.seen.solHint=1;toast(tr('sol_hint'),9000)}if(left>0)addStore(left,type);if(byPlayer)sfx('feed')}
   else{const ok=addStore(v,type);if(byPlayer)sfx('store');else if(!ok)note(tr('full_w'),40)}
+  if(!byPlayer){   // ให้เห็นว่ามดงานเอาอาหารเข้ารังแล้วได้อะไร: ตัวเลขลอยที่ปากรู (หรือที่ห้องคลังถ้าเราอยู่ใต้ดิน)
+    const got=G.storage-s0,txt=got>0?'📦 +'+got:toLarvae&&got===0&&cap()>G.storage?'🥚 +'+v:'📦 '+tr('full_short'),col=got>0?'#ffe08a':toLarvae&&cap()>G.storage?'#c8f59a':'#ff9d8a';
+    if(G.rvIn){}else if(G.under){const i=G.stores[0];if(i!==undefined)floatText((i%UW+.5)*T,((i/UW|0)+.5)*T-14,txt,col)}else floatText((NC+.5)*T+(Math.random()-.5)*16,(NC+.5)*T-12,txt,col)}
   if(byPlayer&&k!=null){const c=larvaXY(k);floatText(c[0],c[1]-20,'🥚 +'+v,'#c8f59a')}else if(byPlayer)floatText(G.player.x,G.player.y-16,(toLarvae?'🥚 +':'📦 +')+v,toLarvae?'#c8f59a':'#ffe08a');
   if(byPlayer){if(!G.seen.trail){G.seen.trail=1;toast(tr('trail'),5200)}saveGame()}
 }
