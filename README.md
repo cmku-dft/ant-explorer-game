@@ -33,3 +33,4 @@ The game saves automatically in the browser of the device you play on. On iPad, 
 
 ไฟล์เดียว `index.html` ใช้ HTML5 Canvas 2D และ Web Audio ไม่มีไลบรารีหรือขั้นตอน build กราฟิก เสียง และดนตรีสร้างด้วยโค้ดทั้งหมด
 One file, `index.html`: HTML5 Canvas 2D and Web Audio, no libraries and no build step. Graphics, sound and music are all generated in code.
+- v37: รังลูกเดินลงไปข้างในได้ (ราชินีรุ่นลูก ห้องคลังฝาก/หยิบเสบียง เติมหัวใจ) และการบุกรังลูกเป็นการสู้จริงบนพื้นดิน มดทหารที่ส่งไปประจำยืนเฝ้าและสู้ให้เห็น
