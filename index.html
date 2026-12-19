@@ -83,15 +83,15 @@ const FOOD={
   ypupa:{name:'ดักแด้มดเหลือง', val:3, spd:.8}
 };
 const SHELF_CODE={crumb:'c',seed:'s',sugar:'u',bug:'b',candy:'y',stock:'c',honey:'h',springtail:'p',termite:'t',meat:'m',ypupa:'m'},SHELF_TYPE={c:'crumb',s:'seed',u:'sugar',b:'bug',y:'candy',h:'honey',p:'springtail',t:'termite',m:'meat'};
-const LARVA_NEED=6, PUPA_TIME=15, WIN_ANTS=15, MAX_WORKERS=40;
-const UW=36, UH=26, EX=18;               // รังใต้ดิน
+const LARVA_NEED=6, PUPA_TIME=15, WIN_ANTS=15, POP_MIN=40, POP_MAX=100;
+const UW=60, UH=44, EX=30, UW0=36, UH0=26;   // UW0×UH0 = ขนาดรังในเซฟรุ่นก่อน v38               // รังใต้ดิน
 const U_SOIL=0, U_TUN=1, U_NUR=2, U_STO=3, U_QUEEN=4, U_EXIT=5, U_ROCK=6, U_FILL=9;   // U_FILL เป็นโหมดถมดิน ไม่ใช่ชนิดช่อง
 const DX=[1,-1,0,0,1,1,-1,-1], DY=[0,0,1,-1,1,-1,1,-1];
 const IDLE=0, OUT=1, SEEK=2, BACK=3;
 
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=0,H=0,DPR=1,SCALE=2,QCAP=2,slowAcc=0,slowN=0;
+let W=0,H=0,DPR=1,SCALE=2,QCAP=2,slowAcc=0,slowN=0,lagN=0,okN=0;
 
 // ===================== สถานะเกม =====================
 let terrain=new Uint8Array(N*N), hashv=new Uint8Array(N*N), dist=new Uint16Array(N*N);
@@ -172,7 +172,7 @@ function generate(seed){
 function genUnder(seed,extra){
   const u=new Uint8Array(UW*UH),s=(seed&0xffff)^77;
   for(let y=0;y<UH;y++)for(let x=0;x<UW;x++){const r=lat(x,y,s);
-    u[y*UW+x]=(x<1||y<1||x>=UW-1||y>=UH-1)?U_ROCK:(y>8&&r<.04+y*.004)||(y>2&&r<.025&&Math.abs(x-EX)>9)?U_ROCK:U_SOIL}
+    u[y*UW+x]=(x<1||y<1||x>=UW-1||y>=UH-1)?U_ROCK:(y>8&&r<.04+Math.min(y,25)*.004)||(y>2&&r<.025&&Math.abs(x-EX)>9)?U_ROCK:U_SOIL}
   const set=(x,y,t)=>{u[y*UW+x]=t};
   // ผังเริ่มต้น: ปล่องคดเคี้ยว ห้องทรงมน
   set(EX,0,U_EXIT);
@@ -184,6 +184,7 @@ function genUnder(seed,extra){
   return u;
 }
 function recalcRooms(){
+  G.openN=0;for(let i=0;i<UW*UH;i++){const t=G.ug[i];if(t!==U_SOIL&&t!==U_ROCK)G.openN++}
   G.nurs=[];G.stores=[];let qx=0,qy=0,qn=0;for(let i=0;i<UW*UH;i++){if(G.ug[i]===U_NUR)G.nurs.push(i);else if(G.ug[i]===U_STO)G.stores.push(i);else if(G.ug[i]===U_QUEEN){qx+=i%UW+.5;qy+=(i/UW|0)+.5;qn++}}
   G.qx=qn?qx/qn*T:(EX+.5)*T;G.qy=qn?qy/qn*T:7*T;
   G.slots=Math.max(1,Math.min(10,G.nurs.length/3|0));while(G.larvae.length<G.slots)G.larvae.push({g:0,st:0,t:0});if(G.larvae.length>G.slots)G.larvae.length=G.slots;
@@ -211,7 +212,9 @@ function newGame(seed,save){
   if(save){
     G.time=save.time;G.maxAnts=save.maxAnts||0;G.storage=save.storage;G.shelf=[];(save.shelf&&save.shelf.match(/[a-z][0-9]+/g)||[]).forEach(m=>{const t=SHELF_TYPE[m[0]];if(t)G.shelf.push({t,v:+m.slice(1)})});G.slots=save.slots;G.up=save.up;G.feed=save.feed;G.won=save.won;G.seen=save.seen||{};
     G.foods=save.foods.map(f=>({x:f[0],y:f[1],type:f[2],n:f[3]}));G.larvae=save.larvae;nw=save.workers;
-    if(save.ug){const u=atob(save.ug);for(let i=0;i<UW*UH;i++)G.ug[i]=u.charCodeAt(i)}
+    if(save.ug){const u=atob(save.ug);
+      if(u.length===UW0*UH0){const ox=EX-(UW0>>1);for(let y=1;y<UH0-1;y++)for(let x=1;x<UW0-1;x++)G.ug[y*UW+x+ox]=u.charCodeAt(y*UW0+x)}   // เซฟรังขนาดเดิม: วางไว้กลางบนของแผนที่ใหม่ ดินรอบนอกเป็นของใหม่
+      else for(let i=0;i<UW*UH;i++)G.ug[i]=u.charCodeAt(i)}
     const b=atob(save.explored);for(let i=0;i<N*N;i++)explored[i]=(b.charCodeAt(i>>3)>>(i&7))&1;
     G.wasNight=isNight();
     G.calOff=save.cal!==undefined?save.cal:-Math.floor((dayNum()-1)/18)*18;
@@ -250,6 +253,8 @@ function nightF(){const p=G.time%CYCLE;if(p<DAY_LEN-8)return p<8&&G.time>CYCLE?1
 const visionR=()=>(5.5+G.up.eye)-nightF()*(2+G.up.eye*.5)+(onHigh()?1.5:0);
 const maxHp=()=>3+G.up.heart+(G.role==='s'?2:0);
 const homeSols=()=>{let n=0;for(const s of G.soldiers)if(!s.post)n++;return n},popSol=()=>{for(let i=G.soldiers.length-1;i>=0;i--)if(!G.soldiers[i].post&&!G.soldiers[i].inRv){G.soldiers.splice(i,1);return}};   // มดทหารที่ประจำรังลูกไม่นับเป็นกำลังของรังหลัก
+// รังจุมดได้ตามขนาดที่ขุด: 3 ช่อง = 1 ตัว (ต่ำสุด 40 สูงสุด 100) ถ้าเครื่องหน่วง lagCap จะหยุดไว้ที่จำนวนปัจจุบัน
+const popBase=()=>Math.max(POP_MIN,Math.min(POP_MAX,(G.openN||0)/3|0)),popCap=()=>G.lagCap?Math.min(popBase(),G.lagCap):popBase(),popNow=()=>G.workers.length+homeSols()+(G.nurses||0),popFull=()=>popNow()>=popCap();
 const antCount=()=>G.workers.length+homeSols()+(G.nurses||0)+1;
 const upkeep=()=>{const u=1+Math.ceil((G.workers.length+homeSols()+(G.nurses||0))/2);return isWinter()?Math.ceil(u/2):u};
 const guardCount=()=>G.solMode===1?0:G.solMode===2?homeSols():Math.ceil(homeSols()/2);
@@ -341,6 +346,10 @@ const L={th:{
   sat_hit:'💥 {1}บุก{0}! เสียเสบียงทั้งหมดและมด 2 ตัว · ต้องมีมดทหารเฝ้ามากกว่านี้',sat_lost:'💔 {1}ตีรังลูกของเราแตก! {0}กลับเป็นรังร้าง มดทหารที่ประจำอยู่ถอยกลับรังหลัก',
   sat_in:'🏠 เข้ามาในรังลูกแล้ว หัวใจเต็ม! · ราชินีรุ่นลูกอยู่ห้องล่างสุด · ห้องคลังเก็บเสบียงของรังนี้ เดินทับเพื่อหยิบไปใช้ หรือกดวางเพื่อฝากอาหาร · ออกทางปล่องด้านบน',
   sat_raid:'⚔️ {0} {1} ตัวกำลังไปบุก{2}ที่เป็นรังลูกของเรา! ตามลูกศรไปช่วยมดทหารที่ประจำอยู่สู้ ถ้ามันมุดเข้ารังได้จะขนเสบียงและคาบมดของเราไป',sat_raid_end:'🛡 การบุก{0}จบแล้ว รังลูกของเรายังอยู่',
+  rock_edge:'🪨 สุดขอบรังแล้ว ตรงนี้เป็นหินผาเจาะไม่ได้',
+  pop_full:'🏠 รังแน่นแล้ว! อยู่ได้ {0} ตัว ดักแด้จะรอจนมีที่ว่าง · ขุดรังเพิ่ม 3 ช่อง มดอยู่ได้อีก 1 ตัว',pop_max:'🏠 รังใหญ่สุดแล้ว! มีมดได้มากสุด {0} ตัว ดักแด้จะรอจนมีที่ว่าง',pop_lag:'🐢 เครื่องเริ่มหน่วง รังหยุดเพิ่มมดไว้ที่ {0} ตัว ดักแด้จะรอ · ถ้าเกมกลับมาลื่นจะเพิ่มได้อีกเอง',
+  p_pop:'🐜 มด <b>{0}/{1}</b> ตัว · ขุดไว้ {2} ช่อง (ขุดเพิ่ม 3 ช่อง = อยู่ได้อีก 1 ตัว สูงสุด {3} ตัว)',p_pop_lag:'🐢 มด <b>{0}/{1}</b> ตัว · เครื่องเริ่มหน่วง จึงหยุดเพิ่มมดไว้ก่อน ถ้ากลับมาลื่นจะเพิ่มได้อีกเอง',
+  lag_warn:'🐢 เกมเริ่มหน่วงเพราะมดเยอะ ({0} ตัว) · รังจะหยุดเพิ่มมดไว้ก่อน ดักแด้จะรอ · ถ้ากลับมาลื่นจะเพิ่มต่อได้เอง',lag_ok:'🐇 เกมกลับมาลื่นแล้ว รังเพิ่มมดได้ต่อ',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · เดินลงปากรูเพื่อบุกเข้าไปข้างในได้ พามดทหารตามไปด้วยจะปลอดภัยกว่า',
@@ -377,7 +386,7 @@ const L={th:{
   faint:'😵 {1}จับเรากิน! ได้เล่นเป็นมดงานตัวใหม่ที่หน้ารัง (มดเหลือ {0} ตัว)',
   go_title:'💀 รังล่มสลาย',go_text:'มดตัวสุดท้ายถูกจับกิน ไม่เหลือมดงานออกไปหาอาหารแล้ว<br>รังของเราอยู่รอดได้ <b>{0}</b> วัน และเคยมีมดมากที่สุด <b>{1}</b> ตัว',go_new:'สร้างรังใหม่',go_tip:'ครั้งหน้าลองเลี้ยงมดงานไว้หลายๆ ตัว และวางรอยกลิ่นอ้อมใยแมงมุม',
   under:'ในรัง: เดินไปหาตัวอ่อนแล้วกดป้อน หรือวางที่ห้องคลัง (สีเหลือง) · ดันดินค้างไว้เพื่อขุด เลือกชนิดห้องได้ที่ปุ่มด้านล่าง ขุดผิดก็ถมดินกลับได้',
-  seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'หินแข็ง ขุดไม่ได้ ลองอ้อมไปทางอื่น',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',shelf:'ในห้องคลังมี',take_hint:'อยากหยิบชิ้นไหน เดินไปให้หัวชี้ชิ้นนั้น (จะมีวงสีเหลือง) แล้วกดหยิบ',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
+  seedf:'🌰 เจอเมล็ดที่ฝังอยู่ในดิน! อาหาร +2',rock:'🪨 หินแข็ง! ดันค้างไว้เพื่อเจาะ ใช้เวลานานกว่าดินมาก (อัปเกรดกรามจะเจาะเร็วขึ้น)',pupae:'ตัวนี้เป็นดักแด้แล้ว ไม่ต้องกิน รอให้ฟัก ลองป้อนตัวอื่นหรือเก็บเข้าห้องคลัง',feed_hint:'เดินไปหาตัวอ่อนตัวที่อยากป้อน (ตัวที่หิวมีวงสีเขียว) แล้วกดปุ่มป้อน',feed_btn:'ป้อน',shelf:'ในห้องคลังมี',take_hint:'อยากหยิบชิ้นไหน เดินไปให้หัวชี้ชิ้นนั้น (จะมีวงสีเหลือง) แล้วกดหยิบ',none_hungry:'ไม่มีตัวอ่อนที่หิวแล้ว เอาไปเก็บที่ห้องคลังได้',full_p:'📦 คลังเต็ม! ขุดห้องคลังเพิ่มสิ',
   found:'พบ{0}! (อาหาร +{1})',found1:' แบกลงรูกลับเข้ารังกันเลย',picnic:'🧺 เจอผ้าปูปิกนิก! มีของอร่อยเพียบ แต่ระวังเจ้าถิ่น',
   ate:'🕷️ แมงมุมจับมดงานไป 1 ตัว! ลองวางรอยกลิ่นอ้อมมัน',dusk:'🌙 ค่ำแล้ว รังกินอาหารไป {0} · กลางคืนมองเห็นใกล้ลงและแมงมุมดุขึ้น',
   starve_w:'🌙 อาหารในคลังไม่พอ! มดงานหิวจนหนีไป 1 ตัว',starve:'🌙 อาหารในคลังไม่พอ! พรุ่งนี้ต้องหาเพิ่ม',dawn:'☀️ เช้าวันที่ {0} มีอาหารใหม่ตกลงมาในสวน',
@@ -460,6 +469,10 @@ const L={th:{
   sat_hit:'💥 {1}s raided {0}! All its supplies and 2 ants are lost · it needs more guards.',sat_lost:'💔 {1}s destroyed our daughter nest! {0} is empty again. The soldiers posted there fell back to the main nest.',
   sat_in:'🏠 You are inside the daughter nest and your hearts are full! · The daughter queen is in the bottom room · The pantry holds this nest’s supplies: walk over one to take it, or press Drop to leave food · Leave by the shaft at the top.',
   sat_raid:'⚔️ {1} {0}s are marching on {2}, our daughter nest! Follow the arrow and help the soldiers posted there. If they get in they take supplies and carry off our ants.',sat_raid_end:'🛡 The raid on {0} is over. Our daughter nest still stands.',
+  rock_edge:'🪨 This is the edge of the nest: solid bedrock that cannot be dug.',
+  pop_full:'🏠 The nest is full! It holds {0} ants. Pupae wait until there is room · dig 3 more tiles to house 1 more ant.',pop_max:'🏠 The nest is as big as it gets! It holds at most {0} ants. Pupae wait until there is room.',pop_lag:'🐢 The game is slowing down, so the nest stays at {0} ants and pupae wait · it will grow again when the game runs smoothly.',
+  p_pop:'🐜 Ants <b>{0}/{1}</b> · {2} tiles dug (3 more tiles = room for 1 more ant, up to {3})',p_pop_lag:'🐢 Ants <b>{0}/{1}</b> · the game is slowing down, so the nest has stopped growing for now. It will grow again when the game runs smoothly.',
+  lag_warn:'🐢 The game is slowing down with this many ants ({0}) · the nest stops growing for now and pupae wait · it will grow again when the game runs smoothly.',lag_ok:'🐇 The game runs smoothly again. The nest can grow.',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · Walk into the hole to go inside. It is safer with soldiers following you.',
@@ -496,7 +509,7 @@ const L={th:{
   faint:'😵 Eaten by a {1}! You carry on as another worker at the nest ({0} ants left).',
   go_title:'💀 The colony has fallen',go_text:'The last ant was eaten, so no workers are left to find food.<br>Your colony survived <b>{0}</b> days and grew to <b>{1}</b> ants at most.',go_new:'Start a new colony',go_tip:'Next time, raise plenty of workers and lay your trails around spider webs.',
   under:'In the nest: walk up to a larva and press Feed, or put food in the pantry (yellow) · Push against soil to dig; pick the room type with the buttons below. Dug by mistake? Use Fill.',
-  seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'Solid rock. Try going around.',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',shelf:'In the pantry',take_hint:'To take an item, point your head at it (it gets a yellow ring) and press Take.',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
+  seedf:'🌰 Found a seed buried in the soil! Food +2',rock:'🪨 Hard rock! Keep pushing to chew through it. It takes much longer than soil (stronger jaws are faster).',pupae:'This one is a pupa and does not eat. Wait for it to hatch, feed another larva, or store the food in the pantry.',feed_hint:'Walk up to the larva you want to feed (hungry ones have a green ring), then press Feed.',feed_btn:'Feed',shelf:'In the pantry',take_hint:'To take an item, point your head at it (it gets a yellow ring) and press Take.',none_hungry:'No larva is hungry right now. Store the food in the pantry.',full_p:'📦 The pantry is full! Dig more pantry.',
   found:'Found {0}! (food +{1})',found1:' Carry it down the hole into the nest.',picnic:'🧺 A picnic blanket! Lots of treats, but someone is guarding it.',
   ate:'🕷️ A spider caught a worker! Try laying the trail around it.',dusk:'🌙 Night falls. The nest ate {0} food · You see less at night and spiders are bolder.',
   starve_w:'🌙 Not enough food in the pantry! A hungry worker left.',starve:'🌙 Not enough food in the pantry! Find more tomorrow.',dawn:'☀️ Morning of day {0}. New food has dropped in the garden.',
@@ -653,8 +666,8 @@ function deliver(type,toLarvae,byPlayer,k){
 }
 function hatch(l){
   const sol=l.sol;l.g=0;l.st=0;l.t=0;l.p=0;l.sol=false;
-  if(G.workers.length+homeSols()+G.nurses<MAX_WORKERS){if(sol)G.soldiers.push(mkSoldier());else G.workers.push(mkWorker())}
-  toast(tr(sol?'hatch_s':'hatch',antCount())); sfx('hatch');if(sol)setTimeout(()=>sfx('buy'),350);
+  if(sol)G.soldiers.push(mkSoldier());else G.workers.push(mkWorker());
+  toast(tr(sol?'hatch_s':'hatch',antCount()));if(popFull())setTimeout(()=>toast(tr(G.lagCap?'pop_lag':popBase()>=POP_MAX?'pop_max':'pop_full',popCap()+1),9000),2500); sfx('hatch');if(sol)setTimeout(()=>sfx('buy'),350);
   if(!G.won&&antCount()>=WIN_ANTS){G.won=true;setTimeout(()=>{toast(tr('win'),8000);sfx('win')},800)}
 }
 // ===================== มดทหาร =====================
@@ -737,7 +750,7 @@ const UPG=[
 function shelfLine(){syncShelf();const E={crumb:'🍞',seed:'🌰',sugar:'🧊',bug:'🪲',candy:'🍬',honey:'💧',springtail:'🦗',termite:'🐛',meat:'🍖'},n={};for(const it of G.shelf)n[it.t]=(n[it.t]||0)+1;
   const parts=Object.keys(E).filter(t=>n[t]).map(t=>E[t]+' '+tr('f_'+t)+' ×'+n[t]);return parts.length?'<p><small>'+tr('shelf')+': '+parts.join(' · ')+'</small></p>':''}
 function renderPanel(){
-  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),antCount(),upkeep(),G.slots)+'</p>'+calLine()+shelfLine()+journalLine()+soldierLine()+rvLine()+'<p><small>'+tr('p_tip')+'</small></p>';
+  let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),antCount(),upkeep(),G.slots)+'</p>'+'<p><small>'+tr(G.lagCap?'p_pop_lag':'p_pop',antCount(),popCap()+1,G.openN,POP_MAX+1)+'</small></p>'+calLine()+shelfLine()+journalLine()+soldierLine()+rvLine()+'<p><small>'+tr('p_tip')+'</small></p>';
   h+=satRows()+blLine();
   UPG.forEach((u,i)=>{const lv=u.lvl(),full=lv>=u.max,c=u.cost();
     h+='<div class="row"><div><b>'+tr(u.k+'_n')+'</b> <span>('+lv+'/'+u.max+')</span><small>'+tr(u.k+'_d')+'</small></div><button data-u="'+i+'" '+(full||G.storage<c?'disabled':'')+'>'+(full?tr('maxed'):'📦 '+c)+'</button></div>'});
@@ -899,6 +912,7 @@ function actTile(){
 }
 function feedChosen(){const p=G.player;if(!p.carry||G.lnear<0)return;const l=G.larvae[G.lnear];if(l.st!==0){note(tr('pupae'),3);sfx('thud');return}deliver(p.carry,true,true,G.lnear);p.carry=null}
 function takeStock(){const p=G.player;syncShelf();if(G.role==='s'){note(tr('sol_nocarry'),4);return}if(p.carry||G.snear<0||!G.shelf[G.snear])return;const it=G.shelf.splice(G.snear,1)[0];G.snear=-1;G.storage-=it.v;p.carry=it.t;p.carryV=it.v<FOOD[it.t].val?it.v:0;p.hold=true;sfx('pick')}
+const rockTime=()=>3/(1+(G.up.jaw||0)*.5);
 function dig(i){
   G.ug[i]=G.mode;G.digI=-1;G.digT=0;sfx('dig');recalcRooms();dirtyUnder(i%UW,i/UW|0);
   puff((i%UW+.5)*T,((i/UW|0)+.5)*T,12,'#8a6238',110,.6,3);puff((i%UW+.5)*T,((i/UW|0)+.5)*T,6,'#c9a878',80,.5,2);
@@ -915,7 +929,10 @@ function updateUnder(dt){
     const ta=Math.atan2(iy,ix);let da=ta-p.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;p.a+=da*Math.min(1,dt*14);p.ph+=dt*sp*.16*m;
     const ax=Math.abs(ix)>Math.abs(iy),tx=Math.floor((p.x+(ax?Math.sign(ix)*20:0))/T),ty=Math.floor((p.y+(ax?0:Math.sign(iy)*20))/T),i=ty*UW+tx;
     if(G.mode!==U_FILL&&tx>0&&ty>0&&tx<UW-1&&ty<UH-1&&G.ug[i]===U_SOIL){if(G.digI!==i){G.digI=i;G.digT=0}G.digT+=dt;p.scrT=(p.scrT||0)+dt;if(p.scrT>.09){p.scrT=0;sfx('scratch')}if(G.digT>=.45)dig(i)}
-    else{G.digI=-1;if(tx>0&&ty>0&&tx<UW-1&&ty<UH-1&&G.ug[i]===U_ROCK){if(G.time-(G.thudT||-9)>.6){G.thudT=G.time;sfx('thud')}note(tr('rock'),12)}}
+    else if(G.mode!==U_FILL&&tx>0&&ty>0&&tx<UW-1&&ty<UH-1&&G.ug[i]===U_ROCK){   // หิน: เจาะได้แต่ช้า กรามแข็งช่วยให้เร็วขึ้น
+      if(G.digI!==i){G.digI=i;G.digT=0}G.digT+=dt;if(G.time-(G.thudT||-9)>.42){G.thudT=G.time;sfx('thud');puff((tx+.5)*T+(Math.random()-.5)*14,(ty+.5)*T+(Math.random()-.5)*14,3,'#b9bcc4',90,.5,2)}
+      note(tr('rock'),30);if(G.digT>=rockTime()){puff((tx+.5)*T,(ty+.5)*T,16,'#9a9ea8',150,.7,3);dig(i)}}
+    else{G.digI=-1;if((tx<=0||ty<=0||tx>=UW-1||ty>=UH-1)&&G.time-(G.thudT||-9)>.6){G.thudT=G.time;sfx('thud');note(tr('rock_edge'),12)}}
   }else G.digI=-1;
   const tx=p.x/T|0,ty=p.y/T|0,t=G.ug[ty*UW+tx];
   if(t===U_EXIT){exitNest();return}
@@ -1169,7 +1186,7 @@ function calLine(){const s=season(),left=SEAS_LEN-seasDay()+(s<3?(2-s)*SEAS_LEN:
 function seasDawn(){
   const s=season(),sd=seasDay();
   if(sd===0&&calDay()>0){
-    if(s===0){toast(tr('new_year',yearNum()),10000);sfx('win');if(G.workers.length+homeSols()+(G.nurses||0)<MAX_WORKERS)G.soldiers.push(mkSoldier())}
+    if(s===0){toast(tr('new_year',yearNum()),10000);sfx('win');if(!popFull())G.soldiers.push(mkSoldier())}
     else{toast(tr('seas_in'+s),10000);sfx('discover');if(s===3)G.foods=G.foods.filter(f=>f.type==='meat'||Math.random()<.3)}}
   else if(s===2&&(sd===3||sd===6||sd===8))toast(tr('aut_warn',SEAS_LEN-sd,winterNeed()),8000);
   else if(s===3&&(sd===3||sd===6))toast(tr('win_left',SEAS_LEN-sd),6000);
@@ -1868,8 +1885,8 @@ function update(dt){
   G.wasNight=night;
   if(G.rvIn)updateRvIn(dt);else if(G.under)updateUnder(dt);else updatePlayer(dt);
   updateWorkers(dt);updateBigs(dt);updateNurses(dt);updateSpiders(dt);updateCritters(dt);updateSoldiers(dt);updateRivals(dt);updateBlue(dt);updateSat(dt);
-  for(const l of G.larvae)if(l.st===1){l.t-=dt;if(l.t<=0)hatch(l)}
-  for(let i=G.adopt.length-1;i>=0;i--){G.adopt[i]-=dt;if(G.adopt[i]<=0){G.adopt.splice(i,1);if(antCount()<MAX_WORKERS){const w=mkWorker();w.yel=1;G.workers.push(w);toast(tr('adopt_out'),7000);sfx('hatch')}}}
+  for(const l of G.larvae)if(l.st===1){l.t-=dt;if(l.t<=0){if(popFull()){l.t=0;note(tr(G.lagCap?'pop_lag':popBase()>=POP_MAX?'pop_max':'pop_full',popCap()+1),45)}else hatch(l)}}   // รังเต็ม: ดักแด้รอจนมีที่ว่าง
+  for(let i=G.adopt.length-1;i>=0;i--){G.adopt[i]-=dt;if(G.adopt[i]<=0&&!popFull()){G.adopt.splice(i,1);const w=mkWorker();w.yel=1;G.workers.push(w);toast(tr('adopt_out'),7000);sfx('hatch')}}
   G.pherT+=dt;if(G.pherT>.5){G.pherT=0;for(let i=0;i<N*N;i++){const v=pher[i];if(v>0)pher[i]=v<.04?0:v*.9945}}
   G.saveT+=dt;if(G.saveT>20){G.saveT=0;saveGame()}
   G.maxAnts=Math.max(G.maxAnts||0,antCount());
@@ -1937,7 +1954,7 @@ function drawHud(){
   ctx.textAlign='right';ctx.fillText(SEAS_ICON[season()]+' '+(night?'🌙':'☀️')+' '+tr('day',dayNum()),x+w-10,y+20);
   const bw=w-20,fr=night?(ph-DAY_LEN)/NIGHT_LEN:ph/DAY_LEN;ctx.fillStyle='rgba(255,255,255,.2)';rrect(x+10,y+35,bw,5,2.5);ctx.fillStyle=night?'#8fa8ff':'#ffd84a';rrect(x+10,y+35,Math.max(5,bw*fr),5,2.5);
   ctx.textAlign='left';ctx.fillStyle=G.storage<upkeep()?'#ff9d8a':'#fff4d6';
-  ctx.fillText('🐜 '+antCount()+(homeSols()?' 🛡'+homeSols():'')+'   📦 '+G.storage+'/'+cap()+' ('+tr('tonight',upkeep())+')',x+10,y+59);ctx.fillStyle='#fff4d6';ctx.fillText(tr('larvae'),x+10,y+87);
+  ctx.fillText('🐜 '+antCount()+'/'+(popCap()+1)+(homeSols()?' 🛡'+homeSols():'')+'   📦 '+G.storage+'/'+cap()+' ('+tr('tonight',upkeep())+')',x+10,y+59);ctx.fillStyle='#fff4d6';ctx.fillText(tr('larvae'),x+10,y+87);
   // ตัวอ่อน
   let lx=x+(SET.lang==='th'?70:74)-24;
   for(let i=0;i<G.slots;i++){const l=G.larvae[i];lx+=24;
@@ -2434,7 +2451,7 @@ function renderUnder(dt){
   const x0=Math.max(0,G.camX/T|0),y0=Math.max(0,G.camY/T|0),x1=Math.min(UW-1,(G.camX+vw)/T|0),y1=Math.min(UH-1,(G.camY+vh)/T|0);
   drawChunks('u',x0,y0,x1,y1,'#4a2f1a');
   ctx.font='600 11px system-ui,"Thonburi",sans-serif';ctx.textAlign='center';ctx.fillStyle='#7a5230';ctx.fillText('▲ '+tr('exit'),(EX+.5)*T,22);
-  if(G.digI>=0){const x=G.digI%UW,y=G.digI/UW|0,k=G.digT/.45,cx=x*T+16,cy=y*T+16;ctx.fillStyle='rgba(255,236,190,'+(.12+k*.4)+')';ctx.beginPath();ctx.arc(cx,cy,9+k*8,0,6.3);ctx.fill();
+  if(G.digI>=0){const x=G.digI%UW,y=G.digI/UW|0,k=Math.min(1,G.digT/(G.ug[G.digI]===U_ROCK?rockTime():.45)),cx=x*T+16,cy=y*T+16;ctx.fillStyle='rgba(255,236,190,'+(.12+k*.4)+')';ctx.beginPath();ctx.arc(cx,cy,9+k*8,0,6.3);ctx.fill();
     ctx.strokeStyle='#1c0f06';ctx.lineWidth=1.6;ctx.beginPath();[[-12,-10],[13,-4],[3,13],[-9,8],[9,-13]].forEach(c=>{ctx.moveTo(cx,cy);ctx.lineTo(cx+c[0]*k*.5,cy+c[1]*k*.7);ctx.lineTo(cx+c[0]*k,cy+c[1]*k)});ctx.stroke()}
   if(G.mode===U_FILL&&canAct()){const i=actTarget(),cx=(i%UW+.5)*T,cy=((i/UW|0)+.5)*T;ctx.fillStyle='rgba(107,74,44,.4)';ctx.beginPath();ctx.arc(cx,cy,14,0,6.3);ctx.fill();ctx.strokeStyle='rgba(255,255,255,'+(.55+.3*Math.sin(G.time*6))+')';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}
   // วาดของในคลังตามที่เก็บจริง ช่องละ 5 แต้ม เรียงตามลำดับที่เอามาเก็บ
@@ -2958,11 +2975,17 @@ function drawCritMobile(x0,y0,x1,y1){
   }
 }
 function journalLine(){const got=CRIT_KINDS.filter(k=>G.seen['c_'+k]);return'<p><small>'+tr('journal',got.length,CRIT_KINDS.length)+(got.length?': '+got.map(k=>tr('n_'+k)).join(' · '):'')+'</small></p>'}
+// ตรวจความลื่น: ลดความละเอียดจนสุดแล้วยังช้ากว่า ~24 ภาพ/วินาที ติดกัน 3 ช่วง (ราว 20 วินาที) และมดเกิน 40 → เตือนและหยุดเพิ่มมดไว้ก่อน ลื่นต่อเนื่องแล้วปลดให้เอง
+function lagWatch(av){
+  if(!G||G.dead)return;
+  if(av>42){okN=0;if(++lagN>=3&&!G.lagCap&&popNow()>POP_MIN){G.lagCap=popNow();toast(tr('lag_warn',popNow()+1),12000);sfx('alert')}}
+  else if(av<30){lagN=0;if(G.lagCap&&++okN>=8){G.lagCap=0;okN=0;toast(tr('lag_ok'),7000)}}
+  else{lagN=0;okN=0}}
 function frame(ts){
   if(!running)return;
   const raw=ts-lastT,dt=Math.min(.05,raw/1000||0);lastT=ts;
   // เครื่องช้า: ลดความละเอียดจอลงเองเพื่อให้ลื่น
-  if(raw<200){slowAcc+=raw;if(++slowN>=150){if(slowAcc/slowN>27&&QCAP>1){QCAP-=.5;resize()}slowAcc=slowN=0}}
+  if(raw<200){slowAcc+=raw;if(++slowN>=150){const av=slowAcc/slowN;if(av>27&&QCAP>1){QCAP-=.5;resize()}else lagWatch(av);slowAcc=slowN=0}}
   update(dt);render(dt);requestAnimationFrame(frame);
 }
 function resume(){if(running)return;running=true;lastT=performance.now();requestAnimationFrame(frame)}
