@@ -313,18 +313,19 @@ const L={th:{
   pin_ok:'🔒 มดรุมครบแล้ว {0}หนีไม่ได้! สู้ต่อให้จบ',
   n_bant:'มดฟ้า',n_bsol:'มดฟ้าทหาร',w_bant:'กรดของมดฟ้า',bl_name:'รังมดฟ้า',bl_give:'กดวางเพื่อให้ของขวัญ',
   fact_bant:'💙 มดฟ้าจากอีกรัง! มันไม่กัด แต่พ่นกรดจากปลายท้องได้ไกล (มดจริงหลายชนิดพ่นกรดฟอร์มิกแบบนี้) · ตอนนี้มันเป็นกลาง ไม่ยุ่งกับเรา แต่จะพ่นกรดใส่มดเหลืองเสมอ',
-  bl_found:'💙 เจอรังมดฟ้า! เลือกได้ว่าจะเป็นเพื่อนหรือศัตรู · ผูกมิตร: แบกอาหารมาที่ปากรูแล้วกดวาง · ทำศึก: กดในเมนูรังของเรา',
+  bl_found:'💙 เจอรังมดฟ้า! เลือกได้ว่าจะเป็นเพื่อนหรือศัตรู · ผูกมิตร: แบกอาหารมาที่ปากรูแล้วกดวาง · ทำศึก: ยืนใกล้มดฟ้าแล้วกดปุ่ม ⚔️ เปิดศึก (หรือกดในเมนูรัง)',
   bl_gift:'🎁 มดฟ้ารับของขวัญแล้ว! ให้ต่อไปเรื่อยๆ จนเป็นพันธมิตร (ดูแถบความสัมพันธ์ในเมนูรัง)',bl_gift_war:'เรากำลังทำศึกกับมดฟ้าอยู่ ต้องกดเลิกทำศึกในเมนูรังก่อน ถึงจะให้ของขวัญได้',
   bl_ally:'🤝 มดฟ้าเป็นพันธมิตรกับเราแล้ว! มันจะส่งทหารมาช่วยตอนรังเราโดนบุก และเอาอาหารมาให้ในฤดูหนาว · เอาของขวัญไปให้บ้างเป็นครั้งคราว มิตรภาพจะได้ไม่จาง',
   bl_unally:'💙 มดฟ้าเริ่มห่างเหิน กลับเป็นกลางแล้ว เอาของขวัญไปให้เพื่อเป็นพันธมิตรอีกครั้ง',bl_peace:'🕊 มดฟ้าหายโกรธแล้ว กลับมาเป็นกลาง',
   bl_war:'⚔️ เปิดศึกกับมดฟ้าแล้ว! มันจะพ่นกรดใส่เราและมาปล้นคลังวันเว้นวัน · วิ่งหลบหยดกรดแล้วเข้าประชิดกัด · ลงปากรูรังมันเพื่อไล่ราชินีได้',
-  bl_truce:'🕊 เราเลิกทำศึกแล้ว แต่มดฟ้ายังโกรธอยู่ รอสักสองสามวันหรือเอาของขวัญไปให้ มันจะหายโกรธ',
+  bl_truce:'🕊 เราเลิกทำศึกแล้ว แต่มดฟ้ายังโกรธอยู่ รอสักสองสามวันหรือเอาอาหารไปวางที่ปากรูรังมัน มันจะหายโกรธ',
   bl_door:'รังมดฟ้า · มันไม่ได้เป็นศัตรูกับเรา จึงไม่ลงไปบุก (แบกอาหารมากดวางตรงนี้เพื่อผูกมิตรได้)',bl_door_h:'มดฟ้ายังโกรธอยู่ ถ้าจะลงไปบุกรังต้องกดทำศึกในเมนูรังก่อน',
   bl_help:'💙 มดฟ้าส่งกองหนุน {0} ตัวมาช่วยปกป้องรังเรา!',bl_winter:'💙 มดฟ้าเอาอาหารมาแบ่งให้ในฤดูหนาว',
   bl_raid:'💧 มดฟ้า {0} ตัวกำลังมาปล้นคลังของเรา! ตามลูกศร 💧 ไปสกัด ระวังกรด',bl_loot:'⚠️ มดฟ้ากำลังมุดเข้ารังเรา! รีบกัดก่อนมันขนอาหารออกไป',
   bl_win:'🏆 ราชินีมดฟ้าหนีไปแล้ว รังแตก! เสบียงที่ทิ้งไว้เป็นของเราหมด',bl_back:'💙 มีราชินีมดฟ้าตัวใหม่มาตั้งรังที่รังร้าง เริ่มต้นกันใหม่แบบเป็นกลาง',
-  p_bl_neutral:'เป็นกลาง · เอาอาหารไปวางที่ปากรูรังมันเพื่อผูกมิตร',p_bl_ally:'พันธมิตร · ช่วยปกป้องรังเราและแบ่งอาหารในฤดูหนาว',p_bl_war:'กำลังทำศึก · มันจะมาปล้นวันเว้นวัน',p_bl_angry:'ยังโกรธอยู่ · รอให้หายโกรธหรือเอาของขวัญไปให้',
+  p_bl_neutral:'เป็นกลาง · เอาอาหารไปวางที่ปากรูรังมันเพื่อผูกมิตร',p_bl_ally:'พันธมิตร · ช่วยปกป้องรังเราและแบ่งอาหารในฤดูหนาว',p_bl_war:'กำลังทำศึก · มันจะมาปล้นวันเว้นวัน · อยากคืนดีให้กดเลิกทำศึก หรือเอาอาหารไปวางที่ปากรูรังมัน',p_bl_angry:'ยังโกรธอยู่ · รอให้หายโกรธหรือเอาของขวัญไปให้',
   p_bl_n:'มด {0} ตัว',p_bl_dead:'💙 รังมดฟ้า: ร้างอยู่',bl_btn_war:'ทำศึก',bl_btn_peace:'เลิกทำศึก',
+  bl_btn_open:'เปิดศึก',bl_ask:'⚔️ จะเปิดศึกกับมดฟ้าจริงไหม? กดปุ่มเปิดศึกอีกครั้งเพื่อยืนยัน (คืนดีกันทีหลังได้ด้วยของขวัญ)',bl_ask_ally:'⚔️ มดฟ้าเป็นพันธมิตรของเราอยู่! จะเปิดศึกจริงไหม? กดอีกครั้งเพื่อยืนยัน',bl_truce_gift:'🕊 มดฟ้ารับของขวัญ เราเลิกทำศึกกันแล้ว! มันยังโกรธอยู่บ้าง ให้ของขวัญต่อไปจะหายโกรธเร็วขึ้น',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · เดินลงปากรูเพื่อบุกเข้าไปข้างในได้ พามดทหารตามไปด้วยจะปลอดภัยกว่า',
@@ -419,18 +420,19 @@ const L={th:{
   pin_ok:'🔒 Enough ants are on it. The {0} cannot get away! Finish the fight.',
   n_bant:'blue ant',n_bsol:'blue soldier ant',w_bant:'blue ant acid',bl_name:'Blue ant nest',bl_give:'press Drop to give a gift',
   fact_bant:'💙 Blue ants from another nest! They do not bite: they spray acid from the tip of the abdomen (many real ants spray formic acid like this) · For now they are neutral and leave you alone, but they always spray yellow ants.',
-  bl_found:'💙 The blue ant nest! You choose: friend or enemy · To make friends, carry food to the hole and press Drop · To go to war, use the button in your nest menu.',
+  bl_found:'💙 The blue ant nest! You choose: friend or enemy · To make friends, carry food to the hole and press Drop · To go to war, stand near a blue ant and press ⚔️ (or use the nest menu).',
   bl_gift:'🎁 The blue ants accepted your gift! Keep giving until they become allies (see the bar in the nest menu).',bl_gift_war:'You are at war with the blue ants. End the war in the nest menu before giving gifts.',
   bl_ally:'🤝 The blue ants are your allies! They send soldiers when your nest is raided and bring food in winter · Bring a gift now and then or the friendship fades.',
   bl_unally:'💙 The blue ants have drifted back to neutral. Bring gifts to be allies again.',bl_peace:'🕊 The blue ants are no longer angry. They are neutral again.',
   bl_war:'⚔️ You are at war with the blue ants! They spray acid at you and raid your pantry every other day · Dodge the drops and get close to bite · Go down their hole to drive out the queen.',
-  bl_truce:'🕊 You ended the war, but the blue ants are still angry. Wait a few days or bring gifts.',
+  bl_truce:'🕊 You ended the war, but the blue ants are still angry. Wait a few days or leave food at their hole.',
   bl_door:'The blue ant nest · They are not your enemy, so you do not go in (carry food here and press Drop to make friends).',bl_door_h:'The blue ants are still angry. To raid their nest, declare war in your nest menu first.',
   bl_help:'💙 The blue ants sent {0} soldiers to help defend your nest!',bl_winter:'💙 The blue ants brought you food for the winter.',
   bl_raid:'💧 {0} blue ants are coming to rob your pantry! Follow the 💧 arrow. Watch out for acid.',bl_loot:'⚠️ Blue ants are getting into our nest! Bite them before they carry food away.',
   bl_win:'🏆 The blue queen has fled and the nest has fallen! The supplies left behind are yours.',bl_back:'💙 A new blue queen has settled in the empty nest. You start again as neutrals.',
-  p_bl_neutral:'Neutral · leave food at their hole to make friends',p_bl_ally:'Allies · they help defend your nest and share food in winter',p_bl_war:'At war · they raid every other day',p_bl_angry:'Still angry · wait or bring gifts',
+  p_bl_neutral:'Neutral · leave food at their hole to make friends',p_bl_ally:'Allies · they help defend your nest and share food in winter',p_bl_war:'At war · they raid every other day · To make up, end the war here or leave food at their hole',p_bl_angry:'Still angry · wait or bring gifts',
   p_bl_n:'{0} ants',p_bl_dead:'💙 Blue ant nest: empty',bl_btn_war:'Go to war',bl_btn_peace:'End war',
+  bl_btn_open:'Go to<br>war',bl_ask:'⚔️ Really go to war with the blue ants? Press the button again to confirm (you can make up later with gifts).',bl_ask_ally:'⚔️ The blue ants are your allies! Really go to war? Press again to confirm.',bl_truce_gift:'🕊 The blue ants took your gift and the war is over! They are still a little angry; more gifts will help.',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · Walk into the hole to go inside. It is safer with soldiers following you.',
@@ -708,11 +710,11 @@ function shelfLine(){syncShelf();const E={crumb:'🍞',seed:'🌰',sugar:'🧊',
   const parts=Object.keys(E).filter(t=>n[t]).map(t=>E[t]+' '+tr('f_'+t)+' ×'+n[t]);return parts.length?'<p><small>'+tr('shelf')+': '+parts.join(' · ')+'</small></p>':''}
 function renderPanel(){
   let h='<h2>'+tr('p_title')+'</h2><p>'+tr('p_info',G.storage,cap(),antCount(),upkeep(),G.slots)+'</p>'+calLine()+shelfLine()+journalLine()+soldierLine()+rvLine()+'<p><small>'+tr('p_tip')+'</small></p>';
+  h+=blLine();
   UPG.forEach((u,i)=>{const lv=u.lvl(),full=lv>=u.max,c=u.cost();
     h+='<div class="row"><div><b>'+tr(u.k+'_n')+'</b> <span>('+lv+'/'+u.max+')</span><small>'+tr(u.k+'_d')+'</small></div><button data-u="'+i+'" '+(full||G.storage<c?'disabled':'')+'>'+(full?tr('maxed'):'📦 '+c)+'</button></div>'});
   h+=jobRows();
   h+='<div class="row"><div><b>'+tr('feed_h')+'</b><small>'+tr('feed_s')+'</small></div><button id="bFeed">'+tr(G.feed?'feed_l':'feed_st')+'</button></div>';
-  h+=blLine();
   h+='<div class="opts"><button id="pLang">🌐 '+(SET.lang==='th'?'English':'ไทย')+'</button><button id="pSnd">'+(SET.snd?'🔊 ':'🔇 ')+tr('snd')+'</button><button id="pMus">'+(SET.mus?'🎵 ':'🔕 ')+tr('mus')+'</button></div>';
   h+='<button class="big" id="bClose">'+tr('close')+'</button><button class="big alt" id="bMenu">'+tr('menu')+'</button>';
   $('panelCard').innerHTML=h;
@@ -1347,10 +1349,14 @@ function blRel(d){
   const v=G.bl;if(!v||v.dead)return;const a=blAlly(),h=blHostile();v.rel=Math.max(-100,Math.min(100,v.rel+d));
   if(!a&&blAlly()){toast(tr('bl_ally'),10000);sfx('win')}else if(a&&!blAlly())toast(tr('bl_unally'),7000);
   if(h&&!blHostile())toast(tr('bl_peace'),8000);else if(!h&&blHostile()){toast(tr('bl_war'),9000);sfx('alert')}}
+// ปุ่ม "เปิดศึก" ตอนยืนใกล้มดฟ้าที่ยังไม่เป็นศัตรู: ต้องกดสองครั้งภายใน 4 วินาที กันกดพลาด
+function blWarNear(){const v=G.bl,p=G.player;if(!v||v.dead||v.war||blHostile()||G.under||p.carry)return false;for(const b of G.blues)if(Math.hypot(b.x-p.x,b.y-p.y)<1.8*T)return true;return false}
+function blWarAsk(){const v=G.bl;if(G.time-(v.askT===undefined?-9:v.askT)<4){v.askT=-9;v.war=true;blRel(-70-v.rel);saveGame()}else{v.askT=G.time;toast(tr(blAlly()?'bl_ask_ally':'bl_ask'),4000);sfx('click')}}
+function surfaceAct(){if(!G.tgt&&blWarNear())blWarAsk();else bite()}
 function blWarToggle(){const v=G.bl;if(!v||v.dead)return;if(!v.war){v.war=true;blRel(-70-v.rel)}else{v.war=false;toast(tr('bl_truce'),8000)}saveGame()}
 function blGift(){
   const v=G.bl,p=G.player;if(!v||v.dead||G.under||!p.carry||Math.hypot(p.x-v.x,p.y-v.y)>1.8*T)return false;
-  if(v.war){note(tr('bl_gift_war'),8);return false}
+  if(v.war){v.war=false;toast(tr('bl_truce_gift'),8000)}
   const val=p.carryV||FOOD[p.carry].val;v.food=Math.min(40,v.food+val);p.carry=null;p.carryV=0;p.pickCd=1.2;sfx('feed');floatText(v.x,v.y-34,'💙 +'+val,'#bfe0ff');puff(v.x,v.y,10,'#bfe0ff',90,.6,2.4);
   if(!G.seen.blgift){G.seen.blgift=1;toast(tr('bl_gift'),8000)}
   blRel(val*(v.rel<0?3:5));return true}
@@ -1728,11 +1734,12 @@ function update(dt){
   const p=G.player,nd=G.under?0:Math.hypot(p.x/T-NC-.5,p.y/T-NC-.5);
   $('btnNest').style.display=G.under||nd<4.2?'block':'none';
   const take=G.under&&!p.carry&&G.snear>=0,bd=$('btnDrop');
-  const ba=$('btnAct'),act=G.under?canAct():!!G.tgt;ba.style.display=act?'block':'none';ba.style.background=G.under?'':'#c0392b';
+  const warB=!G.under&&!G.tgt&&blWarNear(),ba=$('btnAct'),act=G.under?canAct():(!!G.tgt||warB);ba.style.display=act?'block':'none';ba.style.background=G.under?'':warB?'#2a5fb4':'#c0392b';
+  if(warB){if(ba._k!=='war'+SET.lang){ba._k='war'+SET.lang;ba.innerHTML='⚔️<br>'+tr('bl_btn_open')}}
   const bc=$('btnCall'),cs=!G.under&&G.fightT>0&&G.callCd<=0&&foeAlive(G.lastFoe)&&G.workers.length>0;const ht=!cs&&!G.under&&G.workers.length>0&&(G.haulCd||0)<=0&&!!haulTarget();bc.style.display=cs||ht?'block':'none';if(cs||ht){const k=(cs?'c':'h')+SET.lang;if(bc._k!==k){bc._k=k;bc.innerHTML='📣<br>'+tr(cs?'call':'call_haul');bc.style.background=cs?'':'#2e7d5b'}}
   const bs=$('btnSol'),ss=!G.under&&G.soldiers.length>0;bs.style.display=ss?'block':'none';if(ss){const k=SET.lang+G.solMode;if(bs._k!==k){bs._k=k;bs.textContent='🛡 '+tr('so_'+G.solMode)}}
-  if(act&&!G.under){if(ba._k!=='bite'+SET.lang){ba._k='bite'+SET.lang;ba.innerHTML='🦷<br>'+tr('bite')}}
-  else if(act){const k=G.mode===U_FILL?'a_fill':'a_paint';if(ba._k!==k+SET.lang){ba._k=k+SET.lang;ba.innerHTML=(G.mode===U_FILL?'🧱<br>':'')+tr(k)}}
+  if(act&&!G.under&&!warB){if(ba._k!=='bite'+SET.lang){ba._k='bite'+SET.lang;ba.innerHTML='🦷<br>'+tr('bite')}}
+  else if(act&&G.under){const k=G.mode===U_FILL?'a_fill':'a_paint';if(ba._k!==k+SET.lang){ba._k=k+SET.lang;ba.innerHTML=(G.mode===U_FILL?'🧱<br>':'')+tr(k)}}
   const feedable=G.under&&p.carry&&G.lnear>=0;
   bd.style.display=(G.under?take||feedable:p.carry)?'block':'none';bd.textContent=tr(feedable?'feed_btn':G.under?'take':'drop');bd.style.background=feedable?'#5d9a35':'';
 }
@@ -2831,7 +2838,7 @@ $('oLang').onclick=()=>toggleOpt('lang');$('oSnd').onclick=()=>toggleOpt('snd');
 $('btnContinue').onclick=()=>start(loadSave());
 $('btnNew').onclick=()=>start(null);
 $('btnDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;if(G.rvIn)rvDrop();else if(G.under){if(G.player.carry)feedChosen();else takeStock()}else dropFood()});
-$('btnAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running){if(G.rvIn)rvBite();else if(G.under)actTile();else bite()}});
+$('btnAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running){if(G.rvIn)rvBite();else if(G.under)actTile();else surfaceAct()}});
 $('btnCall').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)callAny()});
 $('btnSol').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)solOrder()});
 $('btnNest').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;sfx('click');pause();renderPanel();$('panel').style.display='flex'});
@@ -2851,7 +2858,7 @@ window.addEventListener('keydown',e=>{
   if(!running||e.repeat)return;
   if(G.rvIn){if(e.code==='KeyF'||e.code==='KeyJ')rvBite();else if(e.code==='Space'){if(G.rvI.tgt&&!G.player.carry)rvBite();else rvDrop()}return}
   if(e.code==='Space'){if(G.under){if(G.player.carry)feedChosen();else takeStock()}else if(G.tgt&&!G.player.carry)bite();else dropFood()}
-  else if(e.code==='KeyF'||e.code==='KeyJ'){if(!G.under)bite()}
+  else if(e.code==='KeyF'||e.code==='KeyJ'){if(!G.under)surfaceAct()}
   else if(e.code==='KeyC'){if(!G.under)callAny()}
   else if(e.code==='KeyR'){if(!G.under)solOrder()}
   else if(e.code==='KeyE'){if(G.under)actTile()}});
