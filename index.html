@@ -350,6 +350,14 @@ const L={th:{
   pop_full:'🏠 รังแน่นแล้ว! อยู่ได้ {0} ตัว ดักแด้จะรอจนมีที่ว่าง · ขุดรังเพิ่ม 3 ช่อง มดอยู่ได้อีก 1 ตัว',pop_max:'🏠 รังใหญ่สุดแล้ว! มีมดได้มากสุด {0} ตัว ดักแด้จะรอจนมีที่ว่าง',pop_lag:'🐢 เครื่องเริ่มหน่วง รังหยุดเพิ่มมดไว้ที่ {0} ตัว ดักแด้จะรอ · ถ้าเกมกลับมาลื่นจะเพิ่มได้อีกเอง',
   p_pop:'🐜 มด <b>{0}/{1}</b> ตัว · ขุดไว้ {2} ช่อง (ขุดเพิ่ม 3 ช่อง = อยู่ได้อีก 1 ตัว สูงสุด {3} ตัว)',p_pop_lag:'🐢 มด <b>{0}/{1}</b> ตัว · เครื่องเริ่มหน่วง จึงหยุดเพิ่มมดไว้ก่อน ถ้ากลับมาลื่นจะเพิ่มได้อีกเอง',
   lag_warn:'🐢 เกมเริ่มหน่วงเพราะมดเยอะ ({0} ตัว) · รังจะหยุดเพิ่มมดไว้ก่อน ดักแด้จะรอ · ถ้ากลับมาลื่นจะเพิ่มต่อได้เอง',lag_ok:'🐇 เกมกลับมาลื่นแล้ว รังเพิ่มมดได้ต่อ',
+  n_jewel:'ด้วงเขียวเงา',n_rhino:'ด้วงกว่าง',n_dung:'ด้วงมูลสัตว์',n_ground:'ด้วงดิน',w_ground:'ด้วงดิน',big_dung:'ก้อนมูลของด้วง',
+  fact_jewel:'💚 พบด้วงเขียวเงา! ตัวเป็นๆ ของซากแมลงสีเขียวที่เราเก็บ · ไม่ทำร้ายมด โดนกัดจะหงายท้องแกล้งตายแล้วค่อยวิ่งหนี · แมงมุมชอบจับกิน',
+  fact_rhino:'🦏 พบด้วงกว่าง! ตัวใหญ่ที่สุดในสวน เดินช้าและไม่ล่ามด · ถ้าโดนกัดจะใช้เขางัดมดกระเด็น · เปลือกหนา ต้องมดทหารหรือเรียกพวกมารุมให้ครบ 5 ตัว ไม่งั้นมันจะบินหนี',
+  fact_dung:'💩 พบด้วงมูลสัตว์! มันกลิ้งก้อนกลมถอยหลังไปทั่วสวน ในก้อนมีเมล็ดพืช · กัดมันทีเดียวมันจะทิ้งก้อนแล้ววิ่งหนี ก้อนนั้นเรียกมดงานมาช่วยขนกลับรังได้',
+  fact_ground:'🌙 พบด้วงดิน! นักล่าตัวดำเงา วิ่งเร็วกว่าเรา ออกล่าตอนพลบค่ำและกลางคืน กลางวันมุดซ่อนตัว · หลบในกองใบไม้จะรอด · มดทหารช่วยสู้ได้',
+  jewel_dead:'🙃 ด้วงเขียวแกล้งตาย! ตอนนี้กัดไม่เข้า รอมันลุกแล้วค่อยกัดอีกที',jewel_win:'💚 ล้มด้วงเขียวได้! ได้ซากแมลง 1 ชิ้น เป็นอาหารโปรตีน',sp_ate_jewel:'🕷️ แมงมุมจับด้วงเขียวกิน! ซากที่เหลือเก็บไปได้ตอนแมงมุมหลับ',
+  rhino_gone:'🪽 ด้วงกว่างกางปีกบินหนีไป! มดรุมอยู่แค่ {0} ตัว · พรุ่งนี้มันจะกลับมา ถ้ารุมครบ {1} ตัวมันจะหนีไม่ได้ และเราจะได้เนื้อก้อนใหญ่',
+  dung_drop:'💩 ด้วงทิ้งก้อนมูลแล้ว! ข้างในมีเมล็ดพืช ต้องใช้มด {0} ตัวช่วยกันขน (กด 📣 เรียกมดงาน) ถึงรังได้เมล็ด {1} ชิ้น',ate_ground:'🌙 ด้วงดินจับมดงานของเรากินไป 1 ตัว!',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
   rv_found:'🏰 เจอรังมดเหลือง! มียามเฝ้าอยู่ · เดินลงปากรูเพื่อบุกเข้าไปข้างในได้ พามดทหารตามไปด้วยจะปลอดภัยกว่า',
@@ -473,6 +481,14 @@ const L={th:{
   pop_full:'🏠 The nest is full! It holds {0} ants. Pupae wait until there is room · dig 3 more tiles to house 1 more ant.',pop_max:'🏠 The nest is as big as it gets! It holds at most {0} ants. Pupae wait until there is room.',pop_lag:'🐢 The game is slowing down, so the nest stays at {0} ants and pupae wait · it will grow again when the game runs smoothly.',
   p_pop:'🐜 Ants <b>{0}/{1}</b> · {2} tiles dug (3 more tiles = room for 1 more ant, up to {3})',p_pop_lag:'🐢 Ants <b>{0}/{1}</b> · the game is slowing down, so the nest has stopped growing for now. It will grow again when the game runs smoothly.',
   lag_warn:'🐢 The game is slowing down with this many ants ({0}) · the nest stops growing for now and pupae wait · it will grow again when the game runs smoothly.',lag_ok:'🐇 The game runs smoothly again. The nest can grow.',
+  n_jewel:'Jewel beetle',n_rhino:'Rhinoceros beetle',n_dung:'Dung beetle',n_ground:'Ground beetle',w_ground:'ground beetle',big_dung:'dung ball',
+  fact_jewel:'💚 A jewel beetle! The living form of the green dead bugs you collect · Harmless to ants. Bitten, it flips over and plays dead, then runs · Spiders like to catch it.',
+  fact_rhino:'🦏 A rhinoceros beetle! The biggest animal in the garden, slow and not a hunter · If bitten it tosses ants with its horn · Its shell is thick: bring soldiers or call the others until 5 are on it, or it flies away.',
+  fact_dung:'💩 A dung beetle! It rolls a ball backwards across the garden, with seeds inside · One bite makes it drop the ball and run. Call workers to carry the ball home.',
+  fact_ground:'🌙 A ground beetle! A shiny black hunter, faster than you, out from dusk through the night and hidden by day · Hide in leaf litter to be safe · Soldiers can fight it.',
+  jewel_dead:'🙃 The jewel beetle is playing dead! Bites do nothing now. Wait until it gets up.',jewel_win:'💚 You beat the jewel beetle! It leaves 1 dead bug, a protein food.',sp_ate_jewel:'🕷️ A spider caught a jewel beetle! You can take what is left while the spider sleeps.',
+  rhino_gone:'🪽 The rhinoceros beetle flew away! Only {0} ants were on it · It will be back tomorrow. With {1} ants on it, it cannot escape and you get a big pile of meat.',
+  dung_drop:'💩 The beetle dropped its ball! There are seeds inside. It takes {0} ants to carry (press 📣 to call workers) and gives {1} seeds at the nest.',ate_ground:'🌙 A ground beetle ate one of our workers!',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
   rv_found:'🏰 The yellow ant nest! Guards are on watch · Walk into the hole to go inside. It is safer with soldiers following you.',
@@ -673,7 +689,7 @@ function hatch(l){
 // ===================== มดทหาร =====================
 // ตัวเลขคู่ (0,2,..) เฝ้ารัง  ตัวเลขคี่ (1,3,..) เดินตามคุ้มกันเรา
 function mkSoldier(){return{x:(NC+.5)*T+(Math.random()-.5)*60,y:(NC+2.5)*T+(Math.random()-.5)*40,a:Math.random()*6,ph:0,t:0,gx:(NC+.5)*T,gy:(NC+3)*T,hp:SOL_HP,atk:null,hitCd:0,hurtCd:1.2,heal:0,lunge:0}}
-const SOL_HP=5,isPred=o=>!o.k||o.k==='centipede'||o.k==='frog'||o.k==='lizard'||!!o.rv||(!!o.bl&&blHostile()),isTough=o=>o.k==='frog'||o.k==='lizard';
+const SOL_HP=5,isPred=o=>!o.k||o.k==='centipede'||o.k==='frog'||o.k==='lizard'||o.k==='ground'||!!o.rv||(!!o.bl&&blHostile()),isTough=o=>o.k==='frog'||o.k==='lizard'||o.k==='rhino';
 const predAwake=o=>o.rv||o.bl?true:o.k?(o.st===0||o.st===1||o.st===5):o.st!==3;
 function updateSoldiers(dt){
   const p=G.player,hx0=(NC+.5)*T,hy0=(NC+.5)*T;
@@ -780,7 +796,7 @@ function dropFood(){
   if(p.carryV){G.foods.push({x,y,type:'crumb',n:p.carryV});p.carryV=0}else if(f)f.n++;else G.foods.push({x,y,type:p.carry,n:1}); p.carry=null;p.pickCd=1.2;sfx('drop');
 }
 // ===================== การต่อสู้ =====================
-const FOE_HP={spider:16,centipede:18,antlion:8,millipede:5,snail:5,pillbug:4,cricket:3,ladybug:2,yant:3,ysol:12,bant:3,bsol:8,frog:64,lizard:68},FOE_MEAT={spider:5,centipede:5,antlion:3,millipede:2,snail:2,pillbug:1,cricket:2,ladybug:1,frog:6,lizard:6};
+const FOE_HP={spider:16,centipede:18,antlion:8,millipede:5,snail:5,pillbug:4,cricket:3,ladybug:2,yant:3,ysol:12,bant:3,bsol:8,frog:64,lizard:68,jewel:6,rhino:140,dung:6,ground:16},FOE_MEAT={jewel:1,rhino:10,dung:2,ground:4,spider:5,centipede:5,antlion:3,millipede:2,snail:2,pillbug:1,cricket:2,ladybug:1,frog:6,lizard:6};
 const foeKind=o=>o.k||'spider',foeName=o=>o.k?tr('n_'+o.k):tr('w_spider');
 function eachFoe(fn){for(const s of G.spiders)fn(s);for(const r of G.rivals)fn(r);if(blHostile())for(const b of G.blues)fn(b);for(const c of G.crit)if(FOE_HP[c.k]&&c.st!==4)fn(c)}
 function nearFoe(x,y,r){let best=null,bd=r;eachFoe(o=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;best=o}});return best}
@@ -788,7 +804,8 @@ function foeAlive(o){return o&&(o.bl?G.blues.includes(o):o.rv?G.rivals.includes(
 function damage(o,n,byPlayer,src){
   const k=foeKind(o);
   if((k==='pillbug'||k==='snail')&&o.st===1&&Math.random()<.5){floatText(o.x,o.y-14,tr('clang'),'#dfe6f0');sfx('thud');return}
-  if(isTough(o)&&byPlayer&&G.role!=='s'){floatText(o.x,o.y-20,tr('tough'),'#dfe6f0');sfx('thud');note(tr('tough_hint'),14);return}   // หนังหนา: มดงานกัดไม่เข้า ต้องมดทหารหรือเรียกพวก
+  if(k==='jewel'&&o.st===1){floatText(o.x,o.y-14,tr('clang'),'#dfe6f0');sfx('thud');return}
+  if(isTough(o)&&byPlayer&&G.role!=='s'){if(k==='rhino')o.mad=5;floatText(o.x,o.y-20,tr('tough'),'#dfe6f0');sfx('thud');note(tr('tough_hint'),14);return}   // หนังหนา: มดงานกัดไม่เข้า ต้องมดทหารหรือเรียกพวก
   if(o.hp===undefined)o.hp=FOE_HP[k];o.hp-=n;o.hpT=G.time;o.hitT=.18;
   floatText(o.x+(Math.random()-.5)*10,o.y-16,'-'+n,'#ffd0c0');puff(o.x,o.y,7,'#fff',110,.35,1.8);puff(o.x,o.y,4,'#d9584a',70,.5,2);sfx('bite');
   // สัตว์ตอบโต้ตามนิสัย
@@ -798,6 +815,12 @@ function damage(o,n,byPlayer,src){
   else if(k==='millipede'){if(o.st===0){o.st=1;o.t=6;sfx('stink');puff(o.x,o.y,16,'rgba(170,200,90,.7)',90,.9,4);if(byPlayer){const p=G.player,d=Math.hypot(p.x-o.x,p.y-o.y)||1;p.kx=(p.x-o.x)/d*200;p.ky=(p.y-o.y)/d*200}}}
   else if(k==='cricket'){o.a=Math.atan2(o.y-G.player.y,o.x-G.player.x)+(Math.random()-.5);o.st=1;o.hop=0;o.cd=1.4}
   else if(k==='ladybug'){if(o.hp>0){o.st=2;o.t=1.2;o.a=Math.random()*6.28}}
+  else if(k==='jewel'){if(o.hp>0){if(o.cd<=0){o.st=1;o.t=3;o.cd=12;if(byPlayer&&!G.seen.jdead){G.seen.jdead=1;toast(tr('jewel_dead'),7000)}}else{o.st=2;o.t=2.6;o.a=Math.atan2(o.y-G.player.y,o.x-G.player.x)+(Math.random()-.5)}}}
+  else if(k==='dung'){if(o.ball){o.ball=0;const bx=o.x+Math.cos(o.a)*15,by=o.y+Math.sin(o.a)*15,tx=bx/T|0,ty=by/T|0,okT=dist[ty*N+tx]!==65535,qx=okT?tx:o.x/T|0,qy=okT?ty:o.y/T|0;
+      G.bigs.push({type:'dung',x:(qx+.5)*T,y:(qy+.5)*T,tx:qx,ty:qy,nx:qx,ny:qy,dir:0,idle:0,tot:0});toast(tr('dung_drop',BIG.dung.k,BIG.dung.n),8000);sfx('bonus');if(byPlayer){G.fightT=0;G.lastFoe=null}}   // ปุ่ม 📣 จะได้เป็นเรียกมาขน ไม่ใช่เรียกมารุมด้วง
+    if(o.hp>0){o.st=2;o.t=4;o.a=Math.atan2(o.y-G.player.y,o.x-G.player.x)+(Math.random()-.5)}}
+  else if(k==='rhino'){o.mad=5}
+  else if(k==='ground'){if(o.hp>0&&o.st!==1){const tg=byPlayer?'p':src&&G.workers.includes(src)?src:null;if(tg){o.st=1;o.tg=tg;o.t=3}else if(!byPlayer){o.st=0;o.cd=Math.max(o.cd,1.4)}}}   // โดนมดทหารกัด: ชะงัก ไม่วิ่งไล่ต่อ
   else if(o.rv){const tg=byPlayer?'p':src;if(tg){rvAnger(o,tg,8);rvAlarm(o.x,o.y,3,tg,6)}}
   if(isTough(o)&&!o.pinned&&o.hp>0&&o.hp<=FOE_HP[k]/2){const n=holders(o);if(n>=TOUGH_K){o.pinned=1;toast(tr('pin_ok',foeName(o)),6000);sfx('alert')}else{toughFlee(o,n);return}}
   if(o.hp<=0)killFoe(o);
@@ -808,7 +831,7 @@ const TOUGH_K=5;
 function holders(o){let n=0;for(const s of G.soldiers)if(s.atk===o&&!s.inRv)n++;for(const w of G.workers)if(w.atk===o)n++;if(G.role==='s'&&!G.under&&Math.hypot(G.player.x-o.x,G.player.y-o.y)<2*T)n++;return n}
 function toughFlee(o,n){
   G.crit.splice(G.crit.indexOf(o),1);if(o.id!=null&&G.tplC[o.id])G.gone.c[o.id]=dayNum()-2;if(G.tgt===o)G.tgt=null;
-  if(o.k==='lizard'){G.foods.push({x:o.x/T,y:o.y/T,type:'meat',n:3});puff(o.x,o.y,22,'#fff2c8',160,.8,3);sfx('hatch')}else{puff(o.x,o.y,30,'#9fd8f0',190,.9,3.2);sfx('hop')}
+  if(o.k==='lizard'){G.foods.push({x:o.x/T,y:o.y/T,type:'meat',n:3});puff(o.x,o.y,22,'#fff2c8',160,.8,3);sfx('hatch')}else if(o.k==='rhino'){puff(o.x,o.y,30,'#e9d9b0',200,.9,3.2);sfx('hop')}else{puff(o.x,o.y,30,'#9fd8f0',190,.9,3.2);sfx('hop')}
   toast(tr(o.k+'_gone',n,TOUGH_K),8000)}
 function killFoe(o){
   if(o.bl){blKilled(o);return}
@@ -816,8 +839,8 @@ function killFoe(o){
   const k=foeKind(o),n=FOE_MEAT[k],name=foeName(o);
   if(o.k)G.crit.splice(G.crit.indexOf(o),1);else G.spiders.splice(G.spiders.indexOf(o),1);
   if(o.id!=null&&(o.k?G.tplC[o.id]:G.tplS[o.id]))G.gone[o.k?'c':'s'][o.id]=dayNum();
-  G.foods.push({x:o.x/T,y:o.y/T,type:'meat',n});puff(o.x,o.y,26,'#fff2c8',160,.8,3);puff(o.x,o.y,12,'#d9584a',100,.7,3);sfx('hatch');
-  toast(tr('win_fight',name,n),5000);if(G.tgt===o)G.tgt=null;
+  G.foods.push({x:o.x/T,y:o.y/T,type:k==='jewel'?'bug':'meat',n});puff(o.x,o.y,26,'#fff2c8',160,.8,3);puff(o.x,o.y,12,'#d9584a',100,.7,3);sfx('hatch');
+  toast(k==='jewel'?tr('jewel_win'):tr('win_fight',name,n),5000);if(G.tgt===o)G.tgt=null;
 }
 function bite(){
   const p=G.player,o=G.tgt;if(G.under||!foeAlive(o)||p.carry||(p.biteCd||0)>0)return;
@@ -1166,7 +1189,7 @@ function drawBigs(x0,y0,x1,y1){
   for(const b of G.bigs){const tx=b.x/T|0,ty=b.y/T|0;if(tx<x0-1||tx>x1+1||ty<y0-1||ty>y1+1||!explored[ty*N+tx])continue;
     const K=BIG[b.type].k,R=BIG_R[b.type]||[20,16],rot=bigRot(b),lift=b.mv?1.6+Math.sin(G.time*8)*.7:b.tugging?.6:0,jx=b.jx||0,jy=b.jy||0;
     ctx.save();ctx.translate(b.x+jx+2+lift,b.y+jy+5+lift*1.6);ctx.rotate(rot);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,R[0]+2,R[1]*.85+1,0,0,6.3);ctx.fill();ctx.restore();
-    ctx.save();ctx.translate(b.x+jx,b.y+jy-lift);ctx.rotate(rot);if(BIG[b.type].p)blit(carcassSprite(b.type),0,0,1);else blit(foodSprite(b.type,1),0,0,2.7);ctx.restore();
+    ctx.save();ctx.translate(b.x+jx,b.y+jy-lift);ctx.rotate(rot);if(b.type==='dung')blit(dungBall(),0,0,1.05);else if(BIG[b.type].p)blit(carcassSprite(b.type),0,0,1);else blit(foodSprite(b.type,1),0,0,2.7);ctx.restore();
     if(vis[ty*N+tx]<110){const txt='🐜 '+(b.tot||0)+'/'+K;ctx.font='700 10px system-ui,"Thonburi",sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(40,22,8,.85)';ctx.strokeText(txt,b.x,b.y-R[0]-12);ctx.fillStyle=(b.tot||0)>=K?'#b8ff8a':'#ffe9a8';ctx.fillText(txt,b.x,b.y-R[0]-12)}}
 }
 // ===================== ฤดูกาล =====================
@@ -1564,7 +1587,7 @@ function dqStart(v){
   useStore(DQ_COST);G.dq={col:colKey(v),x:(NC+.5)*T,y:(NC+1.6)*T,a:1.57,ph:0,hp:DQ_HP,hurtT:0,wT:0};toast(tr('dq_go',satName(v)),11000);sfx('win');saveGame();return true}
 function dqThreat(q){
   for(const s of G.spiders)if(s.st!==3&&Math.hypot(s.x-q.x,s.y-q.y)<1.7*T)return s;
-  for(const c of G.crit)if((c.k==='centipede'||c.k==='frog'||c.k==='lizard')&&(c.st===0||c.st===1||c.st===5)&&Math.hypot(c.x-q.x,c.y-q.y)<1.9*T)return c;
+  for(const c of G.crit)if((c.k==='centipede'||c.k==='frog'||c.k==='lizard'||c.k==='ground')&&(c.st===0||c.st===1||c.st===5)&&Math.hypot(c.x-q.x,c.y-q.y)<1.9*T)return c;
   for(const r of G.rivals)if(Math.hypot(r.x-q.x,r.y-q.y)<1.5*T)return r;
   if(blHostile())for(const b of G.blues)if(Math.hypot(b.x-q.x,b.y-q.y)<1.5*T)return b;
   return null}
@@ -2578,7 +2601,7 @@ function render(dt){
   drawMini(dt);drawHud();
 }
 // ===================== สัตว์อื่นๆ ในสวน =====================
-const CRIT_KINDS=['pillbug','snail','millipede','cricket','aphid','ladybug','springtail','termite','antlion','centipede','frog','lizard'];
+const CRIT_KINDS=['pillbug','snail','millipede','cricket','aphid','ladybug','springtail','termite','antlion','centipede','frog','lizard','jewel','rhino','dung','ground'];
 function genCritters(seed){
   let rng=mulberry((seed^0x5bd1e995)>>>0);const out=[],used=new Set();
   const pick=(ok,dmin,dmax)=>{for(let n=0;n<3000;n++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0),i=y*N+x,d=dist[i];
@@ -2600,8 +2623,132 @@ function genCritters(seed){
     for(let i=0;i<3;i++)mk('frog',pick((x,y,t)=>open(t)&&near(x,y,WATER,1),15,400),{t:2+r2()*4});
     for(let i=0;i<2;i++){const c=mk('lizard',pick((x,y,t)=>open(t)&&near(x,y,STONE,1),18,400));if(c){c.seg=[];for(let q=0;q<11;q++)c.seg.push({x:c.x-q*LGAP,y:c.y})}}
     rng=r0}
+  {const r0=rng,r3=mulberry((seed^0x7a3c91e5)>>>0);rng=r3;const walk=(x,y)=>x>2&&y>2&&x<N-3&&y<N-3&&dist[y*N+x]!==65535&&open(terrain[y*N+x])&&!used.has(y*N+x);
+    for(let i=0;i<6;i++){let q=null;const sp=G.spiders&&G.spiders[i];   // สองตัวแรกอยู่ใกล้รังแมงมุม จะได้เห็นแมงมุมจับกินบ้าง
+      if(i<2&&sp){const sx=sp.hx/T|0,sy=sp.hy/T|0;for(const d of[[3,2],[-3,2],[2,-3],[-2,-3],[3,-1],[-3,-1]])if(walk(sx+d[0],sy+d[1])){q=[sx+d[0],sy+d[1]];used.add(q[1]*N+q[0]);break}}
+      mk('jewel',q||pick((x,y,t)=>t===GRASS||t===LEAF,8,400))}
+    for(let i=0;i<2;i++)mk('rhino',pick((x,y,t)=>open(t)&&near(x,y,LOG,2),20,400)||pick((x,y,t)=>t===GRASS,24,400));
+    for(let i=0;i<3;i++)mk('dung',pick((x,y,t)=>t===DIRT||t===GRASS,12,42),{ball:1})   // ไม่ไกลรังเกินไป มดงานจะได้มาช่วยขนก้อนได้;
+    for(let i=0;i<3;i++)mk('ground',pick((x,y,t)=>(t===LEAF||t===GRASS)&&near(x,y,STONE,2),16,400)||pick((x,y,t)=>t===LEAF,16,400),{st:4});
+    rng=r0}
   for(const c of out)if(c.k==='millipede'||c.k==='centipede'){const L=c.k==='millipede'?11:18;c.seg=[];for(let s=0;s<L;s++)c.seg.push({x:c.x-s*3,y:c.y})}
   return out;
+}
+// ===================== ด้วง 4 ชนิด =====================
+// jewel ด้วงเขียวเงา (แกล้งตาย, แมงมุมจับกิน, ตายแล้วเป็นซากแมลงสีเขียว) · rhino ด้วงกว่าง (ตัวใหญ่ งัดมดกระเด็น ต้องรุม 5 ตัว)
+// dung ด้วงมูลสัตว์ (กลิ้งก้อนกลม โดนกัดจะทิ้งก้อนให้เราขน) · ground ด้วงดิน (นักล่าตอนพลบค่ำและกลางคืน)
+const BTL={jewel:{w:30,h:22,leg:6,lw:1.1,lx:[5,0,-5],hw:5.5,col:'#0b3a22',sh:[10,6]},rhino:{w:64,h:36,leg:11,lw:2,lx:[10,1,-9],hw:9,col:'#1c0d05',sh:[20,11]},
+  dung:{w:28,h:20,leg:6.5,lw:1.3,lx:[5,0,-5],hw:5.5,col:'#101014',sh:[10,6.5]},ground:{w:40,h:20,leg:9,lw:1,lx:[6,0,-7],hw:4,col:'#0d0b12',sh:[13,5]}};
+BIG.dung={k:3,n:4,p:'seed'};BIG_R.dung=[14,14];
+function beetleSprite(k){const D=BTL[k];return sprite('btl_'+k,D.w,D.h,g=>{
+  g.lineCap='round';g.lineJoin='round';
+  const el=(x,y,rx,ry,fill,stroke,lw)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.3);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||.7;g.stroke()}};
+  const grad=(x,y,r,stops)=>{const gr=g.createRadialGradient(x,y,.5,x,y,r);stops.forEach((s,i)=>gr.addColorStop(i/(stops.length-1),s));return gr};
+  if(k==='jewel'){
+    g.strokeStyle='#0b3a22';g.lineWidth=.7;g.beginPath();g.moveTo(11.5,-1.2);g.quadraticCurveTo(14,-3.5,13.5,-6);g.moveTo(11.5,1.2);g.quadraticCurveTo(14,3.5,13.5,6);g.stroke();
+    el(10.5,0,2.6,3,'#0c5a34','#06301c');el(11.6,-2.2,.9,.9,'#0a0f0a');el(11.6,2.2,.9,.9,'#0a0f0a');
+    el(6.5,0,3.8,5.4,grad(6,-1.5,6,['#9af5b0','#1fae63','#0c5a34']),'#06301c');
+    el(-3,0,9.4,6.8,grad(-5,-2.5,11,['#c9ffd0','#3ddc84','#12924f','#0a5a30']),'#06301c',.8);
+    g.strokeStyle='rgba(4,40,22,.75)';g.lineWidth=.7;g.beginPath();g.moveTo(3.2,0);g.lineTo(-12.2,0);g.stroke();
+    g.strokeStyle='rgba(4,60,30,.35)';g.lineWidth=.5;for(const s of[-1,1])for(const d of[2.2,4.2]){g.beginPath();g.moveTo(2,s*d*.8);g.quadraticCurveTo(-4,s*d*1.25,-11,s*d*.7);g.stroke()}
+    g.strokeStyle='rgba(255,236,150,.55)';g.lineWidth=.9;g.beginPath();g.moveTo(1,-4.4);g.quadraticCurveTo(-4,-5.8,-8.5,-4.2);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.1;g.beginPath();g.moveTo(-1,-3);g.quadraticCurveTo(-4,-3.8,-6.5,-3);g.stroke()}
+  else if(k==='rhino'){
+    g.strokeStyle='#160a04';g.lineWidth=3.4;g.beginPath();g.moveTo(17,0);g.quadraticCurveTo(23,0,27,0);g.stroke();                       // เขาหัว ปลายแฉก
+    g.lineWidth=2.4;g.beginPath();g.moveTo(26.5,0);g.lineTo(30.5,-3.4);g.moveTo(26.5,0);g.lineTo(30.5,3.4);g.stroke();
+    g.strokeStyle='#4a2a14';g.lineWidth=1;g.beginPath();g.moveTo(19,-.6);g.lineTo(26,-.6);g.stroke();
+    el(16.5,0,4.2,4.6,'#22100a','#0e0603');el(18,-3.6,1,1,'#050302');el(18,3.6,1,1,'#050302');
+    el(9,0,7.4,8.8,grad(7,-3,10,['#8a5630','#4a2410','#2a1206']),'#0e0603',.9);
+    g.strokeStyle='#160a04';g.lineWidth=2.4;g.beginPath();g.moveTo(10,0);g.lineTo(19.5,0);g.stroke();g.lineWidth=1.6;g.beginPath();g.moveTo(19,0);g.lineTo(21.5,-1.8);g.moveTo(19,0);g.lineTo(21.5,1.8);g.stroke();   // เขาอก
+    el(-8,0,15.5,10.8,grad(-11,-4.5,18,['#b9773f','#6b3718','#3a1a08','#221006']),'#0e0603',1);
+    g.strokeStyle='rgba(10,4,2,.8)';g.lineWidth=.9;g.beginPath();g.moveTo(3,0);g.lineTo(-23.3,0);g.stroke();
+    g.strokeStyle='rgba(255,226,180,.55)';g.lineWidth=1.8;g.beginPath();g.moveTo(-2,-7.2);g.quadraticCurveTo(-10,-9.4,-18,-6.6);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.beginPath();g.moveTo(11,-6);g.quadraticCurveTo(8,-7.4,5,-6.4);g.stroke();
+    g.fillStyle='rgba(20,8,3,.35)';for(let i=0;i<26;i++){const a=i*2.4,r=3+(i*7%10);g.beginPath();g.arc(-8+Math.cos(a)*r*1.3,Math.sin(a)*r*.85,.45,0,6.3);g.fill()}}
+  else if(k==='dung'){
+    g.fillStyle='#16161d';g.strokeStyle='#07070a';g.lineWidth=.7;g.beginPath();g.moveTo(8.5,-4);for(let i=0;i<=6;i++){const a=-1.25+i*.417;g.lineTo(9+Math.cos(a)*(4.2+(i%2?.9:0)),Math.sin(a)*(4.4+(i%2?.5:0)))}g.lineTo(8.5,4);g.closePath();g.fill();g.stroke();   // หัวแบนเป็นพลั่ว
+    el(5.5,0,4.2,6.2,grad(4.5,-2,7,['#5a6a9a','#24263a','#101018']),'#07070a');
+    el(-3,0,8.6,6.8,grad(-5,-2.6,10,['#6a7ab0','#2a2c44','#14141d','#0a0a10']),'#07070a',.8);
+    g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=.6;g.beginPath();g.moveTo(2.4,0);g.lineTo(-11.4,0);g.stroke();
+    g.strokeStyle='rgba(120,140,200,.3)';g.lineWidth=.45;for(const s of[-1,1])for(const d of[1.8,3.4,4.9]){g.beginPath();g.moveTo(1.5,s*d*.85);g.quadraticCurveTo(-4,s*d*1.2,-10,s*d*.7);g.stroke()}
+    g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=.9;g.beginPath();g.moveTo(-1,-3.6);g.quadraticCurveTo(-4,-4.5,-7,-3.6);g.stroke()}
+  else{
+    g.strokeStyle='#1a1424';g.lineWidth=.55;g.beginPath();g.moveTo(12.5,-1.4);g.bezierCurveTo(16,-4,18,-7,16,-9);g.moveTo(12.5,1.4);g.bezierCurveTo(16,4,18,7,16,9);g.stroke();   // หนวดยาว
+    g.strokeStyle='#2a0a08';g.lineWidth=1.2;g.beginPath();g.moveTo(13,-1.6);g.quadraticCurveTo(17.5,-2.6,17,.4);g.moveTo(13,1.6);g.quadraticCurveTo(17.5,2.6,17,-.4);g.stroke();   // เขี้ยว
+    el(11.5,0,2.8,2.9,'#17131f','#05040a');el(12.6,-2.3,.95,.95,'#c23a2a');el(12.6,2.3,.95,.95,'#c23a2a');
+    el(7,0,3.6,3.9,grad(6.4,-1.2,5,['#6a55a0','#241d38','#0e0b16']),'#05040a');
+    el(-4.5,0,10.5,5,grad(-7,-2,12,['#7a62c0','#2c2348','#15111f','#08070c']),'#05040a',.8);
+    g.strokeStyle='rgba(150,110,255,.55)';g.lineWidth=.6;g.beginPath();g.ellipse(-4.5,0,9.8,4.4,0,3.5,5.9);g.stroke();
+    g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=.55;g.beginPath();g.moveTo(3.6,0);g.lineTo(-15,0);g.stroke();
+    g.strokeStyle='rgba(190,170,255,.22)';g.lineWidth=.4;for(const s of[-1,1])for(const d of[1.3,2.5,3.6]){g.beginPath();g.moveTo(3,s*d*.9);g.quadraticCurveTo(-5,s*d*1.2,-13.5,s*d*.6);g.stroke()}
+    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(-2,-2.6);g.quadraticCurveTo(-6,-3.3,-10,-2.4);g.stroke()}
+})}
+function dungBall(){return sprite('btl_ball',34,34,g=>{
+  const gr=g.createRadialGradient(-4,-5,1,0,0,14);gr.addColorStop(0,'#b08a52');gr.addColorStop(.5,'#7a5a30');gr.addColorStop(1,'#3e2a14');g.fillStyle=gr;g.beginPath();g.arc(0,0,13,0,6.3);g.fill();g.strokeStyle='#2a1b0c';g.lineWidth=.8;g.stroke();
+  const r=mulberry(77);for(let i=0;i<34;i++){const a=r()*6.28,d=r()*11;g.fillStyle=r()<.5?'rgba(40,26,12,.55)':'rgba(214,190,130,.6)';g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,.5+r()*1.1,0,6.3);g.fill()}
+  g.strokeStyle='#d9c27a';g.lineWidth=.8;g.lineCap='round';for(let i=0;i<7;i++){const a=r()*6.28,d=r()*9,b=r()*3.14;g.beginPath();g.moveTo(Math.cos(a)*d,Math.sin(a)*d);g.lineTo(Math.cos(a)*d+Math.cos(b)*4,Math.sin(a)*d+Math.sin(b)*4);g.stroke()}
+  for(let i=0;i<4;i++){const a=r()*6.28,d=3+r()*7;g.fillStyle='#e6d08a';g.strokeStyle='#6a4a1c';g.lineWidth=.5;g.beginPath();g.ellipse(Math.cos(a)*d,Math.sin(a)*d,1.9,1.2,a,0,6.3);g.fill();g.stroke()}})}
+function drawBeetle(c){
+  const D=BTL[c.k],dead=c.k==='jewel'&&c.st===1,push=c.k==='dung'&&c.ball&&c.st!==2;
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(c.x+2,c.y+3,D.sh[0],D.sh[1],c.a,0,6.3);ctx.fill();
+  if(push){const bx=c.x+Math.cos(c.a)*15,by=c.y+Math.sin(c.a)*15;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(bx+2,by+4,11,8,0,0,6.3);ctx.fill();ctx.save();ctx.translate(bx,by);ctx.rotate(c.roll||0);blit(dungBall(),0,0,.8);ctx.restore()}
+  ctx.save();ctx.translate(c.x,c.y);
+  if(dead){ctx.rotate(c.a+Math.sin(G.time*30)*(c.t>2.6?.12:0));blit(foodSprite('bug',1),0,0,.62);ctx.restore();return}   // แกล้งตาย: หงายท้องเหมือนซากแมลงที่เราเก็บ
+  ctx.rotate(c.a+(push?Math.PI:0));const lg=(c.lunge||0)*26;if(lg)ctx.translate(lg,0);
+  if(c.hitT>0)ctx.globalAlpha=.7;
+  ctx.strokeStyle=D.col;ctx.lineWidth=D.lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+  for(let i=0;i<3;i++){const sw=Math.sin(c.ph+i*2.1)*D.leg*.3,x=D.lx[i],sp=(1-i)*D.leg*.45;
+    for(const s of[-1,1]){const k=s>0?sw:-sw;ctx.moveTo(x,s*D.hw*.7);ctx.lineTo(x+sp*.5+k*.4,s*(D.hw+D.leg*.5));ctx.lineTo(x+sp+k,s*(D.hw+D.leg))}}
+  ctx.stroke();blit(beetleSprite(c.k),0,0,1);ctx.restore();
+  if(c.k==='ground'&&c.st===1){ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,8,30,.85)';ctx.strokeText('!',c.x,c.y-16);ctx.fillStyle='#c79bff';ctx.fillText('!',c.x,c.y-16)}
+  if(c.k==='rhino')toughLabel(c,-30);
+}
+// ถอยหนีจากผู้เล่น
+function beetleFlee(c,dt,sp){const ox=c.x,oy=c.y;moveEnt(c,Math.cos(c.a)*sp*dt,Math.sin(c.a)*sp*dt,6);if(Math.abs(c.x-ox)+Math.abs(c.y-oy)<sp*dt*.3)c.a+=1.3;c.ph+=dt*sp*.3}
+function updateBeetle(c,i,dt,p,out,dp,hidden,night){
+  if(isWinter()){c.st=4;return}
+  c.cd=Math.max(0,c.cd-dt);if(c.lunge>0)c.lunge=Math.max(0,c.lunge-dt);
+  const seen=vis[(c.y/T|0)*N+(c.x/T|0)]<100;
+  if(c.k==='jewel'){
+    if(c.st===4)c.st=0;
+    if(c.st===1){c.t-=dt;if(c.t<=0){c.st=2;c.t=2.6;c.a=Math.atan2(c.y-p.y,c.x-p.x)+(Math.random()-.5)}return}
+    if(c.st===2){c.t-=dt;beetleFlee(c,dt,74);if(c.t<=0)c.st=0;return}
+    wander(c,dt,13,4*T);
+    for(const s of G.spiders)if(s.st<2&&!(s.eatCd>0)&&Math.abs(s.x-c.x)<1.2*T&&Math.abs(s.y-c.y)<1.2*T){   // แมงมุมจับกิน ทิ้งซากไว้
+      G.crit.splice(i,1);if(c.id!=null&&G.tplC[c.id])G.gone.c[c.id]=dayNum();if(G.tgt===c)G.tgt=null;
+      G.foods.push({x:c.x/T,y:c.y/T,type:'bug',n:1});s.st=3;s.t=25;s.eatCd=6;if(seen){sfx('chomp');puff(c.x,c.y,10,'#bfffd0',100,.6,2.4);note(tr('sp_ate_jewel'),30)}return}
+    return}
+  if(c.k==='dung'){
+    if(c.st===4)c.st=0;
+    if(c.st===2){c.t-=dt;beetleFlee(c,dt,60);if(c.t<=0)c.st=0;return}
+    const ox=c.x,oy=c.y;wander(c,dt,c.ball?11:20,6*T);if(c.ball)c.roll=(c.roll||0)+Math.hypot(c.x-ox,c.y-oy)*.09;return}
+  if(c.k==='rhino'){
+    if(c.st===4)c.st=0;
+    if(c.mad>0){c.mad-=dt;c.tossT=(c.tossT===undefined?1.1:c.tossT)-dt;
+      let tx=out&&dp<4*T?p.x:null,ty=p.y,bd=dp;for(const s of G.soldiers)if(s.atk===c){const d=Math.hypot(s.x-c.x,s.y-c.y);if(tx===null||d<bd){bd=d;tx=s.x;ty=s.y}}
+      if(tx!==null){let da=Math.atan2(ty-c.y,tx-c.x)-c.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;c.a+=da*Math.min(1,dt*3);c.ph+=dt*6}
+      if(c.tossT<=0){c.tossT=2.4;c.lunge=.3;let hit=0,dmgN=0;                                    // งัดด้วยเขา: มดที่อยู่ใกล้กระเด็น มดทหารเจ็บ
+        if(out&&dp<1.7*T&&dp>0){p.kx=(p.x-c.x)/dp*340;p.ky=(p.y-c.y)/dp*340;hit=1}
+        for(let k=G.soldiers.length-1;k>=0;k--){const s=G.soldiers[k],d=Math.hypot(s.x-c.x,s.y-c.y)||1;if(s.atk!==c||d>1.7*T)continue;hit=1;
+          moveEnt(s,(s.x-c.x)/d*30,(s.y-c.y)/d*30,5);if(dmgN++>=2)continue;s.hp--;s.heal=0;floatText(s.x,s.y-16,'-1','#ff9d8a');puff(s.x,s.y,8,'#ff6a55',110,.45,2.2);   // เจ็บจริงครั้งละไม่เกิน 2 ตัว ที่เหลือแค่กระเด็น
+          if(s.hp<=0){G.soldiers.splice(k,1);puff(s.x,s.y,18,'#b3261e',120,.8,3);toast(tr('sol_dead',tr('n_rhino')),6000)}}
+        for(const w of G.workers)if(w.atk===c&&Math.hypot(w.x-c.x,w.y-c.y)<1.7*T){w.hitCd=(w.hitCd||0)+1.6;puff(w.x,w.y,6,'#fff',90,.4,2);hit=1}
+        if(hit&&seen){sfx('thud');puff(c.x+Math.cos(c.a)*24,c.y+Math.sin(c.a)*24,10,'#e9d9b0',150,.5,2.6)}}
+      return}
+    c.tossT=undefined;wander(c,dt,8,5*T);return}
+  // ด้วงดิน: ซ่อนตัวตอนกลางวัน ออกล่าตั้งแต่พลบค่ำ
+  const active=night||G.time%CYCLE>DAY_LEN-22;
+  if(!active){if(c.st!==4&&c.st!==1){c.st=4;if(seen)puff(c.x,c.y,8,'#8a7a5a',70,.5,2.4)}if(c.st===4)return}
+  if(c.st===4){c.st=0;c.cd=2;if(seen)puff(c.x,c.y,8,'#8a7a5a',70,.5,2.4)}
+  if(c.st===5){c.t-=dt;if(c.t<=0)c.st=0;return}
+  if(c.st===1){const tg=c.tg==='p'?p:c.tg,ok=c.tg==='p'?out&&!hidden:G.workers.includes(tg);c.t-=dt;
+    if(!ok||c.t<=0){c.st=0;c.cd=3;c.t=1;return}
+    const dx=tg.x-c.x,dy=tg.y-c.y,d=Math.hypot(dx,dy)||1;c.a=Math.atan2(dy,dx);moveEnt(c,dx/d*122*dt,dy/d*122*dt,6);c.ph+=dt*30;
+    if(d<.7*T){if(c.tg==='p'){hurt(c.x,c.y,'ground');c.st=0;c.cd=3;c.t=1}else{G.workers.splice(G.workers.indexOf(tg),1);c.st=5;c.t=20;note(tr('ate_ground'),20);sfx('chomp')}}
+    return}
+  if(c.cd<=0){let tg=null,bd=4*T;if(out&&!hidden&&dp<bd){bd=dp;tg='p'}for(const w of G.workers){const d=Math.hypot(w.x-c.x,w.y-c.y);if(d<3.2*T&&d<bd){bd=d;tg=w}}
+    if(tg){c.st=1;c.tg=tg;c.t=3;if(seen)sfx('alert');return}}
+  wander(c,dt,38,7*T);
 }
 function comeBack(){
   const d=dayNum();
@@ -2610,7 +2757,7 @@ function comeBack(){
 }
 function critDawn(){
   comeBack();
-  for(const c of G.crit){if(c.k==='centipede'){c.st=4;c.x=c.hx;c.y=c.hy}}
+  for(const c of G.crit){if(c.k==='centipede'){c.st=4;c.x=c.hx;c.y=c.hy}else if(c.k==='dung')c.ball=1}
   const rng=Math.random;
   for(const tw of G.crit.filter(c=>c.k==='twig')){let n=G.crit.filter(c=>c.k==='termite'&&c.home===tw).length;while(n++<5)G.crit.push({k:'termite',x:tw.hx+(rng()-.5)*40,y:tw.hy+(rng()-.5)*40,hx:tw.hx,hy:tw.hy,a:rng()*6,st:0,t:0,ph:0,cd:0,home:tw})}
   const sp=G.crit.filter(c=>c.k==='springtail').length,leaf=[];if(sp<15){for(let i=0;i<400&&leaf.length<15-sp;i++){const x=3+(rng()*(N-6)|0),y=3+(rng()*(N-6)|0);if(terrain[y*N+x]===LEAF&&dist[y*N+x]>8&&dist[y*N+x]<65535)leaf.push([x,y])}
@@ -2635,6 +2782,7 @@ function updateCritters(dt){
     const c=G.crit[i],dp=out?Math.hypot(p.x-c.x,p.y-c.y):1e9,touch=dp<.55*T;
     if(out&&dp<5*T){const ti=(c.y/T|0)*N+(c.x/T|0);if(vis[ti]<90&&c.st!==4)discover(c)}
     switch(c.k){
+    case 'jewel':case 'rhino':case 'dung':case 'ground':updateBeetle(c,i,dt,p,out,dp,hidden,night);break;
     case 'pillbug':
       if(c.st===0){wander(c,dt,9,2.5*T);if(touch){c.st=1;c.t=6;sfx('curl')}}
       else{c.t-=dt;if(dp<.5*T&&dp>0){const push=(.5*T-dp);moveEnt(c,(c.x-p.x)/dp*push,(c.y-p.y)/dp*push,5);c.roll=(c.roll||0)+push*.15}if(c.t<=0&&dp>T)c.st=0}
@@ -2967,6 +3115,7 @@ function drawCritMobile(x0,y0,x1,y1){
     case 'ladybug':{const fly=c.st===2,z=fly?8:0;shadow(6,4);ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.a);if(fly){ctx.fillStyle='rgba(230,235,255,.55)';const fl=Math.sin(c.ph)*.5;[-1,1].forEach(sd=>{ctx.beginPath();ctx.ellipse(-3,sd*7,7,3.2,sd*(.5+fl),0,6.3);ctx.fill()})}ctx.drawImage(S.ladybug,-8,-7,16,14);ctx.restore();break}
     case 'springtail':{const z=c.st===1?Math.sin(c.jt*Math.PI)*14:0;ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(c.x,c.y+1.5,3,1.5,0,0,6.3);ctx.fill();ctx.save();ctx.translate(c.x,c.y-z);ctx.rotate(c.st===1?c.jt*12:c.a);ctx.drawImage(S.spring,-6,-4,12,8);ctx.restore();break}
     case 'termite':shadow(5,2.5);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.drawImage(S.termite,-8,-5,16,10);ctx.restore();break;
+    case 'jewel':case 'rhino':case 'dung':case 'ground':drawBeetle(c);break;
     case 'frog':drawFrog(c);break;
     case 'lizard':drawLizard(c);break;
     case 'centipede':drawCentipede(c);
