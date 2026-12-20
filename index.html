@@ -16,8 +16,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c100a;font-family:sy
 #btnNest{bottom:calc(134px + env(safe-area-inset-bottom));background:#7a5230}
 #btnAct{bottom:calc(242px + env(safe-area-inset-bottom));background:#4f7d8c}
 #btnCall{bottom:calc(350px + env(safe-area-inset-bottom));background:#b3402e;font-size:16px}
-#btnWk{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));border:0;border-radius:22px;padding:11px 16px;font:700 16px system-ui,"Thonburi",sans-serif;color:#fff;background:#4a3a14;box-shadow:0 4px 0 rgba(0,0,0,.35);display:none;touch-action:none}
-#btnSol{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));border:0;border-radius:22px;padding:11px 16px;font:700 16px system-ui,"Thonburi",sans-serif;color:#fff;background:#5a2410;box-shadow:0 4px 0 rgba(0,0,0,.35);display:none;touch-action:none}
+.ord{position:fixed;left:calc(12px + env(safe-area-inset-left));display:none;gap:6px;align-items:center;touch-action:none}
+#ordSol{bottom:calc(20px + env(safe-area-inset-bottom))}#ordWk{bottom:calc(76px + env(safe-area-inset-bottom))}
+.ord button{border:0;border-radius:22px;padding:11px 14px;font:700 16px system-ui,"Thonburi",sans-serif;color:#fff;background:#5a2410;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none;min-width:150px}
+.ord button.os{min-width:44px;width:44px;padding:11px 0;font-size:20px;line-height:20px;background:rgba(30,22,12,.82)}
+#btnWk{background:#4a3a14}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 #toasts{position:fixed;left:50%;top:calc(124px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:92%}
 .toast{background:rgba(30,22,12,.88);color:#fff4d6;padding:9px 16px;border-radius:18px;font-size:18px;text-align:center;max-width:560px;transition:opacity .5s}
@@ -45,8 +48,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c100a;font-family:sy
 <button class="btn" id="btnDrop">วาง</button>
 <button class="btn" id="btnAct"></button>
 <button class="btn" id="btnCall"></button>
-<button id="btnSol"></button>
-<button id="btnWk"></button>
+<div id="ordWk" class="ord"><button class="os" id="btnWkM">−</button><button id="btnWk"></button><button class="os" id="btnWkP">+</button></div>
+<div id="ordSol" class="ord"><button class="os" id="btnSolM">−</button><button id="btnSol"></button><button class="os" id="btnSolP">+</button></div>
 <div id="modes"><button data-m="1" style="background:#b7996c">⛏ ทางเดิน</button><button data-m="2" style="background:#f0dcc0">🥚 ห้องตัวอ่อน</button><button data-m="3" style="background:#e3bd5e">📦 ห้องคลัง</button><button data-m="9" style="background:#8a6a4a;color:#fff">🧱 ถมดิน</button></div>
 <div id="toasts"></div>
 
@@ -233,7 +236,7 @@ function newGame(seed,save){
   G.spiders=G.spiders.filter(sp=>!(sp.id in G.gone.s));G.crit=G.crit.filter(c=>!(FOE_HP[c.k]&&c.id in G.gone.c));
   rvInit(save);blInit(save);G.splats=[];G.cour=[];G.dq=null;
   if(save&&save.dq&&G[save.dq]&&G[save.dq].dead&&!G[save.dq].ours)G.dq={col:save.dq,x:(NC+.5)*T,y:(NC+1.6)*T,a:1.57,ph:0,hp:DQ_HP,hurtT:0,wT:0};
-  G.role=save&&save.role==='s'?'s':'w';G.nurses=save&&save.nurses||0;G.solMode=save&&save.solMode||0;G.nurseT=8;
+  G.role=save&&save.role==='s'?'s':'w';G.nurses=save&&save.nurses||0;G.solMode=save&&save.solMode||0;G.solN=save&&save.solN!==undefined?save.solN:G.solMode===1?99:G.solMode===2?0:-1;G.nurseT=8;   // solN: จำนวนมดทหารที่ตามเรา (-1 = ครึ่งหนึ่ง, 99 = ทั้งหมด)
   recalcRooms();syncShelf();setMode(U_TUN);$('modes').style.display='none';
   for(let i=0;i<nw;i++)G.workers.push(mkWorker());
   for(let i=0;i<(save&&save.soldiers||0);i++)G.soldiers.push(mkSoldier());
@@ -247,7 +250,7 @@ function saveGame(){if(!G||G.dead)return;const fx=G.F?packBits(G.zone?explored:G
 function saveGame0(fex){
   if(!G||G.dead)return; let s='';
   for(let i=0;i<N*N;i+=8){let b=0;for(let k=0;k<8;k++)b|=explored[i+k]<<k;s+=String.fromCharCode(b)}
-  const d={v:1,fex:fex||undefined,fn:G.fn||undefined,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:homeSols(),gone:G.gone,role:G.role,nurses:G.nurses,solMode:G.solMode,rv:rvSave(),bl:blSave(),dq:G.dq?G.dq.col:undefined,cal:G.calOff||0,yel:G.workers.filter(w=>w.yel).length,adopt:G.adopt.length,bigs:G.bigs.map(b=>[b.tx,b.ty,b.type]),
+  const d={v:1,fex:fex||undefined,fn:G.fn||undefined,seed:G.seed,time:G.time,storage:G.storage,slots:G.slots,up:G.up,feed:G.feed,won:G.won,seen:G.seen,workers:G.workers.length,soldiers:homeSols(),gone:G.gone,role:G.role,nurses:G.nurses,solMode:G.solMode,solN:G.solN,rv:rvSave(),bl:blSave(),dq:G.dq?G.dq.col:undefined,cal:G.calOff||0,yel:G.workers.filter(w=>w.yel).length,adopt:G.adopt.length,bigs:G.bigs.map(b=>[b.tx,b.ty,b.type]),
     larvae:G.larvae,foods:G.foods.filter(f=>f.n>0).map(f=>[f.x,f.y,f.type,f.n]),explored:btoa(s),maxAnts:G.maxAnts||0,shelf:(G.shelf||[]).map(it=>SHELF_CODE[it.t]+it.v).join(''),ug:btoa(String.fromCharCode.apply(null,G.ug))};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}
 }
@@ -264,7 +267,9 @@ const homeSols=()=>{let n=0;for(const s of G.soldiers)if(!s.post)n++;return n},p
 const popBase=()=>Math.max(POP_MIN,Math.min(POP_MAX,(G.openN||0)/3|0)),popCap=()=>G.lagCap?Math.min(popBase(),G.lagCap):popBase(),popNow=()=>G.workers.length+homeSols()+(G.nurses||0),popFull=()=>popNow()>=popCap();
 const antCount=()=>G.workers.length+homeSols()+(G.nurses||0)+1;
 const upkeep=()=>{const u=1+Math.ceil((G.workers.length+homeSols()+(G.nurses||0))/2);return isWinter()?Math.ceil(u/2):u};
-const guardCount=()=>G.solMode===1?0:G.solMode===2?homeSols():Math.ceil(homeSols()/2);
+const solWant=()=>{const h=homeSols();return G.solN<0||G.solN===undefined?h>>1:Math.min(h,G.solN)},guardCount=()=>homeSols()-solWant();
+// มดทหารตัวที่ i ตามเราไหม: นับเฉพาะตัวที่ไม่ได้ประจำรังลูก ตัวแรกๆ ตามจำนวนที่สั่งไว้
+function solEscort(i){const s=G.soldiers[i];if(s.post)return false;let r=0;for(let k=0;k<i;k++)if(!G.soldiers[k].post)r++;return r<solWant()}
 const PROTEIN={bug:1,termite:1,springtail:1,meat:1,ypupa:1},SOLDIER_P=3;   // ตัวอ่อนที่กินเนื้อครบ 3 แต้ม โตเป็นมดทหาร
 const terrSpeed=t=>t===DIRT?1.2:t===LEAF?.7:t===CLOTH?1.15:t===STONE?.6:t===LOG?.9:1;
 const onHigh=()=>{if(!G||G.under)return false;const t=terrain[(G.player.y/T|0)*N+(G.player.x/T|0)];return t===STONE||t===LOG};
@@ -379,7 +384,7 @@ const L={th:{
   fn_site:'🕳️ โพรงว่างใต้ต้นไม้ เหมาะจะตั้งรังลูก! กลับไปที่รังหลักแล้วส่งราชินีรุ่นลูกมาได้จากเมนูรัง',fn_h:'ส่งราชินีรุ่นลูกไปตั้งรังในป่า',fn_d:'ราชินีรุ่นลูกมีปีก บินไปเองได้ · ใช้อาหาร {0}',
   fn_start:'👑 ราชินีรุ่นลูกกางปีกบินไปป่าแล้ว! ที่นั่นมีรังลูกของเราแล้ว (ธงแดงใกล้ต้นไม้ จุดแดงบนแผนที่ย่อ) · พักเติมหัวใจ ฝากอาหาร และกด 📣 ข้างกองอาหารเพื่อเรียกมดที่นั่นมาช่วยขนได้ · ทุกเช้ารังลูกส่งเสบียงกลับรังหลัก',
   fn_name:'รังลูกในป่า',fn_info:'มด {0} ตัว · เสบียง {1} · ส่งกลับรังหลักทุกเช้าไม่เกิน 8',fn_ship:'🌲 รังลูกในป่าส่งเสบียงมาถึงคลัง +{0}',fz_sol:'🛡 มดทหาร {0} ตัวตามเราเข้าป่ามาด้วย',
-  wk_b0:'เรียกมดงานตาม',wk_b1:'มดงานตามอยู่ {0}',wk_on:'🐜 มดงาน {0} ตัวจะเดินตามเรา · พาไปลงรังมดเหลืองได้ มันจะช่วยขนเสบียงออกมา · กดปุ่มอีกครั้งเพื่อปล่อยกลับไปทำงาน',wk_off:'🐜 ปล่อยมดงานกลับไปทำงานตามปกติ',wk_none:'🐜 ไม่มีมดงานว่างอยู่ใกล้ๆ',
+  wk_b1:'มดงานตาม {0}',wk_max:'🐜 มดงานตามได้มากสุด {0} ตัว',so_n:'ทหารตาม {0}/{1}',so_tn:'🛡 มดทหารตามเรา {0} ตัว เฝ้ารัง {1} ตัว',wk_on:'🐜 มดงาน {0} ตัวจะเดินตามเรา · กด + หรือ − เพื่อเพิ่มลดจำนวน · พาไปลงรังมดเหลืองได้ มันจะช่วยขนเสบียงออกมา',wk_off:'🐜 ปล่อยมดงานกลับไปทำงานตามปกติ',wk_none:'🐜 ไม่มีมดงานว่างอยู่ใกล้ๆ',
   po_in:'🐜 มดงาน {0} ตัวตามลงมาด้วย! พาไปใกล้ห้องคลัง มันจะคาบเสบียงออกไปทางปล่องแล้วเดินกลับรังเอง ตัวละ 2 แต้ม · อย่าให้มดเจ้าของรังเข้าใกล้ มันจะตกใจทิ้งของ',po_out:'📦 มดงานขนเสบียงออกไปแล้ว {0} แต้ม',po_scare:'😱 มดงานตกใจ ทิ้งของแล้ววิ่งกลับไปรอที่ปากปล่อง! จัดการมดเจ้าของรังให้ทางโล่งก่อน แล้วมันจะกลับมาช่วยขน',
   n_yant:'มดเหลือง',n_ysol:'มดเหลืองทหาร',w_yant:'ฝูงมดเหลือง',rv_name:'รังมดเหลือง',rv_ruin:'รังร้าง',
   fact_yant:'🟡 มดเหลืองจากรังอื่น! มดแต่ละรังจำกลิ่นพวกเดียวกันได้ เจอมดต่างรังจะแย่งอาหารและสู้กัน · กัดตัวที่แบกอาหาร มันจะทำอาหารหล่น',
@@ -526,7 +531,7 @@ const L={th:{
   fn_site:'🕳️ An empty burrow under a tree, a good place for a daughter nest! Go back to the main nest and send a daughter queen from the nest menu.',fn_h:'Send a daughter queen to nest in the forest',fn_d:'A daughter queen has wings and flies there herself · costs {0} food',
   fn_start:'👑 The daughter queen flew off to the forest! We now have a daughter nest there (red flag near a tree, red square on the minimap) · Rest to refill hearts, leave food, and press 📣 beside a food pile to call its ants to carry · Every morning it sends supplies to the main nest.',
   fn_name:'Forest daughter nest',fn_info:'{0} ants · supplies {1} · sends up to 8 home every morning',fn_ship:'🌲 The forest nest sent supplies to the pantry +{0}',fz_sol:'🛡 {0} soldiers followed you into the forest',
-  wk_b0:'Call workers',wk_b1:'Workers following: {0}',wk_on:'🐜 {0} workers will follow you · Take them down into the yellow nest and they carry supplies out · Press again to send them back to work.',wk_off:'🐜 The workers go back to their usual work.',wk_none:'🐜 No free workers nearby.',
+  wk_b1:'Workers: {0}',wk_max:'🐜 At most {0} workers can follow.',so_n:'Soldiers: {0}/{1}',so_tn:'🛡 {0} soldiers follow you, {1} guard the nest',wk_on:'🐜 {0} workers will follow you · Press + or − to change how many · Take them down into the yellow nest and they carry supplies out.',wk_off:'🐜 The workers go back to their usual work.',wk_none:'🐜 No free workers nearby.',
   po_in:'🐜 {0} workers came down with you! Lead them near the pantry: each takes a supply out by the shaft and walks home with it, 2 food each · Keep the defenders away or they panic and drop it.',po_out:'📦 Workers have carried out {0} food',po_scare:'😱 A worker panicked, dropped its load and ran back to wait at the shaft! Deal with the defenders first and it will come back to carry.',
   n_yant:'yellow ant',n_ysol:'yellow soldier ant',w_yant:'swarm of yellow ants',rv_name:'Yellow ant nest',rv_ruin:'Empty nest',
   fact_yant:'🟡 Yellow ants from another nest! Ants know their nestmates by smell, and fight strangers over food · Bite one that is carrying food and it drops it.',
@@ -734,7 +739,7 @@ const predAwake=o=>o.rv||o.bl?true:o.k?(o.st===0||o.st===1||o.st===5):o.st!==3;
 function updateSoldiers(dt){
   const p=G.player,hx0=(NC+.5)*T,hy0=(NC+.5)*T;
   for(let i=G.soldiers.length-1;i>=0;i--){const s=G.soldiers[i];if(G.zone&&!s.fz)continue;if(s.post&&!s.post.ours)s.post=null;
-    const P=s.post,nx=P?P.x:hx0,ny=P?P.y:hy0,escort=G.zone?true:!P&&(G.solMode===1||(G.solMode===0&&(i&1)))&&!G.under;   // P = รังลูกที่มดทหารตัวนี้ประจำอยู่
+    const P=s.post,nx=P?P.x:hx0,ny=P?P.y:hy0,escort=G.zone?true:!P&&!G.under&&solEscort(i);   // P = รังลูกที่มดทหารตัวนี้ประจำอยู่
     if(s.hp===undefined){s.hp=SOL_HP;s.hitCd=0;s.hurtCd=1.2;s.heal=0}
     if(s.inRv)continue;
     s.lunge=Math.max(0,(s.lunge||0)-dt);
@@ -763,7 +768,9 @@ function updateSoldiers(dt){
     if(escort&&d>12*T){s.x=p.x;s.y=p.y}
   }
 }
-function solOrder(){if(!homeSols())return;G.solMode=((G.solMode||0)+1)%3;for(const s of G.soldiers)s.t=0;sfx('click');toast(tr('so_t'+G.solMode),3500)}
+function solOrder(d){const h=homeSols();if(!h)return;const w=solWant();
+  if(d)G.solN=Math.max(0,Math.min(h,w+d));else G.solN=w===0?Math.max(1,h>>1):w<h?h:0;   // แตะปุ่มกลาง: 0 → ครึ่ง → ทั้งหมด → 0
+  if(G.solN>=h)G.solN=99;G.solMode=G.solN===99?1:G.solN===0?2:0;for(const s of G.soldiers)s.t=0;sfx('click');const n=solWant();toast(tr(n===0?'so_t2':n>=h?'so_t1':'so_tn',n,h-n),2500)}
 // มดพี่เลี้ยง: หยิบอาหารที่ไม่ใช่เนื้อจากคลังไปป้อนตัวอ่อนเอง โดยเหลืออาหารไว้พอสำหรับคืนนี้
 function updateNurses(dt){
   if(!G.nurses)return;G.nurseT-=dt;if(G.nurseT>0)return;G.nurseT=14/G.nurses;
@@ -928,7 +935,7 @@ function hurt(sx,sy,who){
 }
 function gameOver(){
   pause();G.dead=true;try{localStorage.removeItem(SAVE_KEY)}catch(e){}$('toasts').innerHTML='';
-  $('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('btnSol').style.display=$('btnWk').style.display=$('modes').style.display='none';
+  $('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('ordSol').style.display=$('ordWk').style.display=$('modes').style.display='none';
   $('panelCard').innerHTML='<h2>'+tr('go_title')+'</h2><p>'+tr('go_text',dayNum(),G.maxAnts||1)+'</p><p><small>'+tr('go_tip')+'</small></p><button class="big" id="bGo">'+tr('go_new')+'</button>';
   $('panel').style.display='flex';sfx('starve');
   $('bGo').onclick=()=>{$('panel').style.display='none';start(null)};
@@ -1776,7 +1783,7 @@ function rvEnter(){
   if(I.home){I.en=[];const open=[];for(let i=0;i<UW*UH;i++){const t=v.ug[i];if(t!==U_SOIL&&t!==U_ROCK&&t!==U_EXIT)open.push(i)}
     for(let k=0;k<Math.min(7,v.oAnts+1);k++){const i=open[(k*37+11)%open.length];I.fr.push(rvMk('w',(i%UW+.5)*T,((i/UW|0)+.5)*T))}p.hp=maxHp()}
   // มดทหารที่ตามเรามาอยู่ใกล้ๆ จะลงมาด้วย
-  G.soldiers.forEach((sd,i)=>{if(!I.home&&!sd.post&&(G.solMode===1||(G.solMode===0&&(i&1)))&&Math.hypot(sd.x-p.x,sd.y-p.y)<8*T&&I.al.length<6){sd.inRv=true;sd.atk=null;I.al.push({s:sd,x:(EX+.5)*T+(I.al.length%2?8:-8),y:1.6*T,a:1.57,ph:0,hitCd:0,lunge:0})}});
+  G.soldiers.forEach((sd,i)=>{if(!I.home&&solEscort(i)&&Math.hypot(sd.x-p.x,sd.y-p.y)<8*T&&I.al.length<6){sd.inRv=true;sd.atk=null;I.al.push({s:sd,x:(EX+.5)*T+(I.al.length%2?8:-8),y:1.6*T,a:1.57,ph:0,hitCd:0,lunge:0})}});
   const nPo=poEnter(I,v);
   G.under=true;G.rvIn=true;fx.length=0;chunkBudget=30;p.x=(EX+.5)*T;p.y=2.2*T;p.a=Math.PI/2;p.kx=p.ky=0;p.biteCd=0;sfx('enter');
   if(nPo)setTimeout(()=>toast(tr('po_in',nPo),9000),I.home||G.seen.rvin?300:6000);
@@ -1860,7 +1867,7 @@ function updateRvIn(dt){
   I.tgt=null;if(!p.carry){const hx=p.x+Math.cos(p.a)*10,hy=p.y+Math.sin(p.a)*10;let bd=1.35*T;for(const e of I.en){const d=Math.hypot(e.x-hx,e.y-hy)-(e.k==='q'?20:0);if(d<bd){bd=d;I.tgt=e}}}
 }
 function rvButtons(){
-  const ba=$('btnAct'),bd=$('btnDrop'),I=G.rvI;$('btnNest').style.display=$('btnCall').style.display=$('btnSol').style.display=$('btnWk').style.display='none';
+  const ba=$('btnAct'),bd=$('btnDrop'),I=G.rvI;$('btnNest').style.display=$('btnCall').style.display=$('ordSol').style.display=$('ordWk').style.display='none';
   ba.style.display=I&&I.tgt?'block':'none';ba.style.background='#c0392b';if(ba._k!=='bite'+SET.lang){ba._k='bite'+SET.lang;ba.innerHTML='🦷<br>'+tr('bite')}
   bd.style.display=G.player.carry?'block':'none';bd.textContent=tr('drop');bd.style.background=''}
 function drawRvQueen(q,t){
@@ -1972,8 +1979,8 @@ function update(dt){
   const warB=!G.under&&!G.tgt&&blWarNear(),ba=$('btnAct'),act=G.under?canAct():(!!G.tgt||warB);ba.style.display=act?'block':'none';ba.style.background=G.under?'':warB?'#2a5fb4':'#c0392b';
   if(warB){if(ba._k!=='war'+SET.lang){ba._k='war'+SET.lang;ba.innerHTML='⚔️<br>'+tr('bl_btn_open')}}
   const bc=$('btnCall'),cs=!G.under&&!G.zone&&G.fightT>0&&G.callCd<=0&&foeAlive(G.lastFoe)&&G.workers.length>0;const ht=G.zone?!!fnCallTarget():!cs&&!G.under&&G.workers.length>0&&(G.haulCd||0)<=0&&!!haulTarget();bc.style.display=cs||ht?'block':'none';if(cs||ht){const k=(cs?'c':'h')+SET.lang;if(bc._k!==k){bc._k=k;bc.innerHTML='📣<br>'+tr(cs?'call':'call_haul');bc.style.background=cs?'':'#2e7d5b'}}
-  {const bw=$('btnWk'),ws=!G.under&&!G.zone&&G.workers.length>0;bw.style.display=ws?'block':'none';if(ws){const n=G.wFollow?wkFollowers().length:0,k=SET.lang+(G.wFollow?'f'+n:'n');if(bw._k!==k){bw._k=k;bw.textContent='🐜 '+(G.wFollow?tr('wk_b1',n):tr('wk_b0'));bw.style.background=G.wFollow?'#2e7d5b':'#4a3a14'}}}
-  const bs=$('btnSol'),ss=!G.under&&!G.zone&&homeSols()>0;bs.style.display=ss?'block':'none';if(ss){const k=SET.lang+G.solMode;if(bs._k!==k){bs._k=k;bs.textContent='🛡 '+tr('so_'+G.solMode)}}
+  {const bw=$('btnWk'),ws=!G.under&&!G.zone&&G.workers.length>0;$('ordWk').style.display=ws?'flex':'none';if(ws){const n=G.wFollow?wkFollowers().length:0,k=SET.lang+n;if(bw._k!==k){bw._k=k;bw.textContent='🐜 '+tr('wk_b1',n);bw.style.background=n?'#2e7d5b':'#4a3a14'}}}
+  const bs=$('btnSol'),ss=!G.under&&!G.zone&&homeSols()>0;$('ordSol').style.display=ss?'flex':'none';if(ss){const n=solWant(),h=homeSols(),k=SET.lang+n+'/'+h;if(bs._k!==k){bs._k=k;bs.textContent='🛡 '+tr('so_n',n,h);bs.style.background=n?'#8a3414':'#5a2410'}}
   if(act&&!G.under&&!warB){if(ba._k!=='bite'+SET.lang){ba._k='bite'+SET.lang;ba.innerHTML='🦷<br>'+tr('bite')}}
   else if(act&&G.under){const k=G.mode===U_FILL?'a_fill':'a_paint';if(ba._k!==k+SET.lang){ba._k=k+SET.lang;ba.innerHTML=(G.mode===U_FILL?'🧱<br>':'')+tr(k)}}
   const feedable=G.under&&p.carry&&G.lnear>=0;
@@ -2887,7 +2894,7 @@ function enterForest(){
   if(G.zone||G.under)return;const p=G.player;G.W0=mkWorld();
   // มดในสวนกลับเข้ารังรอ (ของที่คาบอยู่ถือว่าส่งถึงคลัง)
   for(const w of G.workers){if(w.carry&&FOOD[w.carry])addStore(FOOD[w.carry].val,w.carry);Object.assign(w,mkWorker(),{yel:w.yel});w.x=w.y=-9999;w.tx=w.ty=w.px=w.py=w.nx=w.ny=-99}
-  let nfz=0;for(const s of G.soldiers){s.atk=null;s.fz=!s.post&&!s.inRv&&G.solMode!==2&&Math.hypot(s.x-p.x,s.y-p.y)<7*T&&nfz<6?++nfz:0;if(!s.fz)s.x=s.y=-9999}
+  let nfz=0;for(const s of G.soldiers){s.atk=null;s.fz=!s.post&&!s.inRv&&solEscort(G.soldiers.indexOf(s))&&Math.hypot(s.x-p.x,s.y-p.y)<7*T&&nfz<6?++nfz:0;if(!s.fz)s.x=s.y=-9999}
   if(!G.F){G.F=buildForest();useWorld(G.F)}else useWorld(G.F);
   G.zone=1;G.wFollow=0;G.awayAcc=0;G.gDay=dayNum();forestDaily();fnSite();p.x=(FGATE[0]+2.5)*T;p.y=(FGATE[1]+.5)*T;p.a=0;for(const s of G.soldiers)if(s.fz){s.x=p.x-10-s.fz*7;s.y=p.y+(s.fz%2?12:-12)}if(nfz)setTimeout(()=>toast(tr('fz_sol',nfz),5000),2500);zoneReset();sfx('enter');
   toast(tr(G.seen.forest?'forest_in':'forest_first'),G.seen.forest?4000:12000);G.seen.forest=1}
@@ -3123,15 +3130,15 @@ function drawForestNest(){
 // ===================== สั่งมดงานให้ตามเรา =====================
 // ปุ่ม 🐜 (ปุ่ม T): มดงานที่ว่างและอยู่ใกล้สุดไม่เกิน 6 ตัวเดินตามเรา (สถานะ FOLLOW ใช้สนามระยะทาง G.ff ถึงตัวเรา)
 // ถ้าเราลงรังมดเหลือง/มดฟ้า/รังลูก มดที่ตามมาจะลงไปด้วยเป็น "มดขนของ" (I.po): เข้าใกล้ห้องคลังแล้วมันจะคาบเสบียงออกไปทางปล่องและเดินกลับรังเอง
-const FOLLOW=6,WK_MAX=6;
+const FOLLOW=6,WK_MAX=10,WK_DEF=6;
 const wkFollowers=()=>G.workers.filter(w=>w.st===FOLLOW);
-function wkOrder(){
-  if(G.under||G.zone)return;const p=G.player;
-  if(G.wFollow){G.wFollow=0;for(const w of G.workers)if(w.st===FOLLOW&&!w.inRv)w.st=BACK;sfx('click');toast(tr('wk_off'),3000);return}
-  const c=G.workers.filter(w=>!w.atk&&!w.carry&&!w.inRv&&w.st!==HAUL&&w.st!==CALL&&Math.hypot(w.x-p.x,w.y-p.y)<34*T).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,WK_MAX);
-  if(!c.length){sfx('click');toast(tr('wk_none'),3500);return}
-  c.forEach((w,k)=>{w.st=FOLLOW;w.slot=k;w.call=null;w.target=null;w.wait=Math.random()*.3});G.wFollow=1;G.ffT=0;sfx('alert');toast(tr('wk_on',c.length),5000)}
-function wkFollowThink(w){const d=G.ff?G.ff[w.ty*N+w.tx]:65535;if(d===65535||d<=1+(w.slot%3)){w.wait=.2;return}if(!rvStep(w,G.ff))w.wait=.3}
+function wkOrder(d){
+  if(G.under||G.zone)return;const p=G.player,cur=wkFollowers().filter(w=>!w.inRv),n0=cur.length,want=d?Math.max(0,Math.min(WK_MAX,n0+d)):n0?0:WK_DEF;
+  if(want<n0){cur.sort((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)-Math.hypot(a.x-p.x,a.y-p.y)).slice(0,n0-want).forEach(w=>{w.st=BACK});sfx('click');if(!want){G.wFollow=0;toast(tr('wk_off'),3000)}return}
+  const c=G.workers.filter(w=>!w.atk&&!w.carry&&!w.inRv&&w.st!==FOLLOW&&w.st!==HAUL&&w.st!==CALL&&Math.hypot(w.x-p.x,w.y-p.y)<34*T).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,want-n0);
+  if(!c.length){sfx('click');toast(tr(n0>=WK_MAX?'wk_max':'wk_none',WK_MAX),3000);return}
+  c.forEach((w,k)=>{w.st=FOLLOW;w.slot=n0+k;w.call=null;w.target=null;w.wait=Math.random()*.3});G.ffT=0;sfx(d?'click':'alert');if(!G.wFollow||!d){G.wFollow=1;toast(tr('wk_on',n0+c.length),5000)}G.wFollow=1}
+function wkFollowThink(w){const d=G.ff?G.ff[w.ty*N+w.tx]:65535;if(d===65535||d<=1+(w.slot%4)){w.wait=.2;return}if(!rvStep(w,G.ff))w.wait=.3}
 function wkTick(dt){
   if(!G.wFollow||G.under||G.zone)return;const p=G.player;G.ffT=(G.ffT||0)-dt;
   if(G.ffT<=0){G.ffT=.4;if(!G.ff)G.ff=new Uint16Array(N*N);const tx=p.x/T|0,ty=p.y/T|0;if(!blocked(tx,ty))bfsField(G.ff,tx,ty);if(!G.workers.some(w=>w.st===FOLLOW))G.wFollow=0}}
@@ -3555,7 +3562,7 @@ function pause(){running=false;joy.id=null;if(typeof held!=='undefined')held.cle
 
 // ===================== หน้าจอและการควบคุม =====================
 function showTitle(){
-  pause();$('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('btnSol').style.display=$('btnWk').style.display=$('modes').style.display='none';
+  pause();$('btnNest').style.display=$('btnDrop').style.display=$('btnAct').style.display=$('btnCall').style.display=$('ordSol').style.display=$('ordWk').style.display=$('modes').style.display='none';
   $('btnContinue').style.display=loadSave()?'block':'none';$('title').style.display='flex';
 }
 function start(save){
@@ -3572,6 +3579,7 @@ $('btnAct').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagat
 $('btnCall').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)callAny()});
 $('btnSol').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)solOrder()});
 $('btnWk').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)wkOrder()});
+for(const q of[['btnWkM',()=>wkOrder(-1)],['btnWkP',()=>wkOrder(1)],['btnSolM',()=>solOrder(-1)],['btnSolP',()=>solOrder(1)]])$(q[0]).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(running)q[1]()});
 $('btnNest').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!running)return;sfx('click');pause();renderPanel();$('panel').style.display='flex'});
 cv.addEventListener('pointerdown',e=>{unlockAudio();if(!running||joy.id!==null)return;joy.id=e.pointerId;joy.bx=joy.x=e.clientX;joy.by=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id&&e.pointerType==='mouse'&&e.buttons===0){joy.id=null;return}if(e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;e.preventDefault()}});
