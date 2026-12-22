@@ -20,6 +20,7 @@ An ant colony game for iPad and desktop. Runs in the browser, nothing to install
 - ไล่ราชินีของรังอื่นได้แล้ว ส่งราชินีรุ่นลูกของเราไปยึดรังร้างเป็นรังลูกได้ (ต้องพาเดินไปส่ง) รังลูกหาอาหารส่งกลับมาและเป็นจุดพัก · After driving out another nest's queen, lead one of your own daughter queens there to found a daughter nest, which forages for you and serves as a rest stop
 - มีสี่ฤดู ฤดูละ 9 วันในเกม (1 วันในเกม = 10 วัน) ตุนอาหารให้พอก่อนฤดูหนาว · Four seasons of 9 game days each (one game day = 10 days); stock the pantry before winter
 - มดเหลืองจากอีกรังออกมาแย่งอาหาร และยกพลมาปล้นคลังทุก 3 วัน (เริ่มวันที่ 4) · ลงไปในรังของมันได้ ขนเสบียง ขโมยดักแด้มาเลี้ยง และไล่ราชินีเพื่อให้รังแตก · Yellow ants from a rival nest compete for food and raid your pantry every third day (from day 4); go down into their nest to take supplies, carry off pupae to raise, and drive out the queen to make the nest fall
+- ขอบสวนทิศตะวันตกมีประตูหลังบ้านคน เข้าไปในครัวได้: ของกินเยอะ แต่มีหุ่นยนต์ดูดฝุ่น เท้ายักษ์ (มีเงาเตือน) แมงมุมกระโดด จิ้งจก · พรมซ่อนตัวได้ · พามดงานที่สั่ง "ตาม" เข้าไป แล้วกด 📣 ข้างกองอาหาร มันจะเดินแถวขนกลับรัง หรือคาบมากด "วาง" ที่ประตู · The west edge of the garden has a back door into a house kitchen: lots of food, but a robot vacuum, a giant foot (watch for its shadow), jumping spiders and a gecko. Rugs hide you. Bring following workers and press 📣 by a food pile so they carry it home, or carry food to the door and press Drop
 
 ปุ่มภาษา เสียง และดนตรีอยู่ที่หน้าแรกและในเมนูรัง
 Language, sound and music switches are on the title screen and in the nest menu.
@@ -40,3 +41,4 @@ One file, `index.html`: HTML5 Canvas 2D and Web Audio, no libraries and no build
 - v41: หญ้าสูงไว้หลบ (ทั้งสวนและป่า) รังลูกในป่า เรียกมดที่นั่นมาช่วยขน รวงผึ้งและผลไม้ร่วงเป็นอาหารใหม่ มดทหารตามเข้าป่าได้
 - v42: ปุ่ม 🐜 สั่งมดงานให้เดินตามเรา (สูงสุด 6 ตัว) พาลงรังมดเหลือง มดฟ้า หรือรังลูก มันจะช่วยขนเสบียงออกมาแล้วเดินกลับรังเอง
 - v43: เลือกจำนวนมดทหารและมดงานที่เดินตามได้ด้วยปุ่ม − / + ข้างปุ่มสั่ง
+- v44: แผนที่ที่สาม "ครัวบ้านคน" เข้าทางประตูหลังบ้านที่ขอบสวนทิศตะวันตก มีห้องโถง ครัว ห้องนั่งเล่น แสงแดดจากหน้าต่าง แมวนอนหลับ หุ่นยนต์ดูดฝุ่น เท้าคน แมงมุมกระโดด จิ้งจก แมลงสาบ แมลงวัน อาหารใหม่ 4 ชนิด (ข้าว คุกกี้ แยม อาหารแมว) มดงานที่ตามเราช่วยขนกลับรัง ในบ้านไม่หนาว สมุดบันทึกสัตว์เป็น 27 ชนิด เซฟเดิมใช้ต่อได้
