@@ -777,8 +777,11 @@ function hatch(l){
 function mkSoldier(){return{x:(NC+.5)*T+(Math.random()-.5)*60,y:(NC+2.5)*T+(Math.random()-.5)*40,a:Math.random()*6,ph:0,t:0,gx:(NC+.5)*T,gy:(NC+3)*T,hp:SOL_HP,atk:null,hitCd:0,hurtCd:1.2,heal:0,lunge:0}}
 const SOL_HP=5,isPred=o=>!o.k||o.k==='centipede'||o.k==='frog'||o.k==='lizard'||o.k==='ground'||o.k==='jspider'||o.k==='gecko'||!!o.rv||(!!o.bl&&blHostile()),isTough=o=>o.k==='frog'||o.k==='lizard'||o.k==='rhino'||o.k==='gecko';
 const predAwake=o=>o.rv||o.bl?true:o.k?(o.st===0||o.st===1||o.st===5):o.st!==3;
+function solSpot(){const p=G.player;let x=p.x/T|0,y=p.y/T|0;if(blocked(x,y)||dist[y*N+x]===65535)return null;   // ช่องที่ห่างจากเรา 11 ก้าวบนทางกลับรัง (หรือทางไปประตู ถ้าอยู่ในป่า/ในบ้าน)
+  for(let n=0;n<11;n++){let bv=dist[y*N+x],bx=-1,by=-1;for(let k=0;k<8;k++){if(!canStep(x,y,DX[k],DY[k]))continue;const nv=dist[(y+DY[k])*N+x+DX[k]];if(nv<bv){bv=nv;bx=x+DX[k];by=y+DY[k]}}if(bx<0)break;x=bx;y=by}return[x,y]}
 function updateSoldiers(dt){
   const p=G.player,hx0=(NC+.5)*T,hy0=(NC+.5)*T;
+  G.sfT=(G.sfT||0)-dt;if(G.sfNeed&&G.sfT<=0){G.sfT=.45;G.sfNeed=0;if(!G.sf)G.sf=new Uint16Array(N*N);const tx=p.x/T|0,ty=p.y/T|0;if(!blocked(tx,ty)){bfsField(G.sf,tx,ty);G.sfW=terrain}}   // สนามระยะทางไปหาผู้เล่น สำหรับทหารที่ตามมาแต่ยังอยู่ไกล
   for(let i=G.soldiers.length-1;i>=0;i--){const s=G.soldiers[i];if(G.zone&&!s.fz)continue;if(s.post&&!s.post.ours)s.post=null;
     const P=s.post,nx=P?P.x:hx0,ny=P?P.y:hy0,escort=G.zone?true:!P&&!G.under&&solEscort(i);   // P = รังลูกที่มดทหารตัวนี้ประจำอยู่
     if(s.hp===undefined){s.hp=SOL_HP;s.hitCd=0;s.hurtCd=1.2;s.heal=0}
@@ -802,11 +805,16 @@ function updateSoldiers(dt){
         continue}}
     s.heal+=dt;if(s.heal>12&&s.hp<SOL_HP){s.heal=0;s.hp++}
     let gx,gy,stop;
-    if(escort){gx=p.x;gy=p.y;stop=1.4*T}
+    let run=0;
+    if(escort){gx=p.x;gy=p.y;stop=1.4*T;const dp=Math.hypot(gx-s.x,gy-s.y);
+      if(dp>3.5*T){G.sfNeed=1;const f=G.sf,tx=s.x/T|0,ty=s.y/T|0,v0=f&&G.sfW===terrain&&tx>=0&&ty>=0&&tx<N&&ty<N?f[ty*N+tx]:65535;
+        if(dp>13*T&&(v0===65535||v0>16||(s.sk||0)>3)){const q=solSpot();s.sk=0;if(q){s.x=(q[0]+.5)*T+(Math.random()-.5)*12;s.y=(q[1]+.5)*T+(Math.random()-.5)*12;s.a=Math.atan2(p.y-s.y,p.x-s.x)}else{s.x=p.x;s.y=p.y}continue}
+        if(v0!==65535&&v0>2){let bv=v0,bx=-1,by=-1;for(let k=0;k<8;k++){if(!canStep(tx,ty,DX[k],DY[k]))continue;const nv=f[(ty+DY[k])*N+tx+DX[k]];if(nv<bv){bv=nv;bx=tx+DX[k];by=ty+DY[k]}}
+          if(bx>=0){gx=(bx+.5)*T;gy=(by+.5)*T;stop=0;run=dp>8*T?178:142}}}
+      else s.sk=0}
     else{s.t-=dt;if(s.t<=0){s.t=2+Math.random()*4;const a=Math.random()*6.28,r=(2+Math.random()*3.5)*T;s.gx=nx+Math.cos(a)*r;s.gy=ny+Math.sin(a)*r}gx=s.gx;gy=s.gy;stop=6}
     const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);
-    if(d>stop){const far=!escort&&Math.hypot(s.x-nx,s.y-ny)>7*T,v=(escort?(d>4*T?130:104):far?110:62)*dt;moveEnt(s,dx/d*v,dy/d*v,8);const ta=Math.atan2(dy,dx);let da=ta-s.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;s.a+=da*Math.min(1,dt*10);s.ph+=dt*12}
-    if(escort&&d>12*T){s.x=p.x;s.y=p.y}
+    if(d>stop){const far=!escort&&Math.hypot(s.x-nx,s.y-ny)>7*T,v=(run||(escort?(d>4*T?130:104):far?110:62))*dt,ox=s.x,oy=s.y;moveEnt(s,dx/d*v,dy/d*v,8);if(run)s.sk=Math.abs(s.x-ox)+Math.abs(s.y-oy)<v*.2?(s.sk||0)+dt:0;const ta=Math.atan2(dy,dx);let da=ta-s.a;while(da>Math.PI)da-=6.2832;while(da<-Math.PI)da+=6.2832;s.a+=da*Math.min(1,dt*10);s.ph+=dt*12}
   }
 }
 function solOrder(d){const h=homeSols();if(!h)return;const w=solWant();
