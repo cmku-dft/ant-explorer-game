@@ -3458,76 +3458,114 @@ function updateCat(dt){
     if(s.t>1.3){C.sw=null;C.cd=3.2}}
   else if(C.st===1&&C.k>=1&&C.cd<=0&&!hid&&p.inv<=0&&p.x<cx-.25*R&&Math.hypot(p.x-bx,p.y-by)<3.3*T){C.sw={t:0,x:p.x,y:p.y,sd:p.y>cy?1:-1,hit:0};sfx('alert')}
 }
-const CATC={OUT:'#6b3a12',BASE:'#f29a3a',LT:'#ffc878',DK:'#c8681c',WH:'#fff3e2',PK:'#f08a9a'};
-// หัวแมว (แกน +x = ทางจมูก) eye: 0 หลับตา, 1 ลืมตา · px,py = ทิศที่ลูกตามอง (-1..1)
+const CATC={OUT:'#6b3a12',BASE:'#f29a3a',LT:'#ffc878',DK:'#c4641a',WH:'#fff3e2',PK:'#f08a9a'};
+// path รูปแถบตามเส้นกลาง f(u) (u 0..1) ครึ่งความกว้าง wf(u) ปลายมน: ใช้วาดลำตัวที่โค้งและหางที่เรียวลง
+function catRibbon(f,wf,n){
+  const L=[],Rr=[];let th=0;for(let i=0;i<=n;i++){const u=i/n,a=f(Math.max(0,u-.004)),b=f(Math.min(1,u+.004)),c=f(u),tx=b[0]-a[0],ty=b[1]-a[1],d=Math.hypot(tx,ty)||1,w=wf(u);L.push([c[0]-ty/d*w,c[1]+tx/d*w]);Rr.push([c[0]+ty/d*w,c[1]-tx/d*w]);th=Math.atan2(ty,tx)}
+  ctx.beginPath();ctx.moveTo(L[0][0],L[0][1]);for(let i=1;i<=n;i++)ctx.lineTo(L[i][0],L[i][1]);const e=f(1);ctx.arc(e[0],e[1],wf(1),th+1.5708,th-1.5708,true);for(let i=n;i>=0;i--)ctx.lineTo(Rr[i][0],Rr[i][1]);ctx.closePath()}
+const catKf=(K,u)=>{for(let i=1;i<K.length;i++)if(u<=K[i][0]){const a=K[i-1],b=K[i],s=(u-a[0])/(b[0]-a[0]),e=s*s*(3-2*s);return a[1]+(b[1]-a[1])*e}return K[K.length-1][1]};
+// ลายเสือหนึ่งขีด: หัวกว้าง ปลายเรียว โค้งนิดๆ จาก (x0,y0) ไป (x1,y1)
+function catStripe(x0,y0,x1,y1,w,bend){const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,mx=(x0+x1)/2+nx*bend,my=(y0+y1)/2+ny*bend;ctx.moveTo(x0-dx/d*w*.3+nx*w,y0-dy/d*w*.3+ny*w);ctx.quadraticCurveTo(mx+nx*w*.5,my+ny*w*.5,x1,y1);ctx.quadraticCurveTo(mx-nx*w*.5,my-ny*w*.5,x0-dx/d*w*.3-nx*w,y0-dy/d*w*.3-ny*w);ctx.closePath()}
+// หัวแมว (แกน +x = ทางจมูก) eye: 0 หลับตา 1 ลืมตา · px,py = ทิศที่ลูกตามอง · tw = หูกระดิก
 function catHead(rh,eye,px,py,night,tw){
   const K=CATC,t=G.time;ctx.lineJoin='round';ctx.lineCap='round';
-  for(const sd of[-1,1]){const tip=sd<0?tw:0;ctx.fillStyle=K.BASE;ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-.1*rh,sd*.86*rh);ctx.lineTo((-.82-tip)*rh,sd*(1.28+tip*.3)*rh);ctx.lineTo(-.92*rh,sd*.36*rh);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle=K.PK;ctx.beginPath();ctx.moveTo(-.28*rh,sd*.86*rh);ctx.lineTo((-.76-tip)*rh,sd*(1.1+tip*.3)*rh);ctx.lineTo(-.8*rh,sd*.56*rh);ctx.closePath();ctx.fill()}
-  let gr=ctx.createRadialGradient(-.2*rh,-.25*rh,rh*.1,0,0,rh*1.1);gr.addColorStop(0,K.LT);gr.addColorStop(.7,K.BASE);gr.addColorStop(1,'#dc7e26');ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,rh*1.04,rh*.96,0,0,6.3);ctx.fill();ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.stroke();
-  // ลายตัว M บนหน้าผาก
-  ctx.strokeStyle=K.DK;ctx.lineWidth=rh*.1;ctx.beginPath();for(const yy of[-.34,0,.34]){ctx.moveTo(-.86*rh,yy*rh*1.1);ctx.quadraticCurveTo(-.4*rh,yy*rh*.9,-.05*rh,yy*rh*.75)}ctx.stroke();
-  for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(-.15*rh,sd*.86*rh);ctx.quadraticCurveTo(.2*rh,sd*.7*rh,.3*rh,sd*.9*rh);ctx.stroke()}
-  // ปากขาว จมูกชมพู หนวด
-  ctx.fillStyle=K.WH;ctx.beginPath();ctx.ellipse(.6*rh,0,.42*rh,.5*rh,0,0,6.3);ctx.fill();ctx.strokeStyle='rgba(107,58,18,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(.62*rh,0);ctx.lineTo(.98*rh,0);ctx.stroke();
-  ctx.fillStyle=K.PK;ctx.strokeStyle='#a8485a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(.82*rh,-.12*rh);ctx.lineTo(.82*rh,.12*rh);ctx.lineTo(.98*rh,0);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.1;ctx.beginPath();for(const sd of[-1,1])for(let k=0;k<3;k++){ctx.moveTo(.66*rh,sd*.22*rh);ctx.quadraticCurveTo(.9*rh,sd*(.7+k*.2)*rh,(.75-k*.28)*rh,sd*(1.45+k*.1)*rh)}ctx.stroke();
+  // หู: ฐานกว้าง ปลายมน ข้างในชมพู มีขนอ่อนที่โคนหู
+  for(const sd of[-1,1]){const tp=sd<0?tw:0,ax=-.02*rh,ay=sd*.8*rh,bx=-.96*rh,by=sd*.3*rh,tx=(-.8-tp)*rh,ty=sd*(1.36+tp*.25)*rh;
+    ctx.fillStyle=K.BASE;ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+tx)/2+.1*rh,(ay+ty)/2+sd*.12*rh,tx,ty);ctx.quadraticCurveTo((bx+tx)/2-.1*rh,(by+ty)/2+sd*.04*rh,bx,by);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=K.PK;ctx.beginPath();ctx.moveTo(-.2*rh,sd*.84*rh);ctx.quadraticCurveTo(-.5*rh,sd*1.1*rh,(-.76-tp)*rh,sd*(1.2+tp*.25)*rh);ctx.quadraticCurveTo(-.84*rh,sd*.8*rh,-.8*rh,sd*.52*rh);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,243,226,.8)';ctx.lineWidth=1.1;ctx.beginPath();for(let k=0;k<3;k++){ctx.moveTo((-.3-k*.14)*rh,sd*(.82-k*.06)*rh);ctx.lineTo((-.46-k*.12)*rh,sd*(1.02-k*.04)*rh)}ctx.stroke()}
+  // โครงหน้า: กะโหลกกลม แก้มกว้าง แล้วสอบเข้าหาปาก
+  const face=()=>{ctx.beginPath();ctx.moveTo(-1.0*rh,0);ctx.bezierCurveTo(-1.0*rh,-.74*rh,-.36*rh,-1.07*rh,.2*rh,-1.0*rh);ctx.bezierCurveTo(.56*rh,-.95*rh,.8*rh,-.6*rh,.9*rh,-.3*rh);ctx.quadraticCurveTo(1.07*rh,0,.9*rh,.3*rh);ctx.bezierCurveTo(.8*rh,.6*rh,.56*rh,.95*rh,.2*rh,1.0*rh);ctx.bezierCurveTo(-.36*rh,1.07*rh,-1.0*rh,.74*rh,-1.0*rh,0);ctx.closePath()};
+  const gr=ctx.createRadialGradient(-.15*rh,-.3*rh,rh*.1,0,0,rh*1.15);gr.addColorStop(0,'#ffcf86');gr.addColorStop(.65,K.BASE);gr.addColorStop(1,'#d8782a');face();ctx.fillStyle=gr;ctx.fill();
+  ctx.save();face();ctx.clip();
+  // ลายหน้าผากรูปตัว M และลายแก้ม
+  ctx.fillStyle='rgba(190,92,20,.9)';ctx.beginPath();catStripe(-.98*rh,0,-.1*rh,0,.06*rh,0);catStripe(-.9*rh,-.34*rh,-.05*rh,-.2*rh,.055*rh,.05*rh);catStripe(-.9*rh,.34*rh,-.05*rh,.2*rh,.055*rh,-.05*rh);
+  catStripe(-.7*rh,-.66*rh,-.12*rh,-.52*rh,.045*rh,.04*rh);catStripe(-.7*rh,.66*rh,-.12*rh,.52*rh,.045*rh,-.04*rh);
+  for(const sd of[-1,1]){catStripe(.1*rh,sd*1.02*rh,.3*rh,sd*.7*rh,.05*rh,0);catStripe(.42*rh,sd*.98*rh,.5*rh,sd*.68*rh,.045*rh,0)}ctx.fill();
+  // ขาวที่ปากและสันจมูก
+  ctx.fillStyle=K.WH;ctx.beginPath();ctx.moveTo(.02*rh,0);ctx.quadraticCurveTo(.3*rh,-.12*rh,.44*rh,-.36*rh);ctx.bezierCurveTo(.7*rh,-.62*rh,1.1*rh,-.4*rh,1.1*rh,0);ctx.bezierCurveTo(1.1*rh,.4*rh,.7*rh,.62*rh,.44*rh,.36*rh);ctx.quadraticCurveTo(.3*rh,.12*rh,.02*rh,0);ctx.fill();
+  ctx.fillStyle='rgba(120,60,14,.18)';ctx.beginPath();ctx.ellipse(-.9*rh,0,.3*rh,.9*rh,0,0,6.3);ctx.fill();
+  ctx.restore();face();ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.stroke();
+  // จมูก จุดโคนหนวด หนวด
+  ctx.fillStyle=K.PK;ctx.strokeStyle='#a8485a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(.8*rh,-.11*rh);ctx.quadraticCurveTo(.78*rh,0,.8*rh,.11*rh);ctx.lineTo(.95*rh,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(107,58,18,.4)';for(const sd of[-1,1])for(let k=0;k<3;k++){ctx.beginPath();ctx.arc((.6+k*.09)*rh,sd*(.3-k*.05)*rh,.022*rh,0,6.3);ctx.fill()}
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.9;ctx.beginPath();for(const sd of[-1,1])for(let k=0;k<3;k++){ctx.moveTo((.62+k*.07)*rh,sd*(.3-k*.04)*rh);ctx.quadraticCurveTo((.8-k*.1)*rh,sd*(.8+k*.08)*rh,(.62-k*.3)*rh,sd*(1.36+k*.06)*rh)}ctx.stroke();
   // ตา
-  for(const sd of[-1,1]){const ex=.26*rh,ey=sd*.44*rh,bl=eye&&((t*.9+sd*.03)%4.3)<.13;
-    if(!eye||bl){ctx.strokeStyle=K.OUT;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(ex-.02*rh,ey-.2*rh);ctx.quadraticCurveTo(ex+.16*rh,ey,ex-.02*rh,ey+.2*rh);ctx.stroke()}
-    else{ctx.fillStyle=night?'#d8ff5a':'#b9dc48';ctx.strokeStyle=K.OUT;ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(ex,ey,.17*rh,.23*rh,0,0,6.3);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#14200a';ctx.beginPath();ctx.ellipse(ex+px*.06*rh,ey+py*.07*rh,(night?.12:.05)*rh,(night?.17:.19)*rh,0,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(ex+.06*rh,ey-.09*rh,.04*rh,0,6.3);ctx.fill()}}
+  for(const sd of[-1,1]){const ex=.3*rh,ey=sd*.47*rh,bl=eye&&((t*.9+sd*.03)%4.3)<.13;
+    if(!eye||bl){ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-.1*rh,ey-.17*rh);ctx.quadraticCurveTo(ex+.12*rh,ey,ex-.1*rh,ey+.17*rh);ctx.moveTo(ex-.1*rh,ey+sd*.17*rh);ctx.lineTo(ex-.19*rh,ey+sd*.24*rh);ctx.stroke()}
+    else{ctx.fillStyle=night?'#d8ff5a':'#b9dc48';ctx.strokeStyle=K.OUT;ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(ex,ey,.17*rh,.22*rh,sd*.15,0,6.3);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#14200a';ctx.beginPath();ctx.ellipse(ex+px*.06*rh,ey+py*.06*rh,(night?.12:.05)*rh,(night?.16:.18)*rh,0,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(ex+.06*rh,ey-.08*rh,.04*rh,0,6.3);ctx.fill()}}
 }
 function catPaw(r){const K=CATC;ctx.fillStyle=K.WH;ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,r*1.2,r,0,0,6.3);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(107,58,18,.55)';ctx.lineWidth=1.4;ctx.beginPath();for(const yy of[-.4,0,.4]){ctx.moveTo(r*.55,yy*r);ctx.lineTo(r*1.15,yy*r*1.15)}ctx.stroke()}
+// ขนเส้นสั้นๆ ให้ดูเป็นขน ไม่เรียบเป็นแผ่น (สุ่มจาก seed คงที่ ไม่กะพริบ)
+function catFur(n,seed,pos){const r=mulberry(seed);for(let pass=0;pass<2;pass++){ctx.strokeStyle=pass?'rgba(150,70,15,.2)':'rgba(255,236,200,.26)';ctx.lineWidth=1.2;ctx.beginPath();for(let i=0;i<n;i++){const q=pos(r(),r()*2-1),L=5+r()*5;ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]+q[2]*L,q[1]+q[3]*L)}ctx.stroke()}}
 function drawCat(x0,y0,x1,y1){
   const H=G.H,q=H.cat;if(!q||q.cx+7<x0||q.cx-7>x1||q.cy+7<y0||q.cy-7>y1||!explored[(q.cy|0)*N+(q.cx|0)])return;
   const K=CATC,C=H.catS||{st:0,k:0,look:0,sw:null},t=G.time,cx=q.cx*T,cy=q.cy*T,R=q.r*T*.9,night=nightF()>.5,p=G.player;
   ctx.lineCap='round';ctx.lineJoin='round';
-  const body=(g0,g1,g2)=>{const gr=ctx.createRadialGradient(-R*.15,-R*.2,R*.05,0,0,R);gr.addColorStop(0,g0);gr.addColorStop(.6,g1);gr.addColorStop(1,g2);return gr};
-  // ---- ท่านอนขด ----
-  if(C.k<1){ctx.save();ctx.globalAlpha=1-C.k;ctx.translate(cx,cy);const br=1+Math.sin(t*1.6)*.016;ctx.scale(br,br);
-    const rs=.5*R,tb=.6*R,aH=.42,aS=-3.5;   // สะโพกอยู่ขวาล่าง ลำตัวโค้งอ้อมด้านบนไปจบที่ไหล่ทางซ้าย
-    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(5,9,R*.86,R*.84,0,0,6.3);ctx.fill();
-    // หาง: จากสะโพก โค้งตามขอบล่าง ปลายหางมาจบใต้คาง
-    const fl=Math.sin(t*2.1)*.035*R,tail=()=>{ctx.beginPath();ctx.moveTo(.62*R,.36*R);ctx.bezierCurveTo(.66*R,.86*R,.1*R,.98*R,-.34*R+fl,.74*R)};
-    ctx.strokeStyle=K.OUT;ctx.lineWidth=.2*R+4;tail();ctx.stroke();ctx.strokeStyle=K.BASE;ctx.lineWidth=.2*R;tail();ctx.stroke();
-    ctx.strokeStyle=K.DK;ctx.lineWidth=.07*R;ctx.beginPath();for(let k=0;k<5;k++){const u=.2+k*.16,w=1-u,x=w*w*w*.62+3*w*w*u*.66+3*w*u*u*.1+u*u*u*(-.34),y=w*w*w*.36+3*w*w*u*.86+3*w*u*u*.98+u*u*u*.74;ctx.moveTo(x*R,(y-.085)*R);ctx.lineTo(x*R,(y+.085)*R)}ctx.stroke();
-    ctx.strokeStyle='#8a4a14';ctx.lineWidth=.2*R;ctx.beginPath();ctx.moveTo(-.3*R+fl,.76*R);ctx.lineTo(-.34*R+fl,.74*R);ctx.stroke();
-    // ขาหลังกับอุ้งเท้าหลัง โผล่จากใต้ท้อง
-    ctx.save();ctx.translate(.2*R,.52*R);ctx.rotate(2.9);catPaw(.11*R);ctx.restore();
-    // ลำตัว (วงโค้งหนา) ขอบนอกคือสันหลัง ขอบในคือท้องสีอ่อน
-    const arc=(r,w,st)=>{ctx.strokeStyle=st;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,r,aH,aS,true);ctx.stroke()};
-    ctx.fillStyle=body('#ffe2b4','#ffc87a',K.BASE);ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(.02*R,.2*R,.6*R,.5*R,0,0,6.3);ctx.fill();ctx.stroke();   // ท้องและขาที่ซุกอยู่ตรงกลาง
-    arc(rs,tb+4,K.OUT);arc(rs,tb,body(K.LT,K.BASE,'#dc7e26'));arc(rs-tb*.34,tb*.16,'rgba(255,243,226,.4)');
-    // สะโพก (ต้นขาหลัง) นูนออกมา
-    ctx.fillStyle=body(K.LT,K.BASE,'#dc7e26');ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(.5*R,.3*R,.36*R,.3*R,.5,0,6.3);ctx.fill();ctx.stroke();
-    // ลายเสือ: ขีดจากสันหลังเข้าหาท้อง
-    ctx.strokeStyle='rgba(190,96,22,.85)';ctx.lineWidth=.055*R;ctx.beginPath();for(let a=aH-.1;a>aS+.2;a-=.235){const r0=rs+tb*.47,r1=rs+tb*.02;ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.quadraticCurveTo(Math.cos(a-.07)*(r0+r1)/2,Math.sin(a-.07)*(r0+r1)/2,Math.cos(a-.03)*r1,Math.sin(a-.03)*r1)}
-    ctx.moveTo(.72*R,.2*R);ctx.quadraticCurveTo(.58*R,.26*R,.5*R,.42*R);ctx.moveTo(.62*R,.1*R);ctx.quadraticCurveTo(.46*R,.2*R,.36*R,.36*R);ctx.stroke();
-    ctx.strokeStyle='rgba(160,78,16,.7)';ctx.lineWidth=.05*R;ctx.beginPath();ctx.arc(0,0,rs+tb*.4,aH-.15,aS+.25,true);ctx.stroke();
-    // ขาหน้าสองข้างพับไว้ใต้คาง แล้วหัววางทับ
-    for(const o of[[-.36,.5,.5],[-.14,.56,.2]]){ctx.save();ctx.translate(o[0]*R,o[1]*R);ctx.rotate(o[2]);catPaw(.105*R);ctx.restore()}
-    ctx.save();ctx.translate(-.5*R,.3*R);ctx.rotate(.62);catHead(.27*R,0,0,0,night,((t*.37)%5.5)<.14?.16:0);ctx.restore();
+  const lin=(xa,ya,xb,yb,a,b,c)=>{const gr=ctx.createLinearGradient(xa,ya,xb,yb);gr.addColorStop(0,a);gr.addColorStop(.55,b);gr.addColorStop(1,c);return gr};
+  // ---- ท่านอนขด: หลังโค้งอ้อมด้านบน หัวซุกลงมาทางซ้ายล่าง จมูกจรดเท้าหลัง สะโพกอยู่ขวาล่าง หางตวัดอ้อมด้านล่างมาจบใต้คาง ----
+  if(C.k<1){ctx.save();ctx.globalAlpha=1-C.k;ctx.translate(cx+.03*R,cy-.03*R);const br=.94*(1+Math.sin(t*1.6)*.014);ctx.scale(br,br);
+    const P0=2.88,P1=6.55,rho=.5*R,WK=[[0,.19],[.3,.3],[.62,.27],[.88,.33],[1,.27]],ang=u=>P0+(P1-P0)*u,sp=u=>[Math.cos(ang(u))*rho,Math.sin(ang(u))*rho],wf=u=>catKf(WK,u)*R;
+    const at=(u,v)=>{const a=ang(u),r=rho+v*wf(u);return[Math.cos(a)*r,Math.sin(a)*r]};   // v: -1 ขอบใน (ท้อง) … +1 ขอบนอก (หลัง)
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(6,10,R*.84,R*.8,0,0,6.3);ctx.fill();
+    // หาง: เรียวลง มีปล้องลาย ปลายเข้ม
+    const fl=Math.sin(t*2.1)*.03*R,tb=u=>{const w=1-u,a=w*w*w,b=3*w*w*u,c=3*w*u*u,d=u*u*u;return[(a*.6+b*.58+c*-.15+d*-.6)*R,(a*.44+b*.86+c*.92+d*.62)*R+fl*d]},tw=u=>(.1-.05*u)*R;
+    catRibbon(tb,tw,26);ctx.fillStyle=lin(0,.5*R,0,.95*R,'#f6a544',K.BASE,'#d67a26');ctx.fill();ctx.save();ctx.clip();
+    ctx.strokeStyle='rgba(190,92,20,.9)';ctx.lineWidth=.05*R;ctx.beginPath();for(let k=0;k<7;k++){const u=.2+k*.105,a=tb(u-.01),b=tb(u+.01),d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d,c=tb(u);ctx.moveTo(c[0]-nx*.12*R,c[1]-ny*.12*R);ctx.lineTo(c[0]+nx*.12*R,c[1]+ny*.12*R)}ctx.stroke();
+    {const e=tb(1);ctx.fillStyle='#a8521a';ctx.beginPath();ctx.arc(e[0],e[1],.085*R,0,6.3);ctx.fill()}
+    ctx.strokeStyle='rgba(255,236,200,.3)';ctx.lineWidth=.03*R;ctx.beginPath();for(let i=0;i<=20;i++){const c=tb(i/20);i?ctx.lineTo(c[0],c[1]-.035*R):ctx.moveTo(c[0],c[1]-.035*R)}ctx.stroke();ctx.restore();
+    catRibbon(tb,tw,26);ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.stroke();
+    // ลำตัว: แถบโค้งที่ไหล่แคบ ซี่โครงกว้าง เอวคอด สะโพกกว้าง
+    catRibbon(sp,wf,40);ctx.fillStyle=lin(-.6*R,-.8*R,.6*R,.5*R,'#ffc272',K.BASE,'#dc7e28');ctx.fill();ctx.save();ctx.clip();
+    ctx.strokeStyle='rgba(120,50,10,.3)';ctx.lineWidth=.13*R;ctx.beginPath();for(let i=0;i<=40;i++){const c=at(i/40,-1);i?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1])}ctx.stroke();   // เงาที่ขอบด้านใน
+    ctx.strokeStyle='rgba(255,232,180,.3)';ctx.lineWidth=.15*R;ctx.beginPath();for(let i=2;i<=38;i++){const c=at(i/40,.3);i>2?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1])}ctx.stroke();   // แสงบนหลัง
+    catFur(70,911,(a,b)=>{const u=.03+a*.94,c=at(u,b*.9),g=ang(u);return[c[0],c[1],-Math.sin(g)*.8-Math.cos(g)*.5,Math.cos(g)*.8-Math.sin(g)*.5]});
+    // ลายเสือ: ขีดเรียวจากสันหลังลงมาหาท้อง ยาวสลับสั้น
+    ctx.fillStyle='rgba(190,92,20,.9)';ctx.beginPath();for(let k=0;k<16;k++){const u=.05+k*.06,a=at(u,.82),b=at(u+.012,k&1?-.15:.2);catStripe(a[0],a[1],b[0],b[1],.03*R,.02*R)}ctx.fill();
+    ctx.strokeStyle='rgba(170,80,16,.85)';ctx.lineWidth=.04*R;ctx.beginPath();for(let i=1;i<=39;i++){const c=at(i/40,.84);i>1?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1])}ctx.stroke();   // เส้นสันหลัง
+    ctx.restore();catRibbon(sp,wf,40);ctx.strokeStyle=K.OUT;ctx.lineWidth=2.2;ctx.stroke();
+    // กลางวง: ลำตัวเป็นก้อนเดียวกัน (ไม่ใช่วงแหวน) มีแอ่งเงาตรงที่ท้องกับขาซุกอยู่ และรอยพับของสีข้าง
+    {const g2=ctx.createRadialGradient(.02*R,.12*R,0,.02*R,.1*R,.37*R);g2.addColorStop(0,'#c9742a');g2.addColorStop(.55,'#d98434');g2.addColorStop(1,'#e08a36');ctx.fillStyle=g2;ctx.beginPath();ctx.ellipse(.02*R,.09*R,.35*R,.33*R,0,0,6.3);ctx.fill();
+      ctx.strokeStyle='rgba(107,58,18,.38)';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-.2*R,.06*R);ctx.quadraticCurveTo(0,-.2*R,.24*R,.02*R);ctx.stroke()}
+    // เท้าหลังยาวๆ ยื่นจากใต้ต้นขามาทางจมูก
+    ctx.save();ctx.translate(.06*R,.5*R);ctx.rotate(3.0);ctx.fillStyle=K.BASE;ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-.06*R,0,.2*R,.075*R,0,0,6.3);ctx.fill();ctx.stroke();ctx.translate(.1*R,0);catPaw(.075*R);ctx.restore();
+    // ต้นขาหลัง (สะโพก) ก้อนใหญ่ มีเงาทาบลงบนลำตัว รอยพับ และลาย
+    ctx.fillStyle='rgba(90,40,10,.22)';ctx.beginPath();ctx.ellipse(.36*R-5,.33*R-5,.37*R,.3*R,-.42,0,6.3);ctx.fill();
+    const th=()=>{ctx.beginPath();ctx.ellipse(.38*R,.34*R,.35*R,.28*R,-.42,0,6.3)};th();ctx.fillStyle=lin(.1*R,.1*R,.7*R,.6*R,'#ffc272',K.BASE,'#d8782a');ctx.fill();ctx.save();ctx.clip();
+    catFur(26,517,(a,b)=>[(.38+b*.3)*R,(.34+(a-.5)*.46)*R,-.8,.45]);
+    ctx.fillStyle='rgba(190,92,20,.9)';ctx.beginPath();for(let k=0;k<4;k++)catStripe((.72-k*.13)*R,(.16+k*.02)*R,(.5-k*.12)*R,(.44+k*.03)*R,.028*R,-.03*R);ctx.fill();ctx.restore();
+    th();ctx.strokeStyle=K.OUT;ctx.lineWidth=2.2;ctx.stroke();ctx.strokeStyle='rgba(107,58,18,.5)';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(.36*R,.37*R,.24*R,.17*R,-.42,.2,2.6);ctx.stroke();
+    // ขาหน้าข้างหนึ่งโผล่ใต้คาง แล้วหัววางทับ (มีเงาหัวทาบลงบนตัว)
+    ctx.save();ctx.translate(-.2*R,.63*R);ctx.rotate(.25);catPaw(.085*R);ctx.restore();
+    ctx.fillStyle='rgba(90,40,10,.22)';ctx.beginPath();ctx.ellipse(-.4*R+4,.36*R-6,.3*R,.28*R,0,0,6.3);ctx.fill();
+    ctx.save();ctx.translate(-.4*R,.36*R);ctx.rotate(.42);catHead(.29*R,0,0,0,night,((t*.37)%5.5)<.14?.14:0);ctx.restore();
     ctx.restore();
-    if(C.k<.05){ctx.font='18px system-ui';ctx.textAlign='center';ctx.globalAlpha=.55+.4*Math.sin(t*1.6);ctx.fillText('💤',cx-R*.5,cy-R*.25-Math.sin(t*1.6)*4);ctx.globalAlpha=1}}
+    if(C.k<.05){ctx.font='18px system-ui';ctx.textAlign='center';ctx.globalAlpha=.55+.4*Math.sin(t*1.6);ctx.fillText('💤',cx-R*.78,cy-R*.1-Math.sin(t*1.6)*4);ctx.globalAlpha=1}}
   // ---- ท่าหมอบ (ตื่น) หันหน้าไปทางชามอาหาร (ทิศตะวันตก) ----
-  if(C.k>0){ctx.save();ctx.globalAlpha=C.k;ctx.translate(cx,cy);const sw=C.sw;
-    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(.14*R+5,9,R*.82,R*.56,0,0,6.3);ctx.fill();
-    // หาง: โค้งจากก้นอ้อมมาข้างตัว ปลายหางกระดิก
-    const fl=Math.sin(t*3.2)*.07*R,tail=()=>{ctx.beginPath();ctx.moveTo(.84*R,.12*R);ctx.bezierCurveTo(1.02*R,.5*R,.6*R,.82*R,.1*R,.7*R+fl)};
-    ctx.strokeStyle=K.OUT;ctx.lineWidth=.17*R+4;tail();ctx.stroke();ctx.strokeStyle=K.BASE;ctx.lineWidth=.17*R;tail();ctx.stroke();
-    ctx.strokeStyle=K.DK;ctx.lineWidth=.06*R;ctx.beginPath();for(let k=0;k<5;k++){const u=.18+k*.17,w=1-u,x=w*w*w*.84+3*w*w*u*1.02+3*w*u*u*.6+u*u*u*.1,y=w*w*w*.12+3*w*w*u*.5+3*w*u*u*.82+u*u*u*(.7+fl/R),nx=.07;ctx.moveTo((x-nx)*R,(y-.06)*R);ctx.lineTo((x+nx)*R,(y+.06)*R)}ctx.stroke();
+  if(C.k>0){ctx.save();ctx.globalAlpha=C.k;ctx.translate(cx,cy);ctx.scale(.96,.96);const sw=C.sw;
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(.14*R+6,10,R*.82,R*.56,0,0,6.3);ctx.fill();
+    // หาง: เรียว มีปล้องลาย โค้งจากก้นอ้อมมาข้างตัว ปลายหางกระดิก
+    const fl=Math.sin(t*3.2)*.07*R,tb=u=>{const w=1-u,a=w*w*w,b=3*w*w*u,c=3*w*u*u,d=u*u*u;return[(a*.82+b*1.0+c*.6+d*.12)*R,(a*.12+b*.5+c*.82+d*.7)*R+fl*d]},tw=u=>(.09-.045*u)*R;
+    catRibbon(tb,tw,24);ctx.fillStyle=lin(0,.1*R,0,.85*R,'#f6a544',K.BASE,'#d67a26');ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='rgba(190,92,20,.9)';ctx.lineWidth=.05*R;ctx.beginPath();for(let k=0;k<6;k++){const u=.22+k*.115,a=tb(u-.01),b=tb(u+.01),d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d,c=tb(u);ctx.moveTo(c[0]-nx*.11*R,c[1]-ny*.11*R);ctx.lineTo(c[0]+nx*.11*R,c[1]+ny*.11*R)}ctx.stroke();
+    {const e=tb(1);ctx.fillStyle='#a8521a';ctx.beginPath();ctx.arc(e[0],e[1],.075*R,0,6.3);ctx.fill()}ctx.restore();catRibbon(tb,tw,24);ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.stroke();
     // ขาหน้ายื่นไปข้างหน้า (ข้างที่กำลังตบไม่วาดตรงนี้ ไปวาดทับมดใน drawCatPaw)
-    for(const sd of[-1,1]){if(sw&&sw.sd===sd)continue;ctx.strokeStyle=K.OUT;ctx.lineWidth=.17*R+4;ctx.beginPath();ctx.moveTo(-.46*R,sd*.24*R);ctx.lineTo(-.86*R,sd*.2*R);ctx.stroke();ctx.strokeStyle=K.BASE;ctx.lineWidth=.17*R;ctx.stroke();ctx.save();ctx.translate(-.92*R,sd*.2*R);ctx.rotate(Math.PI);catPaw(.1*R);ctx.restore()}
-    // ต้นขาหลังสองข้าง แล้วลำตัว แล้วไหล่
-    ctx.strokeStyle=K.OUT;ctx.lineWidth=2;ctx.fillStyle=body(K.LT,K.BASE,'#dc7e26');
-    for(const sd of[-1,1]){ctx.beginPath();ctx.ellipse(.48*R,sd*.36*R,.36*R,.24*R,sd*.25,0,6.3);ctx.fill();ctx.stroke()}
-    ctx.beginPath();ctx.ellipse(.14*R,0,.74*R,.47*R,0,0,6.3);ctx.fill();ctx.stroke();
-    for(const sd of[-1,1]){ctx.beginPath();ctx.ellipse(-.34*R,sd*.3*R,.25*R,.2*R,-sd*.3,0,6.3);ctx.fill();ctx.strokeStyle='rgba(107,58,18,.5)';ctx.stroke();ctx.strokeStyle=K.OUT}
-    ctx.save();ctx.beginPath();ctx.ellipse(.14*R,0,.74*R,.47*R,0,0,6.3);ctx.clip();ctx.strokeStyle='rgba(190,96,22,.85)';ctx.lineWidth=.055*R;ctx.beginPath();for(let x=-.28;x<.86;x+=.15){ctx.moveTo(x*R,-.5*R);ctx.quadraticCurveTo((x+.09)*R,-.22*R,(x+.02)*R,-.08*R);ctx.moveTo(x*R,.5*R);ctx.quadraticCurveTo((x+.09)*R,.22*R,(x+.02)*R,.08*R)}ctx.stroke();
-    ctx.strokeStyle='rgba(160,78,16,.75)';ctx.lineWidth=.06*R;ctx.beginPath();ctx.moveTo(-.4*R,0);ctx.lineTo(.9*R,0);ctx.stroke();ctx.restore();
-    // หัว หันตามเรา
-    ctx.save();ctx.translate(-.62*R,0);ctx.rotate(Math.PI+C.look);const hx=cx-.62*R,dl=Math.hypot(p.x-hx,p.y-cy)||1,la=Math.atan2(p.y-cy,p.x-hx)-(Math.PI+C.look);catHead(.3*R,1,Math.cos(la),Math.sin(la),night,0);ctx.restore();
+    for(const sd of[-1,1]){if(sw&&sw.sd===sd)continue;ctx.strokeStyle=K.OUT;ctx.lineWidth=.16*R+4;ctx.beginPath();ctx.moveTo(-.46*R,sd*.24*R);ctx.lineTo(-.86*R,sd*.2*R);ctx.stroke();ctx.strokeStyle=K.BASE;ctx.lineWidth=.16*R;ctx.stroke();
+      ctx.strokeStyle='rgba(190,92,20,.85)';ctx.lineWidth=.035*R;ctx.beginPath();for(let k=0;k<3;k++){ctx.moveTo((-.58-k*.09)*R,sd*.14*R);ctx.lineTo((-.58-k*.09)*R,sd*.3*R)}ctx.stroke();ctx.save();ctx.translate(-.92*R,sd*.2*R);ctx.rotate(Math.PI);catPaw(.095*R);ctx.restore()}
+    // ต้นขาหลังสองข้าง แล้วลำตัวรูปไข่ยาว (สะโพกกว้างกว่าไหล่) แล้วสะบักไหล่
+    const G0='#ffc272',G2='#d8782a';ctx.strokeStyle=K.OUT;ctx.lineWidth=2.2;
+    for(const sd of[-1,1]){ctx.fillStyle=lin(.2*R,sd*.2*R,.8*R,sd*.6*R,G0,K.BASE,G2);ctx.beginPath();ctx.ellipse(.5*R,sd*.37*R,.34*R,.22*R,sd*.28,0,6.3);ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(190,92,20,.9)';ctx.beginPath();for(let k=0;k<3;k++)catStripe((.36+k*.14)*R,sd*.57*R,(.4+k*.14)*R,sd*.36*R,.026*R,0);ctx.fill()}
+    const bd=()=>{ctx.beginPath();ctx.moveTo(-.56*R,0);ctx.bezierCurveTo(-.56*R,-.34*R,-.2*R,-.44*R,.2*R,-.47*R);ctx.bezierCurveTo(.66*R,-.5*R,.9*R,-.3*R,.9*R,0);ctx.bezierCurveTo(.9*R,.3*R,.66*R,.5*R,.2*R,.47*R);ctx.bezierCurveTo(-.2*R,.44*R,-.56*R,.34*R,-.56*R,0);ctx.closePath()};
+    bd();ctx.fillStyle=lin(0,-.5*R,0,.5*R,'#e88c30','#ffc272','#e88c30');ctx.fill();ctx.save();ctx.clip();
+    catFur(80,333,(a,b)=>[(-.5+a*1.35)*R,b*.44*R,.9,b*.35]);
+    ctx.fillStyle='rgba(190,92,20,.9)';ctx.beginPath();for(let k=0;k<9;k++){const x=-.3+k*.14,ln=k&1?.2:.36;for(const sd of[-1,1])catStripe(x*R,sd*.05*R,(x+.05)*R,sd*(.05+ln)*R,.03*R,sd*.02*R)}ctx.fill();
+    ctx.strokeStyle='rgba(170,80,16,.85)';ctx.lineWidth=.045*R;ctx.beginPath();ctx.moveTo(-.42*R,0);ctx.lineTo(.88*R,0);ctx.stroke();
+    ctx.strokeStyle='rgba(120,50,10,.26)';ctx.lineWidth=.028*R;ctx.beginPath();for(const sd of[-1,1]){ctx.moveTo(-.4*R,sd*.1*R);ctx.quadraticCurveTo(-.16*R,sd*.13*R,-.1*R,sd*.36*R)}ctx.stroke();   // สะบักไหล่
+    ctx.restore();bd();ctx.strokeStyle=K.OUT;ctx.lineWidth=2.2;ctx.stroke();
+    // หัว หันตามเรา (มีเงาหัวทาบลงบนไหล่)
+    ctx.fillStyle='rgba(90,40,10,.2)';ctx.beginPath();ctx.ellipse(-.6*R+5,6,.3*R,.3*R,0,0,6.3);ctx.fill();
+    ctx.save();ctx.translate(-.64*R,0);ctx.rotate(Math.PI+C.look);const hx=cx-.64*R,la=Math.atan2(p.y-cy,p.x-hx)-(Math.PI+C.look);catHead(.3*R,1,Math.cos(la),Math.sin(la),night,0);ctx.restore();
     ctx.restore()}
   ctx.globalAlpha=1;
 }
